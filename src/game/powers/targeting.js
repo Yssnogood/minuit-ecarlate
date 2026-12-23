@@ -29,7 +29,9 @@ export function nearestEnemy(game, x, y, range, exclude) {
 
 /**
  * Up to `count` distinct living enemies closest to (x, y), within `range`,
- * nearest first. Linear scan: called a few times per second at most.
+ * nearest first. A boss in range always comes first: otherwise the bats
+ * around her soak up every aimed shot. Linear scan: called a few times per
+ * second at most.
  * @returns {object[]} reused array, valid until the next call
  */
 export function nearestEnemies(game, x, y, range, count) {
@@ -37,11 +39,12 @@ export function nearestEnemies(game, x, y, range, count) {
   bestDistances.length = 0;
   const max = range * range;
   for (const e of game.enemies.active) {
-    if (e.dead) continue;
+    if (e.dead || e.intangible) continue;
     const dx = e.x - x;
     const dy = e.y - e.radius - y;
-    const d2 = dx * dx + dy * dy;
+    let d2 = dx * dx + dy * dy;
     if (d2 > max) continue;
+    if (e.boss) d2 = -1;
     if (best.length === count && d2 >= bestDistances[count - 1]) continue;
     // Insert in order (count is tiny); when full, the worst entry is replaced.
     if (best.length < count) {
@@ -60,19 +63,25 @@ export function nearestEnemies(game, x, y, range, count) {
   return best;
 }
 
-/** A random living enemy within `range` of (x, y), or null. */
+/**
+ * A random living enemy within `range` of (x, y), or null. A boss in range is
+ * picked half of the time.
+ */
 export function randomEnemyNear(game, x, y, range) {
   const max = range * range;
   let chosen = null;
   let seen = 0;
+  let boss = null;
   // Reservoir sampling: one pass, uniform pick, no allocation.
   for (const e of game.enemies.active) {
-    if (e.dead) continue;
+    if (e.dead || e.intangible) continue;
     const dx = e.x - x;
     const dy = e.y - y;
     if (dx * dx + dy * dy > max) continue;
+    if (e.boss) boss = e;
     seen++;
     if (game.rng.next() * seen < 1) chosen = e;
   }
+  if (boss && game.rng.next() < 0.5) return boss;
   return chosen;
 }

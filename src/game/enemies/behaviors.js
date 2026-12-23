@@ -6,6 +6,14 @@
 
 import { fireEnemyShot } from './shots.js';
 
+/**
+ * Adds a behaviour defined elsewhere (the boss lives in game/boss/), so this
+ * module does not have to import it.
+ */
+export function registerBehavior(name, behavior) {
+  BEHAVIORS[name] = behavior;
+}
+
 export const BEHAVIORS = {
   /** Straight at the hero (ghoul). */
   chase: {
@@ -86,6 +94,7 @@ export const BEHAVIORS = {
             e.dirX = move.x;
             e.dirY = move.y;
             e.pose = 'windup';
+            e.warning = true;
           }
           break;
         case 'windup':
@@ -94,6 +103,7 @@ export const BEHAVIORS = {
             e.state = 'charge';
             e.stateTimer = c.duration;
             e.pose = 'charge';
+            e.warning = false;
             game.events.push({ type: 'charge', x: e.x, y: e.y });
           }
           break;

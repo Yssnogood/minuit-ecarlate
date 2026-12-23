@@ -13,6 +13,7 @@ function createEnemy() {
     uid: 0, // unique per spawn (pooled objects are reused)
     def: null,
     elite: false,
+    boss: false,
     flying: false,
     x: 0,
     y: 0,
@@ -31,6 +32,8 @@ function createEnemy() {
     facing: 1,
     moving: true,
     pose: null, // special animation (werewolf wind-up, charge…), or null
+    warning: false, // about to strike: the renderer shows a red "!"
+    intangible: false, // cannot be hit nor touched (the Countess as a swarm)
     animTime: 0,
     flash: 0,
     weavePhase: 0,
@@ -42,6 +45,14 @@ function createEnemy() {
     dirX: 0,
     dirY: 0,
     side: 1,
+    targetX: 0, // where a move ends (the Countess's swarm)
+    targetY: 0,
+    originX: 0,
+    originY: 0,
+    phase: 1, // boss phase
+    enraged: false,
+    lastAttack: '',
+    summon: 0, // bats the boss asks for this step
     dead: false,
     // Status effects (combat/status.js)
     burnTimer: 0,
@@ -59,6 +70,13 @@ function createEnemy() {
 function resetEnemy(enemy) {
   enemy.def = null;
   enemy.elite = false;
+  enemy.boss = false;
+  enemy.warning = false;
+  enemy.intangible = false;
+  enemy.phase = 1;
+  enemy.enraged = false;
+  enemy.lastAttack = '';
+  enemy.summon = 0;
   enemy.kbx = enemy.kby = 0;
   enemy.vx = enemy.vy = 0;
   enemy.flash = 0;
@@ -94,10 +112,12 @@ export function spawnEnemy(game, def, x, y, elite = false) {
   enemy.def = def;
   enemy.elite = elite;
   enemy.flying = def.tags.includes('flying');
+  enemy.boss = def.tags.includes('boss');
   enemy.x = enemy.prevX = x;
   enemy.y = enemy.prevY = y;
   enemy.radius = def.radius * (elite ? boost.scale : 1);
-  enemy.maxHp = enemy.hp = scaledHp(def, game.time / 60, game.rules.combat.hpGrowthPerMinute) * (elite ? boost.hp : 1);
+  const growth = def.fixedHp ? 0 : game.rules.combat.hpGrowthPerMinute;
+  enemy.maxHp = enemy.hp = scaledHp(def, game.time / 60, growth) * (elite ? boost.hp : 1);
   enemy.damage = def.damage * (elite ? boost.damage : 1);
   enemy.xp = def.xp * (elite ? boost.xp : 1);
   enemy.knockbackResist = elite ? Math.max(def.knockbackResist, boost.knockbackResist) : def.knockbackResist;
