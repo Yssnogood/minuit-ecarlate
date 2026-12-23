@@ -21,6 +21,6 @@ export const ENGINE = {
 
   storage: {
     key: 'minuit-ecarlate',
-    version: 1,
+    version: 2, // 2: options and records (1 only held a sprite style)
   },
 };
