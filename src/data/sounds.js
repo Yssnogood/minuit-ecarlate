@@ -126,6 +126,65 @@ export const SOUNDS = {
       { wave: 'triangle', freq: 3300, time: 0.07, gain: 0.04, delay: 0.03 },
     ],
   },
+  // Lys: a star tinkles as it falls, then lands with a bright crack.
+  twinkle: {
+    gap: 0.15,
+    pitchSpread: 0.05,
+    voices: [
+      { wave: 'triangle', freq: 1760, time: 0.12, gain: 0.04 },
+      { wave: 'triangle', freq: 2349, time: 0.12, gain: 0.035, delay: 0.06 },
+      { wave: 'triangle', freq: 2960, time: 0.16, gain: 0.03, delay: 0.12 },
+    ],
+  },
+  starImpact: {
+    gap: 0.06,
+    pitchSpread: 0.1,
+    voices: [
+      { wave: 'noise', time: 0.16, gain: 0.1, filter: { type: 'bandpass', freq: [4200, 1200], q: 1.2 } },
+      { wave: 'sine', freq: [420, 120], time: 0.15, gain: 0.12 },
+      { wave: 'triangle', freq: 2093, time: 0.2, gain: 0.03, delay: 0.02 },
+    ],
+  },
+  // A church bell: a low strike and two long, slightly detuned partials.
+  bell: {
+    gap: 0.3,
+    voices: [
+      { wave: 'sine', freq: 392, time: 1.1, gain: 0.12, attack: 0.004 },
+      { wave: 'sine', freq: 784.6, time: 0.8, gain: 0.06, attack: 0.004 },
+      { wave: 'sine', freq: 1178, time: 0.5, gain: 0.04, attack: 0.004 },
+      { wave: 'triangle', freq: [196, 190], time: 1.3, gain: 0.05 },
+    ],
+  },
+  // The dawn ray hums as it sweeps.
+  dawnRay: {
+    gap: 0.5,
+    voices: [
+      { wave: 'sawtooth', freq: [220, 330], time: 1.6, gain: 0.03, attack: 0.2, filter: { type: 'lowpass', freq: 900 } },
+      { wave: 'sine', freq: [880, 1320], time: 1.6, gain: 0.03, attack: 0.3 },
+    ],
+  },
+  // Kaen: a fan of kunai is a quick double whistle.
+  kunai: {
+    gap: 0.08,
+    pitchSpread: 0.05,
+    voices: [
+      { wave: 'noise', time: 0.06, gain: 0.08, filter: { type: 'bandpass', freq: [5200, 2600], q: 3 } },
+      { wave: 'sine', freq: [2400, 1500], time: 0.06, gain: 0.04, delay: 0.03 },
+    ],
+  },
+  shadowStep: {
+    gap: 0.12,
+    pitchSpread: 0.1,
+    voices: [{ wave: 'noise', time: 0.14, gain: 0.07, attack: 0.03, filter: { type: 'bandpass', freq: [900, 2600], q: 1 } }],
+  },
+  wisp: {
+    gap: 0.15,
+    pitchSpread: 0.12,
+    voices: [
+      { wave: 'sine', freq: [300, 620], time: 0.25, gain: 0.05, attack: 0.06 },
+      { wave: 'noise', time: 0.2, gain: 0.04, attack: 0.05, filter: { type: 'lowpass', freq: [400, 1200] } },
+    ],
+  },
   poisonSplash: {
     gap: 0.12,
     pitchSpread: 0.15,

@@ -3,11 +3,15 @@
 
 // Weapons that make a sound when they swing or fire. The others are heard
 // through their hits, explosions, bolts and splashes.
-const ATTACK_SOUNDS = { foxBlade: 'slash', fireball: 'fire', frostDagger: 'throw', botchedPotion: 'potion', grumpyCloud: 'thunder' };
+const ATTACK_SOUNDS = { foxBlade: 'slash', fireball: 'fire', frostDagger: 'throw', botchedPotion: 'potion', grumpyCloud: 'thunder',
+  starfall: 'twinkle', holyBell: 'bell', dawnRay: 'dawnRay', kunai: 'kunai', shadowStep: 'shadowStep', wisps: 'wisp',
+};
 // Zones land with their own splash.
 const SPLASH_SOUNDS = { holy: 'splash', blizzard: 'blizzard', poison: 'poisonSplash' };
 // Explosions by element: a botched potion shatters before it bursts.
 const EXPLOSION_SOUNDS = { ice: 'shatter', lightning: 'shatter', poison: 'poisonSplash' };
+// Explosions that make only their own sound, without the fiery boom.
+const QUIET_EXPLOSIONS = { light: 'starImpact' };
 
 // Events that map one to one onto a sound of the same name.
 const SAME_NAME = new Set(['hurt', 'death', 'gem', 'heal', 'levelUp', 'chestOpen', 'eliteSpawn', 'charge', 'bossSpawn', 'bossAttack', 'bossDefeated', 'sunrise', 'freeze']);
@@ -24,6 +28,10 @@ export function createSoundDirector(audio) {
           if (!e.sky) audio.play('bolt'); // the grumpy cloud already thundered
         } else if (e.type === 'splash') audio.play(SPLASH_SOUNDS[e.look] ?? 'splash');
         else if (e.type === 'explosion') {
+          if (QUIET_EXPLOSIONS[e.element]) {
+            audio.play(QUIET_EXPLOSIONS[e.element]);
+            continue;
+          }
           const shard = EXPLOSION_SOUNDS[e.element];
           if (shard) audio.play(shard);
           if (e.element !== 'poison') audio.play('explosion', { volume: shard ? 0.6 : 1 });
