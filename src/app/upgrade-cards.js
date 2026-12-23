@@ -11,7 +11,7 @@ const number = (value) => String(Math.round(value * 100) / 100).replace('.', ','
 
 // How each stat is shown on a card: absolute values, seconds, or % change.
 const ABSOLUTE = ['damage', 'count', 'pierce', 'chain'];
-const SECONDS = ['cooldown', 'duration'];
+const SECONDS = ['cooldown', 'duration', 'freezeAfter'];
 const PERCENT = ['radius', 'range', 'explosionRadius', 'angularSpeed'];
 
 function weaponLines(def, level, texts) {

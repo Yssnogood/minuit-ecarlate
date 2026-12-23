@@ -126,6 +126,34 @@ export const TEXTS = {
       description: 'Frappe l’ennemi le plus proche et rebondit sur ses voisins.',
       count: 'Éclairs',
     },
+    blizzard: {
+      name: 'Blizzard',
+      description: 'Une tempête de neige qui ralentit, puis gèle ceux qui y restent 2 s.',
+      count: 'Tempêtes',
+    },
+    grumpyCloud: {
+      name: 'Nuage grognon',
+      description: 'Un nuage te suit et foudroie un ennemi au hasard autour de toi.',
+      count: 'Éclairs',
+    },
+    botchedPotion: {
+      name: 'Potion ratée',
+      description: 'Une fiole qui explose : feu, glace, foudre ou poison, selon sa couleur.',
+      count: 'Fioles',
+    },
+    poisonFlask: {
+      name: 'Fiole de poison',
+      description: 'Une flaque toxique : chaque contact ajoute une charge de poison (5 au plus).',
+      count: 'Flaques',
+    },
+  },
+
+  // Reactions between elements (EXTENSION_V1-5.md §2). Named in a banner the
+  // first time each one happens in a run.
+  reactions: {
+    thermalShock: { title: 'Choc thermique', subtitle: 'Feu et glace se rencontrent : dégâts x2' },
+    conduction: { title: 'Conduction', subtitle: 'La foudre saute d’un ennemi glacé à l’autre' },
+    toxicExplosion: { title: 'Explosion toxique', subtitle: 'Le feu fait exploser le poison' },
   },
 
   // `effect` describes one level, `total` the sum of all levels ({v} = value).
@@ -149,6 +177,7 @@ export const TEXTS = {
     pierce: 'Perforation',
     duration: 'Durée',
     chain: 'Rebonds',
+    freezeAfter: 'Gel après',
     seconds: '{v} s',
   },
 
@@ -212,6 +241,8 @@ export const TEXTS = {
     give: 'Donner',
     giveButton: 'OK',
     killAll: 'Tout tuer',
+    status: 'État (ennemis proches)',
+    statuses: { slow: 'Ralenti', freeze: 'Gelé', burn: 'En feu', poison: 'Empoisonné (5)' },
     waves: 'Vagues',
     shortcuts: 'H hitbox · I invincible · L niveau · T temps · ² panneau',
   },
@@ -245,5 +276,9 @@ export const TEXTS = {
     projectiles: 'Projectiles, gemmes et nuit',
     gems: { gemSmall: 'Gemme (1-2 XP)', gemMedium: 'Gemme (3-9 XP)', gemLarge: 'Gemme (10+ XP)' },
     background: 'Fond',
+    statuses: { slowed: 'Ralenti', frozen: 'Gelé', burning: 'En feu', poisoned: 'Empoisonné' },
+    elements: { fire: 'feu', ice: 'glace', lightning: 'foudre', poison: 'poison' },
+    cloud: 'Nuage grognon',
+    cloudFlash: 'Nuage grognon (foudroie)',
   },
 };

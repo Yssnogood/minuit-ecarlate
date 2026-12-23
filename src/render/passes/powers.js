@@ -5,6 +5,7 @@
 // Everything is interpolated between simulation steps and snapped to pixels.
 
 import { arcReach } from '../../game/powers/shapes/arc.js';
+import { CLOUD_HEIGHT } from '../../game/powers/shapes/beam.js';
 import { orbitCentre, orbitRadius } from '../../game/powers/shapes/orbit.js';
 import { effectSprite, projectileSprite } from '../../sprites/index.js';
 import { context2d, createCanvas, toCanvas } from '../images.js';
@@ -40,8 +41,16 @@ function paint(width, height, fill) {
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-/** Holy water puddle: a squashed disc, dithered blue with a bright rim. */
-function buildPuddle(radius) {
+// Zone looks: rim colours (alternating), body, highlight, and the colour of
+// what rises from it (sparkles, snowflakes, bubbles).
+const ZONE_LOOKS = {
+  holy: { rim: ['#c8e6ff', '#fff3c4'], body: 'rgba(92, 168, 230, 0.75)', light: 'rgba(200, 230, 255, 0.6)', inner: 'rgba(92, 168, 230, 0.55)', particle: '#fff3c4' },
+  blizzard: { rim: ['#ffffff', '#c8f0ff'], body: 'rgba(160, 215, 245, 0.55)', light: 'rgba(235, 250, 255, 0.55)', inner: 'rgba(180, 225, 250, 0.35)', particle: '#ffffff' },
+  poison: { rim: ['#7ee05a', '#c6ff5a'], body: 'rgba(60, 140, 50, 0.7)', light: 'rgba(126, 224, 90, 0.55)', inner: 'rgba(60, 140, 50, 0.5)', particle: '#c6ff5a' },
+};
+
+/** A zone on the ground: a squashed disc, dithered, with a bright rim. */
+function buildPuddle(radius, look) {
   const rx = radius;
   const ry = Math.max(3, Math.round(radius / 1.6));
   return paint(rx * 2 + 1, ry * 2 + 1, (x, y) => {
@@ -49,10 +58,10 @@ function buildPuddle(radius) {
     const dy = (y - ry) / ry;
     const d = Math.sqrt(dx * dx + dy * dy);
     if (d > 1) return null;
-    if (d > 0.86) return (x + y) % 2 ? '#c8e6ff' : '#fff3c4';
+    if (d > 0.86) return look.rim[(x + y) % 2];
     const threshold = BAYER[(y % 4) * 4 + (x % 4)] / 16;
-    if (d > 0.6) return threshold < 0.75 ? 'rgba(92, 168, 230, 0.75)' : 'rgba(200, 230, 255, 0.6)';
-    return threshold < 0.45 ? 'rgba(92, 168, 230, 0.55)' : null;
+    if (d > 0.6) return threshold < 0.75 ? look.body : look.light;
+    return threshold < 0.45 ? look.inner : null;
   });
 }
 
@@ -73,6 +82,14 @@ function buildSlash(range, height) {
   });
 }
 
+/** Sprite of a projectile: a botched potion shows the colour of its element. */
+function projectileSpriteId(p) {
+  const id = p.power.def.sprite;
+  if (!p.power.randomElements) return id;
+  const element = p.elements[0];
+  return `${id}${element[0].toUpperCase()}${element.slice(1)}`;
+}
+
 function flip(canvas) {
   const out = createCanvas(canvas.width, canvas.height);
   const ctx = context2d(out);
@@ -89,13 +106,39 @@ export function createPowerPass(settings) {
   const fireGlow = createGlow(10, '255, 138, 61', 0.4);
   const centre = { x: 0, y: 0 };
   const body = { x: 0, y: 0, hitbox: null };
-  const puddles = new Map(); // radius → canvas
+  const puddles = new Map(); // "look,radius" → canvas
   const slashes = new Map(); // "range,height" → { right, left }
 
-  function puddle(radius) {
-    const key = Math.round(radius);
-    if (!puddles.has(key)) puddles.set(key, buildPuddle(key));
+  function puddle(radius, lookId) {
+    const r = Math.round(radius);
+    const key = `${lookId},${r}`;
+    if (!puddles.has(key)) puddles.set(key, buildPuddle(r, ZONE_LOOKS[lookId] ?? ZONE_LOOKS.holy));
     return puddles.get(key);
+  }
+
+  /** Snowflakes whirling around a blizzard, bubbles popping in poison, sparkles over holy water. */
+  function zoneParticles(ctx, z, look, lookId, x, y, image, time) {
+    const fade = Math.min(1, z.life / 0.4);
+    ctx.fillStyle = look.particle;
+    if (lookId === 'blizzard') {
+      const rx = image.width >> 1;
+      const ry = image.height >> 1;
+      for (let i = 0; i < 10; i++) {
+        const a = time * (1.6 + (i % 3) * 0.4) + i * 0.63;
+        const r = 0.25 + ((i * 0.37) % 0.75);
+        const height = (i * 7) % 9;
+        ctx.globalAlpha = fade * (0.6 + (i % 2) * 0.4);
+        ctx.fillRect(x + rx + Math.round(Math.cos(a) * rx * r), y + ry + Math.round(Math.sin(a) * ry * r) - height, 1, 1);
+      }
+      return;
+    }
+    const rise = lookId === 'poison' ? 6 : 12;
+    for (let i = 0; i < 4; i++) {
+      const t = (time * 0.8 + i * 0.25 + z.x * 0.01) % 1;
+      const sx = x + ((i * 37 + Math.floor(z.y)) % image.width);
+      ctx.globalAlpha = fade * (1 - t);
+      ctx.fillRect(sx, y + (image.height >> 1) - Math.round(t * rise), lookId === 'poison' && t > 0.8 ? 2 : 1, 1);
+    }
   }
 
   function slash(range, height) {
@@ -152,26 +195,29 @@ export function createPowerPass(settings) {
       if (stats.count >= 2) draw(-state.side);
       ctx.globalAlpha = 1;
     },
+
+    beam(ctx, power, player, heroX, heroY, view, alpha, time) {
+      if (power.stats.from !== 'cloud') return;
+      const image = toCanvas(effectSprite(power.state.flash > 0 ? 'cloudFlash' : 'cloud'));
+      const bob = Math.round(Math.sin(time * 2.2) * 1.5);
+      ctx.drawImage(image, heroX - view.x - (image.width >> 1), heroY - CLOUD_HEIGHT - view.y - (image.height >> 1) + bob);
+    },
   };
 
   return {
     /** Zones on the ground, under every character. */
     drawGround(ctx, game, view, time) {
       for (const z of game.zones.active) {
-        const image = puddle(z.radius);
+        const lookId = z.power.def.look ?? 'holy';
+        const look = ZONE_LOOKS[lookId] ?? ZONE_LOOKS.holy;
+        const image = puddle(z.radius, lookId);
         const age = z.duration - z.life;
         ctx.globalAlpha = Math.min(1, age / 0.15, z.life / 0.4);
         const x = Math.round(z.x) - view.x - (image.width >> 1);
         const y = Math.round(z.y) - view.y - (image.height >> 1);
         ctx.drawImage(image, x, y);
-        // A few rising sparkles, cheap and deterministic per zone.
-        ctx.fillStyle = '#fff3c4';
-        for (let i = 0; i < 4; i++) {
-          const t = (time * 0.8 + i * 0.25 + z.x * 0.01) % 1;
-          const sx = x + ((i * 37 + Math.floor(z.y)) % image.width);
-          ctx.globalAlpha = Math.min(1, z.life / 0.4) * (1 - t);
-          ctx.fillRect(sx, y + (image.height >> 1) - Math.round(t * 12), 1, 1);
-        }
+        // A few particles, cheap and deterministic per zone.
+        zoneParticles(ctx, z, look, lookId, x, y, image, time);
       }
       ctx.globalAlpha = 1;
     },
@@ -181,16 +227,16 @@ export function createPowerPass(settings) {
      * heroX/heroY: the hero's rendered (interpolated, rounded) position.
      */
     drawAir(ctx, game, heroX, heroY, view, alpha, time) {
-      for (const power of game.powers) airDrawers[power.def.shape]?.(ctx, power, game.player, heroX, heroY, view, alpha);
+      for (const power of game.powers) airDrawers[power.def.shape]?.(ctx, power, game.player, heroX, heroY, view, alpha, time);
 
       for (const p of game.projectiles.active) {
-        const sprite = projectileSprite(p.power.def.sprite);
+        const sprite = projectileSprite(projectileSpriteId(p));
         const step = Math.round((((p.angle % TAU) + TAU) % TAU) / (TAU / sprite.steps)) % sprite.steps;
         const frames = sprite.frames[step];
         const image = toCanvas(frames[Math.floor(time * 12) % frames.length]);
         const x = Math.round(p.prevX + (p.x - p.prevX) * alpha) - view.x;
         const y = Math.round(p.prevY + (p.y - p.prevY) * alpha) - view.y;
-        if (p.power.def.element === 'fire') additive(ctx, fireGlow, x - 10, y - 10);
+        if (p.elements.includes('fire')) additive(ctx, fireGlow, x - 10, y - 10);
         ctx.drawImage(image, x - (image.width >> 1), y - (image.height >> 1));
       }
     },

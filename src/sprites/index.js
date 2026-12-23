@@ -12,19 +12,22 @@ import {
   BLOOD_SHOT_LARGE,
   CHEST_FRAMES,
   CLOCK_ICONS,
+  CLOUD,
+  CLOUD_FLASH,
   DIGITS,
   FIREBALL,
   FROST_DAGGER,
   GEMS,
   LIGHT_ORB,
   POINTER,
+  POTIONS,
   BOSS_POINTER,
 } from './fx/effects.js';
 import { buildKaen } from './heroes/kaen.js';
 import { buildLys } from './heroes/lys.js';
 import { buildMira } from './heroes/mira.js';
 import { ICONS } from './icons/icons.js';
-import { outline, rotate, scale, silhouette } from './lib/pixelart.js';
+import { outline, rotate, scale, silhouette, tint } from './lib/pixelart.js';
 import { CASTLE, MOON } from './world/castle.js';
 
 const HEROES = {
@@ -49,6 +52,8 @@ const elites = new Map();
 
 const EFFECTS = {
   lightOrb: LIGHT_ORB,
+  cloud: CLOUD,
+  cloudFlash: CLOUD_FLASH,
   pointer: POINTER,
   bossPointer: BOSS_POINTER,
   ...GEMS,
@@ -66,6 +71,7 @@ const ANIMATED_EFFECTS = {
 const PROJECTILES = {
   fireball: FIREBALL,
   frostDagger: [FROST_DAGGER],
+  ...POTIONS, // potionFire, potionIce, potionLightning, potionPoison
 };
 const ROTATION_STEPS = 16;
 const rotated = new Map();
@@ -104,6 +110,27 @@ export function eliteSprite(id) {
     });
   }
   return elites.get(id);
+}
+
+const tinted = new Map();
+
+/**
+ * A character sprite pulled towards one colour (status tints: frozen,
+ * burning, poisoned…), built once per sprite and tint.
+ * @param {object} sprite  built sprite (enemy, elite)
+ * @param {string} key     cache key of the tint
+ * @param {string} hex     colour
+ * @param {number} amount  0 → 1, how far towards the colour
+ */
+export function tintedSprite(sprite, key, hex, amount) {
+  const id = `${sprite.id}:${key}`;
+  if (!tinted.has(id)) {
+    const animations = Object.fromEntries(
+      Object.entries(sprite.animations).map(([name, frames]) => [name, frames.map((f) => tint(f, hex, amount))]),
+    );
+    tinted.set(id, { ...sprite, id, animations, flashAnimations: sprite.flashAnimations });
+  }
+  return tinted.get(id);
 }
 
 export function enemySpriteIds() {

@@ -31,6 +31,64 @@ export const FROST_DAGGER = outlinedSprite(
   { mode: 'uniform', color: '#10213a' },
 );
 
+// Botched potion: a flask tumbling through the air, one liquid colour per
+// element. Four frames, each a quarter turn: it spins as it flies.
+const FLASK = ['..kk...', '..gg...', '.g..g..', 'gLLLLg.', 'gLWLLg.', 'gLLLLg.', '.gggg..'];
+const LIQUIDS = {
+  fire: { L: '#ff8a3d', W: '#ffd166' },
+  ice: { L: '#5ca8e6', W: '#e8fbff' },
+  lightning: { L: '#a48cff', W: '#f4f0ff' },
+  poison: { L: '#4fae3f', W: '#c6ff5a' },
+};
+const turn = (rows, times) => {
+  let out = rows;
+  for (let t = 0; t < times; t++) {
+    const h = out.length;
+    const w = Math.max(...out.map((r) => r.length));
+    const next = [];
+    for (let x = 0; x < w; x++) {
+      let row = '';
+      for (let y = h - 1; y >= 0; y--) row += out[y][x] ?? '.';
+      next.push(row);
+    }
+    out = next;
+  }
+  return out;
+};
+export const POTIONS = Object.fromEntries(
+  Object.entries(LIQUIDS).map(([element, liquid]) => [
+    `potion${element[0].toUpperCase()}${element.slice(1)}`,
+    [0, 1, 2, 3].map((t) =>
+      outlinedSprite(turn(FLASK, t), { k: '#8a5a2b', g: '#d8e0f0', ...liquid }, { mode: 'uniform', color: '#1b1a3a' }),
+    ),
+  ]),
+);
+
+// Grumpy cloud floating over Mira's head; a bright copy when it strikes.
+const CLOUD_ROWS = [
+  '.......gggg..........',
+  '.....ggGGGGgg..ggg...',
+  '..gggGGGGGGGGggGGGg..',
+  '.gGGGGGGGGGGGGGGGGGg.',
+  'gGGGGGeGGGGGGeGGGGGGg',
+  'gGGGGGGeeGGGeeGGGGGGg',
+  'gGGGGGGkGGGGGkGGGGGGg',
+  '.gGGGGGGGGmGGGGGGGGg.',
+  '..gdddddddddddddddg..',
+  '....ggggggggggggg....',
+];
+const CLOUD_OUTLINE = { mode: 'uniform', color: '#1b1a3a' };
+export const CLOUD = outlinedSprite(
+  CLOUD_ROWS,
+  { g: '#4a4466', G: '#8a84a8', d: '#625c80', e: '#1b1a3a', k: '#f4f0ff', m: '#1b1a3a' },
+  CLOUD_OUTLINE,
+);
+export const CLOUD_FLASH = outlinedSprite(
+  CLOUD_ROWS,
+  { g: '#a48cff', G: '#f4f0ff', d: '#c8b8ff', e: '#1b1a3a', k: '#ffd166', m: '#1b1a3a' },
+  CLOUD_OUTLINE,
+);
+
 const GEM = { W: '#e6fdff', c: '#5ce1e6', C: '#2fb3c4', D: '#1f6f86' };
 const GEM_OUTLINE = { mode: 'uniform', color: '#0d0b1f' };
 
