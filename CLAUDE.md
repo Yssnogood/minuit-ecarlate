@@ -31,20 +31,20 @@ src/
     combat/           dégâts, contacts
     powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon)
     progression/      gemmes d'XP, niveaux, choix d'amélioration, coffres des élites
-                      (puis : boss/)
+    boss/             la Comtesse (attaques, phases, rage) et la fin : lever du soleil, victoire
   render/             caméra, zoom entier, orchestration du rendu
     passes/           une couche visuelle par fichier : sol, gemmes, entités, pouvoirs, dangers
-                      (tirs ennemis, coffres), effets, atmosphère, HUD
+                      (tirs ennemis, coffres), boss (marques au sol, nuée), effets, atmosphère, HUD
   sprites/            pixel art dessiné en code
     lib/              outils : grilles, calques, contours, animations
     heroes/ enemies/ fx/ icons/ world/   les dessins
     index.js          registre : le reste du code demande un sprite par identifiant
   input/              clavier, tactile
-  ui/                 interface HTML : pause, choix d'amélioration, fin de partie, bandeaux, aide (puis : menus)
+  ui/                 interface HTML : pause, choix d'amélioration, fin de partie, barre du boss, bandeaux, aide (puis : menus)
   audio/              sons générés avec Web Audio (à venir)
   debug/              mode debug, chargé seulement avec ?debug=1
   gallery/            script de sprites.html
-  data/               contenu et équilibrage : persos, armes, ennemis, vagues, décor, textes
+  data/               contenu et équilibrage : persos, armes, ennemis, boss, vagues, nuit, décor, textes
   config/             réglages techniques et de ressenti : moteur, commandes, caméra, ambiance, debug
 tests/                même arborescence que src/, plus architecture.test.js
 ```

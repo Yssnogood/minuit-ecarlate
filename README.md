@@ -13,7 +13,7 @@ One night, one plain, one vampire horde. Hold the line from midnight to dawn.
 
 ## Status
 
-Early development. Milestones 1 to 4 of 6 are done: Lys walks an endless procedural plain and builds her own arsenal from 6 weapons and 6 passive items, while the night closes in. A clock runs from midnight to 6 AM, waves of bats, ghouls, blood-casting acolytes and charging werewolves grow minute after minute, golden elites drop chests, and at 3 AM the Blood Moon turns the plain red. The Scarlet Countess comes next.
+Early development. Milestones 1 to 5 of 6 are done, and a full run can be won: Lys walks an endless procedural plain and builds her own arsenal from 6 weapons and 6 passive items, while the night closes in. A clock runs from midnight to 6 AM, waves of bats, ghouls, blood-casting acolytes and charging werewolves grow minute after minute, golden elites drop chests, and at 3 AM the Blood Moon turns the plain red. At 5:24 the Scarlet Countess descends on the plain; bring her down and the sun rises, burning the horde to ash.
 
 | # | Milestone | State |
 |---|---|---|
@@ -21,7 +21,7 @@ Early development. Milestones 1 to 4 of 6 are done: Lys walks an endless procedu
 | 2 | Combat: bats, ghouls, Light Orbs, collisions, death, restart | ✅ |
 | 3 | Progression: XP gems, level-ups, 6 weapons, 6 passives | ✅ |
 | 4 | The night: clock, waves, acolytes, werewolves, elites, Blood Moon | ✅ |
-| 5 | The Scarlet Countess: boss fight, sunrise, victory | |
+| 5 | The Scarlet Countess: boss fight, sunrise, victory | ✅ |
 | 6 | Polish: more heroes, title screen, audio, options | |
 
 ## Controls

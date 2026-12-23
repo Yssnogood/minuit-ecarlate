@@ -25,10 +25,10 @@ L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
 
 - À la mort de la Comtesse, le soleil se lève : une vague de lumière balaie l'écran et réduit la horde en cendres. Écran de victoire.
 - Si elle meurt avant 6 h, l'horloge file jusqu'à 6 h avant le lever du soleil.
+- Déroulé de la fin : arrêt sur image de 0,4 s, l'horloge file jusqu'à 6 h en 2,5 s, puis la vague de lumière traverse l'écran en 1,6 s et lumière du matin. Pendant ce temps, plus d'apparition, la horde est figée et Lys ne peut plus être blessée. Les ennemis réduits en cendres comptent comme vaincus.
 - Si elle est encore en vie à 11:00, elle s'enrage : +50 % de vitesse et de dégâts.
 - La Lune de sang est annoncée 5 s avant, par un son et un changement de lumière : la lumière rouge monte pendant ces 5 s, un bandeau « La lune rougit… » s'affiche (le son viendra avec l'audio, au jalon 6).
 - Les élites, la Lune de sang et les récompenses de coffre sont annoncés par un bandeau en haut de l'écran.
-- En attendant la Comtesse (jalon 5), la partie continue sans fin après 9:00 : vague calme, horloge bloquée à 6 h.
 - Vers la fin de la nuit (à partir de 8:30), une lueur d'aube monte doucement du bas de l'écran.
 
 ## 3. Personnages
@@ -163,6 +163,26 @@ Un élite à **2:30, 4:30 et 7:30** : version agrandie avec un contour doré, PV
 
 Sous 50 % de PV, elle enchaîne plus vite et invoque des chauves-souris.
 
+**Détail (jalon 5, les chiffres sont dans `src/data/boss.js`) :**
+
+| | |
+|---|---|
+| PV | 3 000, **fixes** : ils ne grandissent pas avec le temps, contrairement aux autres ennemis |
+| Vitesse | 30, 15 dégâts au contact, impossible à repousser |
+| Arrivée | à 9:00, elle marche vers Lys jusqu'à 150 px (4 s au plus) |
+| Rythme | 1,6 à 2,4 s entre deux attaques, jamais deux fois la même d'affilée |
+| Éventail | 0,8 s d'élan (cône rouge en pointillés au sol), 7 traits de sang sur 63°, 75 px/s, 12 dégâts. Visée figée au début de l'élan |
+| Nuée | 0,5 s d'élan, puis 2 s en nuée intouchable qui file vers un point à 90 à 130 px de Lys, marqué au sol. La nuée blesse au contact (10 dégâts) |
+| Valse | 0,7 s d'élan avec un « ! », puis 2,6 s de course à 95 px/s en tournant lentement (1,6 rad/s) : on l'esquive par un pas de côté. Elle s'arrête au premier contact, donc une valse ne touche qu'une fois |
+| Phase 2 (sous 50 %) | pauses x0,6, 12 chauves-souris en entrant dans la phase, puis 6 à chaque réapparition après une nuée |
+| Rage (11:00) | vitesse et dégâts x1,5 |
+
+- **Pourquoi des PV fixes :** au milieu de la horde, de la nuée et de ses déplacements, un build ne lui inflige qu'environ un tiers de ses dégâts sur cible fixe. Avec 3 000 × 2,08 = 6 200 PV, le combat durait 2 à 3 minutes avec un bon build. Avec 3 000 PV fixes : environ 1 min avec un bon build, 30 s avec un build au maximum (mesuré en simulation).
+- **Les armes la visent en priorité :** les armes à visée automatique choisissent la Comtesse dès qu'elle est à portée, sinon elles frappent les chauves-souris autour d'elle. L'Eau bénite tombe sur elle une fois sur deux.
+- **Pendant la nuée**, elle n'est ni touchable ni ciblée.
+- Elle n'est jamais replacée devant le joueur comme les ennemis trop loin. Une flèche rouge au bord de l'écran l'indique quand elle est hors de vue.
+- **Écran :** sa barre de vie et son nom s'affichent en bas de l'écran pendant tout le combat (la barre devient plus vive quand elle s'enrage). Bandeaux à son arrivée, en phase 2, à la rage, à sa mort et au lever du soleil.
+
 ## 7. Direction artistique
 
 - **Résolution interne :** le petit côté de l'écran montre environ 270 pixels de jeu, agrandis par un zoom entier (480 x 270 sur un écran 16:9). Pas de bandes noires : la zone visible s'adapte à la forme de l'écran, mobile en portrait compris.
@@ -186,13 +206,15 @@ Sous 50 % de PV, elle enchaîne plus vite et invoque des chauves-souris.
 
 - Chiffres de dégâts, petites particules à la mort, léger recul
 - Tremblement d'écran réservé aux explosions, aux élites et au boss
-- Très court arrêt sur image (0,12 s) à la mort d'un élite. Pas sur les critiques : avec 5 % de critiques et des dizaines de coups par seconde, le jeu saccaderait sans arrêt.
+- Très court arrêt sur image (0,12 s) à la mort d'un élite, plus long (0,4 s) à celle de la Comtesse. Pas sur les critiques : avec 5 % de critiques et des dizaines de coups par seconde, le jeu saccaderait sans arrêt.
 - Le perso joué est toujours dessiné devant les ennemis, pour qu'un élite ou une foule ne le cache jamais.
 - Options : volume, tremblement désactivable, chiffres de dégâts désactivables
 
 ## 8. Écrans
 
 Titre → choix du perso → partie → choix d'amélioration → pause → fin de partie (temps, niveau, ennemis tués, dégâts par arme) → rejouer en un clic.
+
+**Victoire :** même écran que la défaite, dans des tons d'aube, titré « L'aube s'est levée », avec en plus le temps mis à vaincre la Comtesse.
 
 **HUD :** barre d'XP en haut, horloge de la nuit centrée dessous (lune, lune rouge pendant la Lune de sang, soleil à 6 h), PV sous le perso, armes et objets dans un coin.
 
