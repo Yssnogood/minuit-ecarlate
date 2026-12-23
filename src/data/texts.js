@@ -126,6 +126,36 @@ export const TEXTS = {
       description: 'Frappe l’ennemi le plus proche et rebondit sur ses voisins.',
       count: 'Éclairs',
     },
+    starfall: {
+      name: 'Pluie d’étoiles',
+      description: 'Des étoiles tombent du ciel sur les groupes d’ennemis les plus serrés.',
+      count: 'Étoiles',
+    },
+    holyBell: {
+      name: 'Cloche sacrée',
+      description: 'Une onde sonne autour de toi et repousse très fort tout ce qu’elle touche.',
+      count: 'Ondes',
+    },
+    dawnRay: {
+      name: 'Rayon d’aube',
+      description: 'Un rayon de lumière balaie un demi-tour autour de toi et brûle ce qu’il croise.',
+      count: 'Rayons',
+    },
+    kunai: {
+      name: 'Kunaïs',
+      description: 'Un éventail de kunaïs vers l’ennemi le plus proche. +10 % de chance de critique.',
+      count: 'Kunaïs',
+    },
+    shadowStep: {
+      name: 'Pas de l’ombre',
+      description: 'En marchant, tu laisses des entailles au sol qui tranchent ceux qui passent.',
+      count: 'Entailles',
+    },
+    wisps: {
+      name: 'Feux follets',
+      description: 'Des flammes bleues qui poursuivent les ennemis et les enflamment.',
+      count: 'Flammes',
+    },
     blizzard: {
       name: 'Blizzard',
       description: 'Une tempête de neige qui ralentit, puis gèle ceux qui y restent 2 s.',
@@ -178,6 +208,11 @@ export const TEXTS = {
     duration: 'Durée',
     chain: 'Rebonds',
     freezeAfter: 'Gel après',
+    knockback: 'Recul',
+    stepDistance: 'Distance',
+    length: 'Longueur',
+    width: 'Largeur',
+    speed: 'Vitesse',
     seconds: '{v} s',
   },
 

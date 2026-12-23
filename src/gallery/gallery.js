@@ -282,6 +282,8 @@ for (const id of ['ghoul', 'acolyte', 'werewolf']) {
     potionIce: `${potion} · ${T.elements.ice}`,
     potionLightning: `${potion} · ${T.elements.lightning}`,
     potionPoison: `${potion} · ${T.elements.poison}`,
+    kunai: TEXTS.weapons.kunai.name,
+    wisp: TEXTS.weapons.wisps.name,
   };
   for (const [id, name] of Object.entries(projectileNames)) {
     const sprite = projectileSprite(id);
@@ -300,6 +302,17 @@ for (const id of ['ghoul', 'acolyte', 'werewolf']) {
     const c = pixelCanvas(image.width, image.height, 5);
     drawScaled(c.ctx, image, 5);
     projectiles.append(figure(c.canvas, T[id]));
+  }
+  // Lys's falling star and swinging bell.
+  {
+    const image = effectSprite('star');
+    const c = pixelCanvas(image.width, image.height, 6);
+    drawScaled(c.ctx, image, 6);
+    projectiles.append(figure(c.canvas, TEXTS.weapons.starfall.name));
+    const frames = animatedEffect('bell');
+    const b = pixelCanvas(frames[0].width, frames[0].height, 6);
+    projectiles.append(figure(b.canvas, TEXTS.weapons.holyBell.name));
+    animated.push((t) => drawScaled(b.ctx, frames[Math.floor(t * 6) % frames.length], 6));
   }
   for (const id of ['gemSmall', 'gemMedium', 'gemLarge']) {
     const image = effectSprite(id);

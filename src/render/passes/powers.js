@@ -6,11 +6,15 @@
 
 import { arcReach } from '../../game/powers/shapes/arc.js';
 import { CLOUD_HEIGHT } from '../../game/powers/shapes/beam.js';
+import { pulseRadius } from '../../game/powers/shapes/pulse.js';
+import { sweepLength } from '../../game/powers/shapes/sweep.js';
 import { orbitCentre, orbitRadius } from '../../game/powers/shapes/orbit.js';
-import { effectSprite, projectileSprite } from '../../sprites/index.js';
+import { animatedEffect, effectSprite, projectileSprite } from '../../sprites/index.js';
 import { context2d, createCanvas, toCanvas } from '../images.js';
 
 const TAU = Math.PI * 2;
+const STAR_HEIGHT = 90; // px a star falls from (starfall)
+const SLASH_COLORS = ['#f4f0ff', '#a48cff', '#6a4fa8']; // shadow step, bright to dark
 const SWING_TIME = 0.2; // matches game/powers/shapes/arc.js
 
 function createGlow(radius, color, strength) {
@@ -104,6 +108,8 @@ function flip(canvas) {
 export function createPowerPass(settings) {
   const glow = createGlow(settings.radius, settings.color, settings.strength);
   const fireGlow = createGlow(10, '255, 138, 61', 0.4);
+  const wispGlow = createGlow(10, '69, 174, 240', 0.45);
+  const rayGlow = createGlow(8, '255, 225, 150', 0.35);
   const centre = { x: 0, y: 0 };
   const body = { x: 0, y: 0, hitbox: null };
   const puddles = new Map(); // "look,radius" → canvas
@@ -156,7 +162,93 @@ export function createPowerPass(settings) {
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /** A pixel line from (x0, y0) to (x1, y1), stepping by one pixel. */
+  function pixelLine(ctx, x0, y0, x1, y1, thickness) {
+    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
+    const half = thickness >> 1;
+    for (let i = 0; i <= steps; i++) {
+      const t = steps ? i / steps : 0;
+      ctx.fillRect(Math.round(x0 + (x1 - x0) * t) - half, Math.round(y0 + (y1 - y0) * t) - half, thickness, thickness);
+    }
+  }
+
+  /** Shadow step: a dark slash on the ground along the way she walked. */
+  function drawSlash(ctx, z, view) {
+    const age = z.duration - z.life;
+    const fade = Math.min(1, age / 0.06, z.life / 0.35);
+    const len = z.radius * 0.85;
+    const cx = Math.round(z.x) - view.x;
+    const cy = Math.round(z.y) - view.y;
+    // Two crossed cuts, the long one along the walk.
+    const cuts = [
+      [z.angle, len],
+      [z.angle + 1.1, len * 0.7],
+    ];
+    for (const [a, l] of cuts) {
+      const dx = Math.cos(a) * l;
+      const dy = Math.sin(a) * l * 0.6; // flat on the ground
+      SLASH_COLORS.forEach((color, i) => {
+        ctx.globalAlpha = fade * (i === 0 ? 1 : 0.7);
+        ctx.fillStyle = color;
+        const shrink = 1 - i * 0.18;
+        pixelLine(ctx, cx - dx * shrink, cy - dy * shrink + i, cx + dx * shrink, cy + dy * shrink + i, 1);
+      });
+    }
+  }
+
   const airDrawers = {
+    pulse(ctx, power, player, heroX, heroY, view, alpha, time) {
+      const { state, stats } = power;
+      if (state.wave < 0) return;
+      const progress = Math.min(1, state.wave / stats.expandTime);
+      const radius = pulseRadius(power, player) * progress;
+      const cx = heroX - view.x;
+      const cy = heroY + player.hitbox.offsetY - view.y;
+      // The bell, swinging over her head while it rings.
+      const frames = animatedEffect('bell');
+      const bell = toCanvas(frames[Math.floor(state.wave * 14) % frames.length]);
+      ctx.drawImage(bell, cx - (bell.width >> 1), cy - 30 - bell.height);
+      // The holy wave: a gold ring of pixels, squashed on the ground.
+      const steps = Math.max(16, Math.round(radius * 2.5));
+      for (const [scale, color, a] of [
+        [1, '#fff3c4', 1],
+        [0.97, '#ffd166', 0.85],
+        [0.9, '#ffd166', 0.4],
+      ]) {
+        ctx.globalAlpha = (1 - progress * 0.7) * a;
+        ctx.fillStyle = color;
+        for (let i = 0; i < steps; i++) {
+          const angle = (i / steps) * TAU;
+          ctx.fillRect(Math.round(cx + Math.cos(angle) * radius * scale), Math.round(cy + Math.sin(angle) * radius * scale * 0.7), 1, 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
+
+    sweep(ctx, power, player, heroX, heroY, view, alpha, time) {
+      const { state, stats } = power;
+      if (state.time < 0) return;
+      let delta = state.angle - state.prevAngle;
+      const angle = state.prevAngle + delta * alpha;
+      const length = sweepLength(power, player);
+      const cx = heroX - view.x;
+      const cy = heroY + player.hitbox.offsetY - view.y;
+      const fade = Math.min(1, state.time / 0.15, (stats.sweepTime - state.time) / 0.2 + 0.2);
+      for (let r = 0; r < stats.count; r++) {
+        const a = angle + (r / stats.count) * TAU;
+        const ex = cx + Math.cos(a) * length;
+        const ey = cy + Math.sin(a) * length;
+        // Glow along the ray, then a golden body and a white core.
+        ctx.globalAlpha = fade;
+        for (let d = 10; d < length; d += 12) additive(ctx, rayGlow, Math.round(cx + Math.cos(a) * d) - 8, Math.round(cy + Math.sin(a) * d) - 8);
+        ctx.fillStyle = '#ffd166';
+        pixelLine(ctx, cx, cy, ex, ey, Math.max(2, Math.round(stats.width / 2)));
+        ctx.fillStyle = '#ffffff';
+        pixelLine(ctx, cx, cy, ex, ey, 1);
+      }
+      ctx.globalAlpha = 1;
+    },
+
     orbit(ctx, power, player, heroX, heroY, view, alpha) {
       const { state, stats } = power;
       let delta = state.angle - state.prevAngle;
@@ -209,6 +301,10 @@ export function createPowerPass(settings) {
     drawGround(ctx, game, view, time) {
       for (const z of game.zones.active) {
         const lookId = z.power.def.look ?? 'holy';
+        if (lookId === 'slash') {
+          drawSlash(ctx, z, view);
+          continue;
+        }
         const look = ZONE_LOOKS[lookId] ?? ZONE_LOOKS.holy;
         const image = puddle(z.radius, lookId);
         const age = z.duration - z.life;
@@ -218,6 +314,18 @@ export function createPowerPass(settings) {
         ctx.drawImage(image, x, y);
         // A few particles, cheap and deterministic per zone.
         zoneParticles(ctx, z, look, lookId, x, y, image, time);
+      }
+      // Where the stars will land: a gold ring closing in.
+      for (const s of game.strikes.active) {
+        const t = 1 - s.fall / s.fallTime;
+        const radius = s.radius * (1.3 - t * 0.3);
+        const steps = Math.max(12, Math.round(radius * 2));
+        ctx.globalAlpha = 0.4 + t * 0.5;
+        ctx.fillStyle = t > 0.7 ? '#fff3c4' : '#ffd166';
+        for (let i = 0; i < steps; i += 2) {
+          const a = (i / steps) * TAU + time * 2;
+          ctx.fillRect(Math.round(s.x + Math.cos(a) * radius) - view.x, Math.round(s.y + Math.sin(a) * radius * 0.6) - view.y, 1, 1);
+        }
       }
       ctx.globalAlpha = 1;
     },
@@ -236,8 +344,25 @@ export function createPowerPass(settings) {
         const image = toCanvas(frames[Math.floor(time * 12) % frames.length]);
         const x = Math.round(p.prevX + (p.x - p.prevX) * alpha) - view.x;
         const y = Math.round(p.prevY + (p.y - p.prevY) * alpha) - view.y;
-        if (p.elements.includes('fire')) additive(ctx, fireGlow, x - 10, y - 10);
+        if (p.power.stats.homing) additive(ctx, wispGlow, x - 10, y - 10);
+        else if (p.elements.includes('fire')) additive(ctx, fireGlow, x - 10, y - 10);
         ctx.drawImage(image, x - (image.width >> 1), y - (image.height >> 1));
+      }
+
+      // Falling stars, with a short trail of sparkles.
+      const star = toCanvas(effectSprite('star'));
+      for (const s of game.strikes.active) {
+        const t = 1 - Math.max(0, s.fall - alpha / 60) / s.fallTime;
+        const x = Math.round(s.x + (1 - t) * 24) - view.x;
+        const y = Math.round(s.y - (1 - t) * STAR_HEIGHT) - view.y;
+        ctx.fillStyle = '#fff3c4';
+        for (let i = 1; i <= 4; i++) {
+          ctx.globalAlpha = 0.6 - i * 0.12;
+          ctx.fillRect(x + i * 2, y - i * 6, 1, 2);
+        }
+        ctx.globalAlpha = 1;
+        additive(ctx, rayGlow, x - 8, y - 8);
+        ctx.drawImage(star, x - (star.width >> 1), y - (star.height >> 1));
       }
     },
   };

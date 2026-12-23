@@ -29,6 +29,7 @@ const POISON_COLORS = ['#7ee05a', '#c6ff5a'];
 // Explosions and splashes by element or zone look.
 const EXPLOSION = {
   fire: { ring: '#ffd166', colors: FIRE_COLORS },
+  light: { ring: '#fff3c4', colors: ['#fff3c4', '#ffd166', '#ffffff', '#ffe9a8'] },
   ice: { ring: '#c8f0ff', colors: ['#e8fbff', '#9be7ff', '#5ca8e6', '#ffffff'] },
   lightning: { ring: '#d8ccff', colors: ['#f4f0ff', '#a48cff', '#d9ceff', '#ffd166'] },
   poison: { ring: '#c6ff5a', colors: ['#4fae3f', '#7ee05a', '#c6ff5a', '#2e5e2a'] },

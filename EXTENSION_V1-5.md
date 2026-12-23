@@ -55,6 +55,21 @@ Le gel ne fonctionne pas sur les boss, les élites ni le Coffre mordeur : ils so
 - **Poison :** chaque coup ajoute une charge (5 au plus) et relance la durée de 4 s. Toutes les 0,5 s, l'ennemi perd 1 PV par charge, avec le bonus de dégâts du héros.
 - **Nuage grognon :** il flotte au-dessus de Mira, et ses éclairs tombent de lui sur la cible.
 
+**Détail (jalon 8) :**
+
+| Arme | Portée et taille | Niv. 2 | Niv. 3 | Niv. 4 | Niv. 5 |
+|---|---|---|---|---|---|
+| Pluie d'étoiles | Groupes à moins de 170 px, rayon 22, chute en 0,45 s | Dégâts 18 | 4 étoiles | Rayon 28, dégâts 22 | 5 étoiles, recharge 1,8 s |
+| Cloche sacrée | Onde de 70 px en 0,35 s, recul ×3 | Dégâts 14 | Rayon 84 | Recul ×4, dégâts 18 | Rayon 100, recharge 2,4 s |
+| Rayon d'aube | Rayon de 120 px, large de 6 | Dégâts 7 | Longueur 150 | Dégâts 9, largeur 9 | 2 rayons opposés, recharge 5 s |
+| Kunaïs | Vise l'ennemi le plus proche, portée d'environ 160 px | Dégâts 8 | 6 kunaïs | Dégâts 10, transperce 1 ennemi | Dégâts 12, recharge 1,0 s |
+| Pas de l'ombre | Entaille de rayon 18, touche une fois | Dégâts 12 | Rayon 24 | Tous les 32 px, dégâts 15 | Dure 1,5 s, dégâts 19 |
+| Feux follets | Cherchent une cible à moins de 160 px, vivent 3 s | Dégâts 11 | 3 flammes | Dégâts 14, plus rapides | 4 flammes, recharge 1,4 s |
+
+- **Pluie d'étoiles :** les étoiles tombent à au moins un rayon l'une de l'autre. Contre un boss, une seule étoile le touche : c'est une arme contre la horde. Un cercle doré au sol annonce chaque impact.
+- **Cloche sacrée :** l'onde touche chaque ennemi une seule fois par coup de cloche.
+- **Rayon d'aube :** il commence juste avant l'ennemi le plus proche, pour le balayer en entier. Le sens du balayage est tiré au hasard.
+
 ## 2. Réactions entre éléments
 
 | Réaction | Déclencheur | Effet |
@@ -214,7 +229,7 @@ Le mode debug s'enrichit à chaque jalon : donner une arme, forcer un état ou u
 Armes exclusives et pot commun, armes à plusieurs éléments, gel et poison, les 3 réactions et la Sainte colère, les teintes d'état, les 4 armes de Mira (elle a accès à tous les éléments : c'est le meilleur terrain d'essai).
 **Fini quand :** on comprend quand une réaction se déclenche, et Mira a au moins deux façons de jouer viables.
 
-### Jalon 8 : arsenal
+### Jalon 8 : arsenal ✅
 Les 3 armes de Lys et les 3 de Kaen.
 **Fini quand :** chaque perso a au moins deux façons de jouer viables.
 
@@ -240,4 +255,7 @@ Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin
 - **Écran illisible :** si on ne voit plus les projectiles ennemis, rendre les effets du joueur plus transparents.
 - **Potion ratée et Double dose :** le hasard doit rester amusant, aucun élément ne doit être inutile.
 - **Builds de Mira (simulés au jalon 7, héros invincible) :** feu et glace, tempête (Nuage, Blizzard, Éclair, Dague) et alchimie (Fiole, Boule de feu, Potion) valent tous au moins le build de la V1. L'alchimie est la plus forte : au maximum, elle bat la Comtesse en 30 à 40 s, comme les meilleurs builds de la V1. À surveiller en jouant.
+- **Builds de Lys et de Kaen (simulés au jalon 8, héros invincible qui va chercher les gemmes) :** tous gagnent.
+  - Lys, tout en lumière : c'est elle qui tue le plus d'ennemis avant 9:00, mais elle met 64 à 77 s à battre la Comtesse, contre 33 à 59 s pour ses autres builds.
+  - Kaen, kunaïs : 18 à 36 s contre la Comtesse, la plus rapide de tous, car la salve entière touche une grande cible. Leur progression a déjà été allégée. À surveiller en jouant.
 - **Teintes d'état :** elles ne doivent jamais se confondre avec le rouge vif des projectiles ennemis ni avec le contour doré des élites.

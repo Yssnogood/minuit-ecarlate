@@ -10,9 +10,9 @@ const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => va
 const number = (value) => String(Math.round(value * 100) / 100).replace('.', ',');
 
 // How each stat is shown on a card: absolute values, seconds, or % change.
-const ABSOLUTE = ['damage', 'count', 'pierce', 'chain'];
+const ABSOLUTE = ['damage', 'count', 'pierce', 'chain', 'stepDistance'];
 const SECONDS = ['cooldown', 'duration', 'freezeAfter'];
-const PERCENT = ['radius', 'range', 'explosionRadius', 'angularSpeed'];
+const PERCENT = ['radius', 'range', 'explosionRadius', 'angularSpeed', 'knockback', 'length', 'width', 'speed'];
 
 function weaponLines(def, level, texts) {
   const t = texts.weapons[def.id];

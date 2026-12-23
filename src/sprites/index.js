@@ -8,6 +8,7 @@ import { buildCountess } from './enemies/countess.js';
 import { buildGhoul } from './enemies/ghoul.js';
 import { buildWerewolf } from './enemies/werewolf.js';
 import {
+  BELL_FRAMES,
   BLOOD_SHOT,
   BLOOD_SHOT_LARGE,
   CHEST_FRAMES,
@@ -18,9 +19,12 @@ import {
   FIREBALL,
   FROST_DAGGER,
   GEMS,
+  KUNAI,
   LIGHT_ORB,
   POINTER,
   POTIONS,
+  STAR,
+  WISP_FRAMES,
   BOSS_POINTER,
 } from './fx/effects.js';
 import { buildKaen } from './heroes/kaen.js';
@@ -54,6 +58,7 @@ const EFFECTS = {
   lightOrb: LIGHT_ORB,
   cloud: CLOUD,
   cloudFlash: CLOUD_FLASH,
+  star: STAR,
   pointer: POINTER,
   bossPointer: BOSS_POINTER,
   ...GEMS,
@@ -65,6 +70,7 @@ const ANIMATED_EFFECTS = {
   bloodShot: BLOOD_SHOT,
   bloodShotLarge: BLOOD_SHOT_LARGE,
   chest: CHEST_FRAMES,
+  bell: BELL_FRAMES,
 };
 
 // Projectiles drawn pointing right, as animation frames; rotated on demand.
@@ -72,6 +78,8 @@ const PROJECTILES = {
   fireball: FIREBALL,
   frostDagger: [FROST_DAGGER],
   ...POTIONS, // potionFire, potionIce, potionLightning, potionPoison
+  kunai: [KUNAI],
+  wisp: WISP_FRAMES,
 };
 const ROTATION_STEPS = 16;
 const rotated = new Map();
