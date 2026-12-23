@@ -29,7 +29,8 @@ src/
     night/            horloge, Lune de sang, répit
     enemies/          ennemis, comportements (poursuite, tir, charge…), tirs ennemis, vagues
     combat/           dégâts, contacts, états (feu, gel, poison), réactions entre éléments
-    powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon)
+    powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon,
+                      frappe du ciel, onde, balayage)
     progression/      gemmes d'XP, niveaux, choix d'amélioration, coffres des élites
     boss/             la Comtesse (attaques, phases, rage) et la fin : lever du soleil, victoire
   render/             caméra, zoom entier, orchestration du rendu
