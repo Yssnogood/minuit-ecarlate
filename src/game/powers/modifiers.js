@@ -6,9 +6,11 @@
 //
 // Hooks:
 //   onSpawn(game, power, projectile)       a projectile was just fired
-//   onImpact(game, power, enemy, x, y)     a direct hit landed at (x, y)
+//   onImpact(game, power, enemy, x, y, elements)
+//                                          a direct hit landed at (x, y), with
+//                                          these elements
 
-import { damageEnemy } from '../combat/damage.js';
+import { damageEnemy, HIT } from '../combat/damage.js';
 import { nearestEnemy } from './targeting.js';
 
 const explosionBuffer = [];
@@ -24,9 +26,9 @@ export const MODIFIERS = {
 
   /** Hurts every other enemy around the impact. */
   explosion: {
-    onImpact(game, power, enemy, x, y) {
+    onImpact(game, power, enemy, x, y, elements = power.elements) {
       const radius = power.stats.explosionRadius * game.player.areaMultiplier;
-      game.events.push({ type: 'explosion', x, y, radius });
+      game.events.push({ type: 'explosion', x, y, radius, element: elements[0] });
       game.grid.query(x, y, radius + 16, explosionBuffer);
       for (const e of explosionBuffer) {
         if (e === enemy || e.dead) continue;
@@ -35,7 +37,7 @@ export const MODIFIERS = {
         const reach = radius + e.radius;
         if (dx * dx + dy * dy > reach * reach) continue;
         const length = Math.hypot(dx, dy) || 1;
-        damageEnemy(game, e, power, dx / length, dy / length, power.stats.explosionDamage);
+        damageEnemy(game, e, power, dx / length, dy / length, power.stats.explosionDamage, HIT.direct, elements);
       }
     },
   },

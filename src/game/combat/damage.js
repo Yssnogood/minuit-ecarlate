@@ -1,10 +1,22 @@
 // Damage dealt to enemies and to the hero. Every visible consequence (flash,
 // number, particles, death) is reported through game.events for the renderer
-// and, later, the audio.
+// and the audio.
 
 import { dropChest } from '../progression/chests.js';
 import { dropGem } from '../progression/gems.js';
-import { applyElement, elementKnockback, elementMultiplier } from '../powers/elements.js';
+import { applyElements, elementKnockback, elementMultiplier } from '../powers/elements.js';
+import { finishReaction, findReaction } from './reactions.js';
+
+/**
+ * Kinds of hits on an enemy. Only direct hits and lightning jumps may
+ * trigger a reaction (EXTENSION_V1-5.md §2); only direct hits may jump.
+ */
+export const HIT = Object.freeze({
+  direct: 0, // a weapon's own hit: slash, projectile, bolt, explosion, chain
+  jump: 1, // a lightning jump (never jumps again)
+  tick: 2, // a zone hurting what stands in it, again and again
+  reaction: 3, // caused by a reaction (never triggers another)
+});
 
 /**
  * Takes health off an enemy and handles its death. No crit, no knockback, no
@@ -30,34 +42,40 @@ export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = t
 }
 
 /**
- * Hits an enemy with a power: hero multipliers, element, crit, knockback.
+ * Hits an enemy with a power: hero multipliers, elements, reaction, crit,
+ * knockback.
  * @param {object} game
  * @param {object} enemy
- * @param {object} power      power instance (stats, def)
+ * @param {object} power      power instance (stats, def, elements)
  * @param {number} dirX       push direction (normalized)
  * @param {number} dirY
  * @param {number} [scale=1]  fraction of the power's damage (explosions, chains…)
- * @param {boolean} [secondary=false] set for hits caused by another hit, so
- *                            a lightning jump never jumps again
+ * @param {number} [kind=HIT.direct] see HIT
+ * @param {string[]} [elements=power.elements] elements of this hit (a botched
+ *                            potion picks its own on every throw)
  * @returns {number} damage actually dealt
  */
-export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, secondary = false) {
+export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, kind = HIT.direct, elements = power.elements) {
   if (enemy.dead || enemy.intangible) return 0;
-  const { combat, elements } = game.rules;
+  const { combat } = game.rules;
   const { player } = game;
-  const element = power.def.element;
 
-  let amount = power.stats.damage * scale * player.damageMultiplier * elementMultiplier(elements, element, enemy.def);
+  const reaction = kind <= HIT.jump ? findReaction(game, enemy, elements) : null;
+
+  let amount = power.stats.damage * scale * player.damageMultiplier * elementMultiplier(game, elements, enemy.def);
+  if (reaction === 'thermalShock') amount *= game.rules.reactions.thermalShock.multiplier;
   const crit = game.rng.chance(player.critChance);
   if (crit) amount *= combat.critMultiplier;
   amount = Math.max(1, Math.round(amount));
 
-  const push = combat.knockback.speed * elementKnockback(elements, element) * (1 - enemy.knockbackResist);
+  const push = combat.knockback.speed * elementKnockback(game.rules.elements, elements) * (1 - enemy.knockbackResist);
   enemy.kbx += dirX * push;
   enemy.kby += dirY * push;
 
   hurtEnemy(game, enemy, amount, power.def.id, crit);
-  applyElement(game, power, enemy, amount, secondary);
+  // A thermal shock consumes burn and chill: this hit sets neither again.
+  applyElements(game, power, enemy, amount, kind, elements, reaction === 'thermalShock');
+  if (reaction) finishReaction(game, reaction, enemy, power, scale);
   return amount;
 }
 

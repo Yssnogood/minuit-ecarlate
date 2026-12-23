@@ -4,6 +4,7 @@
 
 import { DEBUG } from '../config/debug.js';
 import { hurtEnemy } from '../game/combat/damage.js';
+import { canFreeze } from '../game/combat/status.js';
 import { clearEnemies, jumpToMinute, spawnAround, summonBoss } from '../game/game.js';
 import { applyChoice } from '../game/progression/upgrades.js';
 import { addXp } from '../game/progression/xp.js';
@@ -99,6 +100,39 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
       if (g.over) return;
       addXp(g, (g.progress.next - g.progress.xp) / g.xpMultiplier);
     },
+    /**
+     * Puts a status on every enemy near the hero, to try reactions:
+     * 'slow', 'freeze', 'burn' or 'poison' (5 stacks).
+     */
+    applyStatus(kind) {
+      const g = game();
+      const { player, rules } = g;
+      const range = DEBUG.statusRange;
+      for (const e of g.enemies.active) {
+        if (e.dead || Math.hypot(e.x - player.x, e.y - player.y) > range) continue;
+        if (kind === 'slow') {
+          e.slowAmount = rules.elements.ice.slow.amount;
+          e.slowTimer = DEBUG.statusDuration;
+        } else if (kind === 'freeze') {
+          if (canFreeze(e)) e.freezeTimer = DEBUG.statusDuration;
+          else e.slowTimer = DEBUG.statusDuration;
+        } else if (kind === 'burn') {
+          const burn = rules.elements.fire.burn;
+          e.burnTimer = DEBUG.statusDuration;
+          e.burnTick = e.burnInterval = burn.tickInterval;
+          e.burnDamage = 1;
+          e.burnSource = '';
+        } else if (kind === 'poison') {
+          const poison = rules.elements.poison.poison;
+          e.poisonStacks = poison.maxStacks;
+          e.poisonTimer = DEBUG.statusDuration;
+          e.poisonTick = e.poisonInterval = poison.tickInterval;
+          e.poisonDamage = poison.damagePerStack;
+          e.poisonSource = '';
+        }
+      }
+      app.requestRender();
+    },
     /** Adds a weapon or passive, or raises it one level if already owned. */
     give(kind, id) {
       const g = game();
@@ -113,7 +147,7 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
   };
 
   // Actions on the run do nothing outside a run (title, character select).
-  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give']) {
+  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give', 'applyStatus']) {
     const action = actions[name];
     actions[name] = (...args) => (game() ? action(...args) : undefined);
   }

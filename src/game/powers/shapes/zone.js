@@ -1,9 +1,12 @@
 // Zone shape: a patch on the ground that hurts everything inside it every
 // `tickInterval`, for `duration` seconds. Lands on a random enemy within
-// `throwRange`, or near the hero when there is none.
+// `throwRange`, or near the hero when there is none. Zone ticks set statuses
+// up (burn, chill, poison) but never trigger a reaction. With `freezeAfter`,
+// enemies that stay inside long enough freeze (Blizzard).
 
 import { createPool } from '../../../core/pool.js';
-import { damageEnemy } from '../../combat/damage.js';
+import { damageEnemy, HIT } from '../../combat/damage.js';
+import { chillEnemy } from '../../combat/status.js';
 import { runModifiers } from '../modifiers.js';
 import { randomEnemyNear } from '../targeting.js';
 import { cooldownOf } from './common.js';
@@ -56,7 +59,7 @@ export const zone = {
       z.radius = zoneRadius(power, player);
       z.life = z.duration = stats.duration;
       z.tick = 0; // hurts as soon as it lands
-      game.events.push({ type: 'splash', x: z.x, y: z.y, radius: z.radius });
+      game.events.push({ type: 'splash', x: z.x, y: z.y, radius: z.radius, look: power.def.look, power: power.def.id });
     }
   },
 
@@ -72,7 +75,8 @@ export const zone = {
       }
       z.tick -= dt;
       if (z.tick > 0) continue;
-      z.tick += z.power.stats.tickInterval;
+      const { stats } = z.power;
+      z.tick += stats.tickInterval;
 
       // Zones lie flat on the ground: compare with the enemies' feet,
       // on a squashed circle (the ground is seen at an angle).
@@ -84,7 +88,8 @@ export const zone = {
         const reach = z.radius + e.radius * 0.5;
         if (dx * dx + dy * dy > reach * reach) continue;
         const length = Math.hypot(dx, dy) || 1;
-        damageEnemy(game, e, z.power, (dx / length) * 0.3, (dy / length) * 0.3);
+        damageEnemy(game, e, z.power, (dx / length) * 0.3, (dy / length) * 0.3, 1, HIT.tick);
+        if (stats.freezeAfter) chillEnemy(game, e, stats.tickInterval, stats.freezeAfter, stats.freezeDuration);
         runModifiers('onImpact', game, z.power, e, e.x, e.y - e.radius);
       }
     }

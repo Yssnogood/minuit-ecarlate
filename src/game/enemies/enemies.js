@@ -62,6 +62,18 @@ function createEnemy() {
     burnSource: '',
     slowTimer: 0,
     slowAmount: 0,
+    freezeTimer: 0, // frozen solid: no move, no attack, no contact
+    chill: 0, // s spent in a freezing zone (Blizzard)
+    chillTime: -1, // game time of the last freezing tick
+    poisonTimer: 0,
+    poisonTick: 0,
+    poisonInterval: 0.5,
+    poisonStacks: 0,
+    poisonDamage: 0, // per stack and per tick
+    poisonSource: '',
+    reactionCooldown: 0, // s before another reaction may happen on it
+    reactionFlash: 0, // s left blinking in the colour of `reaction`
+    reaction: '',
     // Per weapon slot: seconds before that weapon may hit this enemy again.
     hitCooldowns: new Float32Array(MAX_WEAPON_SLOTS),
   };
@@ -88,6 +100,14 @@ function resetEnemy(enemy) {
   enemy.dead = false;
   enemy.burnTimer = 0;
   enemy.slowTimer = 0;
+  enemy.freezeTimer = 0;
+  enemy.chill = 0;
+  enemy.chillTime = -1;
+  enemy.poisonTimer = 0;
+  enemy.poisonStacks = 0;
+  enemy.reactionCooldown = 0;
+  enemy.reactionFlash = 0;
+  enemy.reaction = '';
   enemy.hitCooldowns.fill(0);
 }
 
@@ -145,6 +165,20 @@ export function updateEnemies(game, dt) {
     const toX = player.x - e.x;
     const toY = player.y - e.y;
     const distance = Math.hypot(toX, toY) || 1;
+
+    // Frozen solid: no behaviour, no animation, only what pushed it.
+    if (e.freezeTimer > 0) {
+      e.vx = e.vy = 0;
+      e.x += e.kbx * dt;
+      e.y += e.kby * dt;
+      e.kbx *= decay;
+      e.kby *= decay;
+      if (e.flash > 0) e.flash -= dt;
+      for (let s = 0; s < e.hitCooldowns.length; s++) {
+        if (e.hitCooldowns[s] > 0) e.hitCooldowns[s] -= dt;
+      }
+      continue;
+    }
 
     // The behaviour picks a direction and a speed factor.
     move.x = toX / distance;

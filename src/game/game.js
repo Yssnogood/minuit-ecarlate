@@ -30,7 +30,10 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {object} enemies   data/enemies.js
  * @property {object} weapons   data/weapons.js
  * @property {object} passives  data/passives.js
- * @property {object} elements  data/elements.js
+ * @property {object} elements  data/elements.js → ELEMENTS
+ * @property {object} freeze    data/elements.js → FREEZE
+ * @property {object} reactions data/reactions.js → REACTIONS
+ * @property {string[]} reactionOrder data/reactions.js → REACTION_ORDER
  * @property {object} progression data/progression.js
  * @property {Array}  waves     data/waves.js → WAVES
  * @property {number} waveRamp  data/waves.js → WAVE_RAMP_SECONDS
@@ -71,6 +74,7 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Enemies spawn just beyond it.
     view: { halfWidth: 240, halfHeight: 135 },
     player: createPlayer(character, 0, 0),
+    characterId: character.id,
     trait: character.trait ?? null,
     enemies: createEnemyPool(),
     nextUid: 0,
@@ -87,7 +91,8 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Things that happened during the last steps, for the renderer and audio.
     // Whoever consumes them clears the array.
     events: [],
-    stats: { kills: 0, damageByPower: {}, bossTime: 0 },
+    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {} },
+    reactionsSeen: [], // reactions already named once this run
     scratch: { near: [] }, // reusable query buffer
   };
   addPower(game, rules.weapons[character.startWeapon]);

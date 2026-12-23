@@ -63,6 +63,14 @@ export function createDebugPanel(root, options) {
         <button type="button" data-role="level-up">${texts.levelUp}</button>
       </span>
     </label>
+    <label>${texts.status}
+      <span class="row">
+        <select data-role="status">
+          ${Object.entries(texts.statuses).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}
+        </select>
+        <button type="button" data-role="apply-status">${texts.giveButton}</button>
+      </span>
+    </label>
     <span class="row actions">
       <button type="button" data-role="stress">${texts.stress.replace('{n}', stressCount)}</button>
       <button type="button" data-role="kill-all">${texts.killAll}</button>
@@ -129,6 +137,8 @@ export function createDebugPanel(root, options) {
     actions.give(kind, id);
   });
   panel.querySelector('[data-role="kill-all"]').addEventListener('click', () => actions.killAll());
+  const statusSelect = panel.querySelector('[data-role="status"]');
+  panel.querySelector('[data-role="apply-status"]').addEventListener('click', () => actions.applyStatus(statusSelect.value));
   panel.querySelector('[data-role="boss"]').addEventListener('click', () => actions.summonBoss());
   panel.querySelector('[data-role="win"]').addEventListener('click', () => actions.defeatBoss());
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {

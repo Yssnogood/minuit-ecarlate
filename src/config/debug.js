@@ -6,6 +6,9 @@ export const DEBUG = {
   spawnCounts: [1, 10, 50, 100],
   // Stress test: this many enemies at once, mixed like the real waves.
   stress: { count: 400, mix: { bat: 3, ghoul: 1.2, acolyte: 0.9, werewolf: 0.8 } },
+  // Forcing a status on enemies: within this many px of the hero, for this long.
+  statusRange: 160,
+  statusDuration: 6,
   keys: {
     hitbox: 'KeyH',
     invincible: 'KeyI',

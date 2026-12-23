@@ -1,7 +1,11 @@
-// Weapons. A weapon is a power: shape + element + modifiers (GAME_DESIGN.md §4).
+// Weapons. A weapon is a power: shape + elements + modifiers (GAME_DESIGN.md §4).
 // `base` holds level 1 stats; each entry of `levels` lists what changes when
 // reaching levels 2 to 5. The level-up screen describes an upgrade by
 // comparing the stats before and after, so no text needs to be kept in sync.
+//
+// `owner` makes a weapon exclusive to one hero (EXTENSION_V1-5.md §1): it is
+// never offered to the others. Weapons without an owner are shared.
+// `look` picks how a zone is drawn.
 //
 // Shared stat names:
 //   damage       per hit, before multipliers
@@ -13,7 +17,7 @@ export const WEAPONS = {
   lightOrbs: {
     id: 'lightOrbs',
     shape: 'orbit',
-    element: 'light',
+    elements: ['light'],
     modifiers: [],
     base: {
       damage: 6,
@@ -31,7 +35,7 @@ export const WEAPONS = {
   foxBlade: {
     id: 'foxBlade',
     shape: 'arc',
-    element: 'physical',
+    elements: ['physical'],
     modifiers: [],
     base: {
       damage: 12,
@@ -47,7 +51,7 @@ export const WEAPONS = {
   fireball: {
     id: 'fireball',
     shape: 'projectile',
-    element: 'fire',
+    elements: ['fire'],
     modifiers: ['explosion'],
     base: {
       damage: 15,
@@ -68,7 +72,7 @@ export const WEAPONS = {
   frostDagger: {
     id: 'frostDagger',
     shape: 'projectile',
-    element: 'ice',
+    elements: ['ice'],
     modifiers: ['pierce'],
     base: {
       damage: 8,
@@ -89,7 +93,7 @@ export const WEAPONS = {
   holyWater: {
     id: 'holyWater',
     shape: 'zone',
-    element: 'light',
+    elements: ['light'],
     modifiers: [],
     base: {
       damage: 5, // per tick
@@ -102,12 +106,13 @@ export const WEAPONS = {
     },
     levels: [{ damage: 7 }, { count: 2 }, { radius: 26, duration: 3.5 }, { count: 3, damage: 9 }],
     icon: 'holyWater',
+    look: 'holy',
   },
 
   lightning: {
     id: 'lightning',
     shape: 'beam',
-    element: 'lightning',
+    elements: ['lightning'],
     modifiers: ['chain'],
     base: {
       damage: 14,
@@ -121,5 +126,91 @@ export const WEAPONS = {
     },
     levels: [{ damage: 18 }, { chain: 3 }, { count: 2 }, { damage: 24, chain: 4, cooldown: 1.6 }],
     icon: 'lightning',
+  },
+
+  // ── Mira's exclusive weapons (EXTENSION_V1-5.md §1) ──────────────────────
+
+  blizzard: {
+    id: 'blizzard',
+    owner: 'mira',
+    shape: 'zone',
+    elements: ['ice'],
+    modifiers: [],
+    base: {
+      damage: 4, // per tick
+      cooldown: 4.5,
+      count: 1,
+      duration: 3,
+      radius: 30,
+      tickInterval: 0.5,
+      throwRange: 110,
+      freezeAfter: 2, // s spent inside before being frozen
+      freezeDuration: 1,
+    },
+    levels: [{ damage: 5 }, { radius: 38 }, { duration: 4, freezeAfter: 1.5 }, { count: 2, damage: 6 }],
+    icon: 'blizzard',
+    look: 'blizzard',
+  },
+
+  grumpyCloud: {
+    id: 'grumpyCloud',
+    owner: 'mira',
+    shape: 'beam',
+    elements: ['lightning'],
+    modifiers: [],
+    base: {
+      damage: 16,
+      cooldown: 1.4,
+      count: 1, // strikes per cast, on different enemies
+      range: 110, // px around the hero
+      from: 'cloud', // a cloud over her head strikes a random enemy
+      aim: 'random',
+      splash: 10, // px around the target that are hit too
+    },
+    levels: [{ damage: 20 }, { count: 2 }, { range: 140, damage: 24 }, { count: 3, cooldown: 1.1 }],
+    icon: 'grumpyCloud',
+  },
+
+  botchedPotion: {
+    id: 'botchedPotion',
+    owner: 'mira',
+    shape: 'projectile',
+    elements: ['fire'], // replaced by a random one on every throw
+    randomElements: ['fire', 'ice', 'lightning', 'poison'],
+    modifiers: ['explosion'],
+    base: {
+      damage: 18,
+      cooldown: 2.0,
+      count: 1,
+      aim: 'nearest',
+      speed: 100,
+      lifetime: 1.8,
+      size: 4,
+      explosionRadius: 26,
+      explosionDamage: 0.7,
+    },
+    levels: [{ damage: 22 }, { explosionRadius: 32 }, { count: 2 }, { damage: 28, cooldown: 1.6 }],
+    icon: 'botchedPotion',
+    sprite: 'potion', // potionFire, potionIce… by element
+  },
+
+  poisonFlask: {
+    id: 'poisonFlask',
+    owner: 'mira',
+    shape: 'zone',
+    elements: ['poison'],
+    modifiers: [],
+    base: {
+      damage: 3, // per tick, each tick also adds a poison stack
+      cooldown: 3.2,
+      count: 1,
+      duration: 3,
+      radius: 24,
+      tickInterval: 0.5,
+      throwRange: 110,
+    },
+    levels: [{ damage: 4 }, { radius: 30 }, { count: 2 }, { damage: 5, duration: 4 }],
+    icon: 'poisonFlask',
+    look: 'poison',
   },
 };

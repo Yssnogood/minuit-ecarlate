@@ -173,6 +173,10 @@ export function createPlayScene(options) {
         case 'sunrise':
           banner.show(texts.boss.sunrise, 'gold', BANNER_SECONDS);
           break;
+        case 'reaction':
+          // Named the first time it happens in a run, so the player learns it.
+          if (e.first) banner.show(texts.reactions[e.id], e.id, BANNER_SECONDS);
+          break;
       }
     }
   }

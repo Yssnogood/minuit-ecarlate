@@ -14,6 +14,9 @@ export const PROGRESSION = {
   maxPassives: 4,
 
   choices: 3, // cards on the level-up screen
+  // While the hero owns fewer of her exclusive weapons than this, one of the
+  // cards offers one (when a weapon slot is free). EXTENSION_V1-5.md §1.
+  exclusiveGuarantee: 1,
   rerolls: 1, // free rerolls per run
   healWhenMaxed: 30, // HP, offered when there is nothing left to upgrade
 

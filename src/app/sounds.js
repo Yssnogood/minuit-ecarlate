@@ -3,10 +3,14 @@
 
 // Weapons that make a sound when they swing or fire. The others are heard
 // through their hits, explosions, bolts and splashes.
-const ATTACK_SOUNDS = { foxBlade: 'slash', fireball: 'fire', frostDagger: 'throw' };
+const ATTACK_SOUNDS = { foxBlade: 'slash', fireball: 'fire', frostDagger: 'throw', botchedPotion: 'potion', grumpyCloud: 'thunder' };
+// Zones land with their own splash.
+const SPLASH_SOUNDS = { holy: 'splash', blizzard: 'blizzard', poison: 'poisonSplash' };
+// Explosions by element: a botched potion shatters before it bursts.
+const EXPLOSION_SOUNDS = { ice: 'shatter', lightning: 'shatter', poison: 'poisonSplash' };
 
 // Events that map one to one onto a sound of the same name.
-const SAME_NAME = new Set(['hurt', 'death', 'explosion', 'bolt', 'splash', 'gem', 'heal', 'levelUp', 'chestOpen', 'eliteSpawn', 'charge', 'bossSpawn', 'bossAttack', 'bossDefeated', 'sunrise']);
+const SAME_NAME = new Set(['hurt', 'death', 'gem', 'heal', 'levelUp', 'chestOpen', 'eliteSpawn', 'charge', 'bossSpawn', 'bossAttack', 'bossDefeated', 'sunrise', 'freeze']);
 
 /** @param {object} audio src/audio/audio.js */
 export function createSoundDirector(audio) {
@@ -16,6 +20,14 @@ export function createSoundDirector(audio) {
       for (const e of events) {
         if (SAME_NAME.has(e.type)) audio.play(e.type);
         else if (e.type === 'hit') audio.play(e.crit ? 'crit' : 'hit');
+        else if (e.type === 'bolt') {
+          if (!e.sky) audio.play('bolt'); // the grumpy cloud already thundered
+        } else if (e.type === 'splash') audio.play(SPLASH_SOUNDS[e.look] ?? 'splash');
+        else if (e.type === 'explosion') {
+          const shard = EXPLOSION_SOUNDS[e.element];
+          if (shard) audio.play(shard);
+          if (e.element !== 'poison') audio.play('explosion', { volume: shard ? 0.6 : 1 });
+        } else if (e.type === 'reaction') audio.play(e.id);
         else if (e.type === 'kill') audio.play(e.elite ? 'eliteKill' : 'kill');
         else if (e.type === 'ash') audio.play('kill', { volume: 0.6 });
         else if (e.type === 'attack' && ATTACK_SOUNDS[e.power]) audio.play(ATTACK_SOUNDS[e.power]);

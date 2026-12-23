@@ -14,6 +14,9 @@ export const FEEL = {
   // when walking almost straight up or down).
   facingThreshold: 0.2,
 
+  // s an enemy blinks in the colour of a reaction that just hit it
+  reactionFlash: 0.3,
+
   // s between the hero's death and the game over screen, to watch her fall
   gameOverDelay: 1.2,
 

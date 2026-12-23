@@ -2,7 +2,7 @@
 // then upscaled onto the page canvas by an integer factor, without smoothing.
 // Each visual layer lives in its own pass under render/passes/.
 
-import { digitSprites, eliteSprite, enemySprite, heroSprite } from '../sprites/index.js';
+import { digitSprites, eliteSprite, enemySprite, heroSprite, tintedSprite } from '../sprites/index.js';
 import { cameraOrigin } from './camera.js';
 import { context2d, createCanvas, toCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
@@ -96,6 +96,27 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
     return lightPoint;
   }
 
+  /** The sprite of an enemy with the tint of its status, if any. */
+  function statusSprite(e, base, time) {
+    const tints = ambience.statusTints;
+    if (e.reactionFlash > 0) {
+      if (Math.floor(time * tints.reactionBlink) % 2 === 1) return base;
+      const [hex, amount] = tints.reactions[e.reaction] ?? tints.reactions.thermalShock;
+      return tintedSprite(base, e.reaction, hex, amount);
+    }
+    if (e.freezeTimer > 0) return tintedSprite(base, 'frozen', ...tints.frozen);
+    if (e.burnTimer > 0) {
+      const strong = Math.floor(time * tints.burnFlicker + e.uid) % 2 === 0;
+      return tintedSprite(base, strong ? 'burning' : 'burningLow', ...tints.burning[strong ? 0 : 1]);
+    }
+    if (e.poisonTimer > 0) {
+      const strong = Math.floor(time * tints.poisonPulse * 2 + e.uid * 0.37) % 2 === 0;
+      return tintedSprite(base, strong ? 'poisoned' : 'poisonedLow', ...tints.poisoned[strong ? 0 : 1]);
+    }
+    if (e.slowTimer > 0) return tintedSprite(base, 'slowed', ...tints.slowed);
+    return base;
+  }
+
   function queueEnemies(game, alpha, frameTime) {
     warnings.length = 0;
     const left = view.x - CULL_MARGIN;
@@ -110,11 +131,13 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       actorOptions.flash = e.flash > 0;
       actorOptions.shadow = e.elite || e.boss ? 'large' : e.flying ? 'small' : 'normal';
       actorOptions.hidden = false;
-      entities.addActor(e, e.elite ? eliteSprite(e.def.sprite) : enemySprite(e.def.sprite), x, y, actorOptions);
-      if (e.warning) warnings.push(x, y - (e.boss ? 58 : e.radius * 4));
-      // Burning enemies give off embers, frozen ones frost.
+      const base = e.elite ? eliteSprite(e.def.sprite) : enemySprite(e.def.sprite);
+      entities.addActor(e, statusSprite(e, base, game.time), x, y, actorOptions);
+      if (e.warning && e.freezeTimer <= 0) warnings.push(x, y - (e.boss ? 58 : e.radius * 4));
+      // Burning enemies give off embers, frozen ones frost, poisoned ones bubbles.
       if (e.burnTimer > 0 && effects.random() < frameTime * 10) effects.status(x, y - e.radius * 2, 'burn');
-      if (e.slowTimer > 0 && effects.random() < frameTime * 5) effects.status(x, y - e.radius * 2 - 2, 'frost');
+      if ((e.slowTimer > 0 || e.freezeTimer > 0) && effects.random() < frameTime * 5) effects.status(x, y - e.radius * 2 - 2, 'frost');
+      if (e.poisonTimer > 0 && effects.random() < frameTime * 4 * e.poisonStacks) effects.status(x, y - e.radius * 2, 'poison');
     }
   }
 

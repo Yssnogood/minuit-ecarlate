@@ -39,6 +39,25 @@ export const AMBIENCE = {
 
   orbGlow: { radius: 12, color: '255, 225, 150', strength: 0.35 },
 
+  // Status tints on enemies (EXTENSION_V1-5.md §2): [colour, strength].
+  // Burning flickers and poison pulses between their two strengths. Never
+  // bright red (enemy bolts) nor gold (elites).
+  statusTints: {
+    slowed: ['#8fd0ff', 0.48],
+    frozen: ['#c8f0ff', 0.78],
+    burning: [['#ff9a40', 0.55], ['#ff9a40', 0.25]],
+    burnFlicker: 10, // Hz
+    poisoned: [['#7ee05a', 0.72], ['#7ee05a', 0.42]],
+    poisonPulse: 2.5, // Hz
+    // Blinks in these colours when a reaction hits the enemy
+    reactions: {
+      thermalShock: ['#fff0d8', 0.85],
+      conduction: ['#d8ccff', 0.85],
+      toxicExplosion: ['#d8ff8a', 0.85],
+    },
+    reactionBlink: 16, // Hz
+  },
+
   // Blood Moon (GAME_DESIGN.md §2): the scene is multiplied by a red tint and
   // the edges sink into crimson. Faded in and out by the night's moonLight.
   bloodMoon: {

@@ -164,6 +164,29 @@ export function silhouette(image, hex = '#ffffff') {
 }
 
 /**
+ * Same image pulled towards one colour, keeping its shading: each pixel is
+ * mixed by `amount` with the colour scaled by the pixel's brightness. Used
+ * for status tints (frozen, burning, poisoned…). Keeps alpha.
+ */
+export function tint(image, hex, amount) {
+  const [r, g, b] = parseColor(hex);
+  const out = new Uint8ClampedArray(image.data.length);
+  for (let i = 0; i < out.length; i += 4) {
+    const a = image.data[i + 3];
+    if (a === 0) continue;
+    const sr = image.data[i];
+    const sg = image.data[i + 1];
+    const sb = image.data[i + 2];
+    const light = 0.45 + ((0.299 * sr + 0.587 * sg + 0.114 * sb) / 255) * 0.85;
+    out[i] = sr + (Math.min(255, r * light) - sr) * amount;
+    out[i + 1] = sg + (Math.min(255, g * light) - sg) * amount;
+    out[i + 2] = sb + (Math.min(255, b * light) - sb) * amount;
+    out[i + 3] = a;
+  }
+  return { width: image.width, height: image.height, data: out };
+}
+
+/**
  * Rotates an image by `angle` radians, nearest neighbour (no blur, no new
  * colours). The result is square, large enough for any angle, and keeps the
  * image centre in its centre.

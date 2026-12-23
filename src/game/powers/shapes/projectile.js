@@ -2,9 +2,11 @@
 // usually stop (the pierce modifier lets them go on). Aim, per weapon:
 //   nearest   one per enemy, the closest ones first (fireball)
 //   movement  fanned out where the hero last walked (frost dagger)
+// A power with `randomElements` (botched potion) draws the element of each
+// projectile when it is thrown.
 
 import { createPool } from '../../../core/pool.js';
-import { damageEnemy } from '../../combat/damage.js';
+import { damageEnemy, HIT } from '../../combat/damage.js';
 import { runModifiers } from '../modifiers.js';
 import { nearestEnemies } from '../targeting.js';
 import { cooldownOf, heroBody } from './common.js';
@@ -24,6 +26,7 @@ function createProjectile() {
     vx: 0,
     vy: 0,
     angle: 0,
+    elements: null, // elements of this projectile (usually the power's)
     life: 0,
     size: 0,
     pierce: 0,
@@ -35,6 +38,7 @@ function createProjectile() {
 export function createProjectilePool() {
   return createPool(createProjectile, (p) => {
     p.power = null;
+    p.elements = null;
     p.hitCount = 0;
     p.pierce = 0;
   });
@@ -54,6 +58,7 @@ function fire(game, power, angle) {
   p.vy = Math.sin(angle) * stats.speed;
   p.life = stats.lifetime;
   p.size = stats.size;
+  p.elements = power.randomElements ? game.rng.pick(power.randomElements) : power.elements;
   runModifiers('onSpawn', game, power, p);
   p.pierce = Math.min(p.pierce, MAX_HITS - 1);
 }
@@ -115,8 +120,8 @@ export const projectile = {
         if (dx * dx + dy * dy >= reach * reach) continue;
         p.hits[p.hitCount++] = e.uid;
         const speed = Math.hypot(p.vx, p.vy) || 1;
-        damageEnemy(game, e, p.power, p.vx / speed, p.vy / speed);
-        runModifiers('onImpact', game, p.power, e, p.x, p.y);
+        damageEnemy(game, e, p.power, p.vx / speed, p.vy / speed, 1, HIT.direct, p.elements);
+        runModifiers('onImpact', game, p.power, e, p.x, p.y, p.elements);
         if (p.pierce > 0 && p.hitCount < MAX_HITS) p.pierce--;
         else {
           spent = true;

@@ -14,7 +14,7 @@ export function updateContacts(game) {
   game.grid.query(cx, cy, player.hitbox.radius + QUERY_MARGIN, near);
 
   for (const e of near) {
-    if (e.dead) continue;
+    if (e.dead || e.freezeTimer > 0) continue; // a frozen enemy is harmless
     // Enemy body centre sits one radius above its feet.
     const dx = e.x - cx;
     const dy = e.y - e.radius - cy;
