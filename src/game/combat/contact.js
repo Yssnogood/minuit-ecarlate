@@ -20,7 +20,7 @@ export function updateContacts(game) {
     const dy = e.y - e.radius - cy;
     const reach = player.hitbox.radius + e.radius;
     if (dx * dx + dy * dy < reach * reach) {
-      damagePlayer(game, e.def.damage);
+      damagePlayer(game, e.damage);
       return; // one hit, then invulnerability
     }
   }

@@ -50,3 +50,25 @@ test('400 enemies against four maxed weapons still fit in a frame', async () => 
   console.log(`  maxed build: ${perStep.toFixed(2)} ms per step, ${game.gems.size} gems`);
   assert.ok(perStep < 5, `${perStep.toFixed(2)} ms per step`);
 });
+
+test('the Blood Moon horde, acolyte bolts and werewolf charges included, fits in a frame', async () => {
+  const { jumpToMinute } = await import('../../src/game/game.js');
+  const game = newGame();
+  game.player.invincible = true;
+  game.powers.length = 0; // nobody thins the horde: worst case
+  jumpToMinute(game, 5.2);
+  for (let i = 0; i < 60 * 25; i++) {
+    updateGame(game, { x: Math.cos(i / 90), y: Math.sin(i / 70) }, DT); // fill up + warm-up
+    game.events.length = 0;
+  }
+  const steps = 600;
+  const start = performance.now();
+  for (let i = 0; i < steps; i++) {
+    updateGame(game, { x: Math.cos(i / 90), y: Math.sin(i / 70) }, DT);
+    game.events.length = 0;
+  }
+  const perStep = (performance.now() - start) / steps;
+  console.log(`  Blood Moon: ${perStep.toFixed(2)} ms per step, ${game.enemies.size} enemies, ${game.shots.size} bolts`);
+  assert.ok(game.enemies.size > 300);
+  assert.ok(perStep < 5, `${perStep.toFixed(2)} ms per step`);
+});

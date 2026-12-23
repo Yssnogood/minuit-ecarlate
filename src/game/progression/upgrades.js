@@ -73,6 +73,12 @@ export function rerollChoices(game, current = []) {
 
 /** Applies a picked card and consumes one pending level-up. */
 export function applyChoice(game, choice) {
+  applyUpgrade(game, choice);
+  if (game.progress.pending > 0) game.progress.pending--;
+}
+
+/** Applies an upgrade (card, chest…) without touching pending level-ups. */
+export function applyUpgrade(game, choice) {
   const { weapons, passives, progression } = game.rules;
   if (choice.kind === 'weapon') {
     const owned = game.powers.find((p) => p.def.id === choice.id);
@@ -86,5 +92,4 @@ export function applyChoice(game, choice) {
   } else {
     healPlayer(game, progression.healWhenMaxed);
   }
-  if (game.progress.pending > 0) game.progress.pending--;
 }

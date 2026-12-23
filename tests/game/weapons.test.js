@@ -149,9 +149,9 @@ test('two runs with different picks play differently', () => {
     }
     return game;
   };
-  const blades = play('foxBlade');
+  const arsenal = play('weapon');
   const passives = play('passive');
-  assert.ok(blades.powers.some((p) => p.def.id === 'foxBlade'));
+  assert.ok(arsenal.powers.length >= 2);
   assert.ok(passives.passives.length >= 2);
-  assert.notDeepEqual(Object.keys(blades.stats.damageByPower).sort(), Object.keys(passives.stats.damageByPower).sort());
+  assert.notDeepEqual(Object.keys(arsenal.stats.damageByPower).sort(), Object.keys(passives.stats.damageByPower).sort());
 });

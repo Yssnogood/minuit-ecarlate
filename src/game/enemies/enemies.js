@@ -1,6 +1,8 @@
 // Enemy state and movement. Enemies live in a pool and are recycled.
+// How each kind moves is in behaviors.js.
 
 import { createPool } from '../../core/pool.js';
+import { BEHAVIORS } from './behaviors.js';
 
 const MAX_WEAPON_SLOTS = 8;
 
@@ -10,6 +12,8 @@ function createEnemy() {
     gridStamp: 0,
     uid: 0, // unique per spawn (pooled objects are reused)
     def: null,
+    elite: false,
+    flying: false,
     x: 0,
     y: 0,
     prevX: 0,
@@ -21,12 +25,23 @@ function createEnemy() {
     hp: 0,
     maxHp: 0,
     radius: 0,
+    damage: 0, // contact damage (elites hit harder)
+    xp: 0,
+    knockbackResist: 0,
     facing: 1,
     moving: true,
+    pose: null, // special animation (werewolf wind-up, charge…), or null
     animTime: 0,
     flash: 0,
     weavePhase: 0,
     weaveFrequency: 0,
+    // Behaviour state (behaviors.js)
+    state: 'move',
+    stateTimer: 0,
+    cooldown: 0,
+    dirX: 0,
+    dirY: 0,
+    side: 1,
     dead: false,
     // Status effects (combat/status.js)
     burnTimer: 0,
@@ -43,10 +58,15 @@ function createEnemy() {
 
 function resetEnemy(enemy) {
   enemy.def = null;
+  enemy.elite = false;
   enemy.kbx = enemy.kby = 0;
   enemy.vx = enemy.vy = 0;
   enemy.flash = 0;
   enemy.animTime = 0;
+  enemy.pose = null;
+  enemy.state = 'move';
+  enemy.stateTimer = 0;
+  enemy.cooldown = 0;
   enemy.dead = false;
   enemy.burnTimer = 0;
   enemy.slowTimer = 0;
@@ -64,29 +84,37 @@ export function scaledHp(def, minutes, growthPerMinute) {
 
 /**
  * Adds an enemy to the run.
+ * @param {boolean} [elite=false] giant version (GAME_DESIGN.md §6, Élites)
  * @returns {object} the enemy
  */
-export function spawnEnemy(game, def, x, y) {
+export function spawnEnemy(game, def, x, y, elite = false) {
   const enemy = game.enemies.acquire();
+  const boost = game.rules.elites;
   enemy.uid = ++game.nextUid;
   enemy.def = def;
+  enemy.elite = elite;
+  enemy.flying = def.tags.includes('flying');
   enemy.x = enemy.prevX = x;
   enemy.y = enemy.prevY = y;
-  enemy.radius = def.radius;
-  enemy.maxHp = enemy.hp = scaledHp(def, game.time / 60, game.rules.combat.hpGrowthPerMinute);
+  enemy.radius = def.radius * (elite ? boost.scale : 1);
+  enemy.maxHp = enemy.hp = scaledHp(def, game.time / 60, game.rules.combat.hpGrowthPerMinute) * (elite ? boost.hp : 1);
+  enemy.damage = def.damage * (elite ? boost.damage : 1);
+  enemy.xp = def.xp * (elite ? boost.xp : 1);
+  enemy.knockbackResist = elite ? Math.max(def.knockbackResist, boost.knockbackResist) : def.knockbackResist;
   enemy.animTime = game.rng.next(); // so a swarm does not flap in sync
-  if (def.weave) {
-    enemy.weavePhase = game.rng.range(0, Math.PI * 2);
-    enemy.weaveFrequency = game.rng.range(def.weave.frequency[0], def.weave.frequency[1]);
-  }
+  enemy.side = game.rng.chance(0.5) ? 1 : -1;
+  BEHAVIORS[def.behavior].init?.(enemy, game);
   return enemy;
 }
+
+const move = { x: 0, y: 0, speed: 1, keepAway: false };
 
 /** Moves every enemy one step: behaviour, then knockback, then timers. */
 export function updateEnemies(game, dt) {
   const { player } = game;
   const { knockback, separation } = game.rules.combat;
   const decay = Math.exp(-knockback.decay * dt);
+  const nightSpeed = game.night.enemySpeed;
   const list = game.enemies.active;
 
   for (let i = 0; i < list.length; i++) {
@@ -94,38 +122,34 @@ export function updateEnemies(game, dt) {
     e.prevX = e.x;
     e.prevY = e.y;
 
-    let dx = player.x - e.x;
-    let dy = player.y - e.y;
-    const distance = Math.hypot(dx, dy) || 1;
-    dx /= distance;
-    dy /= distance;
+    const toX = player.x - e.x;
+    const toY = player.y - e.y;
+    const distance = Math.hypot(toX, toY) || 1;
 
-    let mx = dx;
-    let my = dy;
-    if (e.def.behavior === 'flutter') {
-      // Weave sideways around the straight line to the hero.
-      const w = Math.sin(game.time * e.weaveFrequency * Math.PI * 2 + e.weavePhase) * e.def.weave.amplitude;
-      mx = dx - dy * w;
-      my = dy + dx * w;
-      const length = Math.hypot(mx, my) || 1;
-      mx /= length;
-      my /= length;
-    }
+    // The behaviour picks a direction and a speed factor.
+    move.x = toX / distance;
+    move.y = toY / distance;
+    move.speed = 1;
+    move.keepAway = true; // stop short of the hero (unless charging)
+    BEHAVIORS[e.def.behavior].update(e, game, dt, distance, move);
 
     // Ease to a halt just inside contact range, back off if pushed closer.
-    const stop = (player.hitbox.radius + e.radius) * separation.heroSpace;
-    const approach = Math.max(-0.5, Math.min(1, (distance - stop) / separation.heroSpaceEase));
-    const speed = e.def.speed * (e.slowTimer > 0 ? 1 - e.slowAmount : 1) * approach;
-    e.vx = mx * speed;
-    e.vy = my * speed;
+    let approach = 1;
+    if (move.keepAway) {
+      const stop = (player.hitbox.radius + e.radius) * separation.heroSpace;
+      approach = Math.max(-0.5, Math.min(1, (distance - stop) / separation.heroSpaceEase));
+    }
+    const speed = e.def.speed * move.speed * nightSpeed * (e.slowTimer > 0 ? 1 - e.slowAmount : 1) * approach;
+    e.vx = move.x * speed;
+    e.vy = move.y * speed;
     e.x += (e.vx + e.kbx) * dt;
     e.y += (e.vy + e.kby) * dt;
     e.kbx *= decay;
     e.kby *= decay;
 
-    // Face where they are heading for, even while backing off.
-    if (mx > 0.05) e.facing = 1;
-    else if (mx < -0.05) e.facing = -1;
+    // Face the hero, even while backing off or standing still.
+    if (toX > 1) e.facing = 1;
+    else if (toX < -1) e.facing = -1;
     e.animTime += dt;
     if (e.flash > 0) e.flash -= dt;
     for (let s = 0; s < e.hitCooldowns.length; s++) {
@@ -139,10 +163,14 @@ export function separateEnemies(game, dt) {
   const { strength, flyingFactor } = game.rules.combat.separation;
   const list = game.enemies.active;
   const near = game.scratch.near;
+  // Query reach: the largest radius on the field. Only an elite makes it
+  // big, so the common case stays cheap in a dense horde.
+  let largest = 0;
+  for (let i = 0; i < list.length; i++) if (list[i].radius > largest) largest = list[i].radius;
 
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
-    game.grid.query(a.x, a.y, a.radius * 2, near);
+    game.grid.query(a.x, a.y, a.radius + largest, near);
     let px = 0;
     let py = 0;
     for (let j = 0; j < near.length; j++) {
@@ -154,16 +182,18 @@ export function separateEnemies(game, dt) {
       const d2 = dx * dx + dy * dy;
       if (d2 >= min * min) continue;
       const d = Math.sqrt(d2);
+      // Bigger neighbours push harder (an elite shoves the small fry aside).
+      const weight = (2 * b.radius) / min;
       if (d === 0) {
         // Exactly on top of each other: nudge along a stable direction.
-        px += a.poolIndex % 2 ? 1 : -1;
+        px += a.poolIndex % 2 ? weight : -weight;
         continue;
       }
-      const overlap = 1 - d / min;
+      const overlap = (1 - d / min) * weight;
       px += (dx / d) * overlap;
       py += (dy / d) * overlap;
     }
-    const factor = strength * (a.def.tags.includes('flying') ? flyingFactor : 1) * dt;
+    const factor = strength * (a.flying ? flyingFactor : 1) * dt;
     a.x += px * factor;
     a.y += py * factor;
   }

@@ -7,7 +7,8 @@ import { ELEMENTS } from '../data/elements.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PASSIVES } from '../data/passives.js';
 import { PROGRESSION } from '../data/progression.js';
-import { WAVES } from '../data/waves.js';
+import { NIGHT } from '../data/night.js';
+import { ELITES, WAVE_RAMP_SECONDS, WAVES } from '../data/waves.js';
 import { WEAPONS } from '../data/weapons.js';
 
 export const RULES = {
@@ -19,4 +20,7 @@ export const RULES = {
   elements: ELEMENTS,
   progression: PROGRESSION,
   waves: WAVES,
+  waveRamp: WAVE_RAMP_SECONDS,
+  elites: ELITES,
+  night: NIGHT,
 };

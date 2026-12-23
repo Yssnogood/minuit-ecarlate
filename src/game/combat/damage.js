@@ -2,6 +2,7 @@
 // number, particles, death) is reported through game.events for the renderer
 // and, later, the audio.
 
+import { dropChest } from '../progression/chests.js';
 import { dropGem } from '../progression/gems.js';
 import { applyElement, elementKnockback, elementMultiplier } from '../powers/elements.js';
 
@@ -16,13 +17,14 @@ export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = t
   enemy.hp -= amount;
   if (flash) enemy.flash = game.rules.combat.hitFlash;
   game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
-  game.events.push({ type: 'hit', x: enemy.x, y: enemy.y - enemy.def.radius * 2, value: amount, crit });
+  game.events.push({ type: 'hit', x: enemy.x, y: enemy.y - enemy.radius * 2, value: amount, crit });
 
   if (enemy.hp <= 0) {
     enemy.dead = true;
     game.stats.kills++;
-    game.events.push({ type: 'kill', x: enemy.x, y: enemy.y, enemy: enemy.def.id });
-    dropGem(game, enemy.x, enemy.y - 2, enemy.def.xp);
+    game.events.push({ type: 'kill', x: enemy.x, y: enemy.y, enemy: enemy.def.id, elite: enemy.elite });
+    dropGem(game, enemy.x, enemy.y - 2, enemy.xp);
+    if (enemy.elite) dropChest(game, enemy.x, enemy.y);
   }
   return amount;
 }
@@ -50,7 +52,7 @@ export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, secondary
   if (crit) amount *= combat.critMultiplier;
   amount = Math.max(1, Math.round(amount));
 
-  const push = combat.knockback.speed * elementKnockback(elements, element) * (1 - enemy.def.knockbackResist);
+  const push = combat.knockback.speed * elementKnockback(elements, element) * (1 - enemy.knockbackResist);
   enemy.kbx += dirX * push;
   enemy.kby += dirY * push;
 
