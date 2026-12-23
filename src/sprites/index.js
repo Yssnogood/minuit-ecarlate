@@ -25,6 +25,7 @@ import { buildLys } from './heroes/lys.js';
 import { buildMira } from './heroes/mira.js';
 import { ICONS } from './icons/icons.js';
 import { outline, rotate, scale, silhouette } from './lib/pixelart.js';
+import { CASTLE, MOON } from './world/castle.js';
 
 const HEROES = {
   lys: buildLys,
@@ -107,6 +108,16 @@ export function eliteSprite(id) {
 
 export function enemySpriteIds() {
   return Object.keys(ENEMIES);
+}
+
+// Title screen backdrop.
+const WORLD = { castle: CASTLE, moon: MOON };
+
+/** Large single images of the world (castle, moon). */
+export function worldSprite(id) {
+  const image = WORLD[id];
+  if (!image) throw new Error(`Unknown world sprite "${id}"`);
+  return image;
 }
 
 /** Single-image effect (projectile, orb…). */

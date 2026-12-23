@@ -7,6 +7,7 @@ import { cameraOrigin } from './camera.js';
 import { context2d, createCanvas, toCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
 import { createBossPass } from './passes/boss.js';
+import { createTitlePass } from './passes/title.js';
 import { createEffects } from './passes/effects.js';
 import { createEntityPass } from './passes/entities.js';
 import { createGroundPass } from './passes/ground.js';
@@ -35,6 +36,8 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const hud = createHud();
   const hazards = createHazardPass();
   const bossPass = createBossPass();
+  const titlePass = createTitlePass();
+  let shakeEnabled = true; // player option
   const warningGlyph = toCanvas(digitSprites('danger')['!']);
   // Seed-dependent passes, rebuilt for each new run by setSeed().
   let ground = null;
@@ -68,7 +71,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   // Screen shake: strength in px, fading out (render only, never the game).
   let shake = 0;
   const addShake = (amount) => {
-    shake = Math.max(shake, amount);
+    if (shakeEnabled) shake = Math.max(shake, amount);
   };
   // Enemies are drawn if their feet are within the view plus this margin.
   const CULL_MARGIN = 40;
@@ -212,8 +215,22 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       }
     },
 
+    /** Player options: { shake, damageNumbers } (booleans). */
+    setOptions({ shake: shakeOn, damageNumbers }) {
+      shakeEnabled = shakeOn;
+      if (!shakeOn) shake = 0;
+      effects.setDamageNumbers(damageNumbers);
+    },
+
     get viewport() {
       return viewport;
+    },
+
+    /** Title and character select backdrop. @param {number} time s */
+    renderTitle(time) {
+      titlePass.draw(ctx, viewport.width, viewport.height, time);
+      atmosphere.drawVignette(ctx);
+      display.drawImage(buffer, 0, 0, canvas.width, canvas.height);
     },
 
     clientToBuffer,

@@ -30,7 +30,7 @@ export const AMBIENCE = {
   shadowOffsetY: 1,
 
   effects: {
-    damageNumbers: true, // option to turn off in milestone 6
+    damageNumbers: true, // default; the player can turn them off in the options
     numberLife: 0.6, // s
     numberRise: 18, // px/s
     maxNumbers: 40, // on screen at once, so a big fight stays readable

@@ -34,6 +34,7 @@ const BOLT_POINTS = 7; // points along a bolt, jagged in between
  * @param {object} settings config/ambience.js → effects
  */
 export function createEffects(settings) {
+  let showNumbers = settings.damageNumbers; // player option
   const particles = createPool(() => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, color: '#fff', size: 1, gravity: 1 }));
   const numbers = createPool(() => ({ x: 0, y: 0, life: 0, text: '', style: 'normal' }));
   const bolts = createPool(() => ({ points: new Float32Array(BOLT_POINTS * 2), life: 0, small: false }));
@@ -189,13 +190,18 @@ export function createEffects(settings) {
   }
 
   return {
+    /** Player option: damage numbers on hits (damage taken and heals always show). */
+    setDamageNumbers(value) {
+      showNumbers = value;
+    },
+
     /** Turns new game events into effects. */
     consume(events) {
       for (const e of events) {
         switch (e.type) {
           case 'hit':
             burst(e.x, e.y, 2, SPARK_COLORS, 40, 0.25);
-            if (settings.damageNumbers) addNumber(e.x, e.y - 4, String(e.value), e.crit ? 'crit' : 'normal');
+            if (showNumbers) addNumber(e.x, e.y - 4, String(e.value), e.crit ? 'crit' : 'normal');
             break;
           case 'kill':
             if (e.elite) {
