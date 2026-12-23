@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0b1f">
+  <title>Galerie des sprites</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230d0b1f'/%3E%3Cpath d='M9 3h3v1h1v1h1v6h-1v1h-1v1H9v-1H7v-1H6V9h1v1h2v1h2v-1h1V5h-1V4H9z' fill='%23ff2e4c'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --night-0: #0d0b1f;
+      --night-1: #1b1a3a;
+      --night-2: #2e3566;
+      --gold: #ffd166;
+      --cream: #fff3c4;
+      --blood: #ff2e4c;
+      --stage: #16302f;
+      --serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    body[data-bg='night'] { --stage: #0d0b1f; }
+    body[data-bg='light'] { --stage: #8a8499; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px clamp(16px, 4vw, 48px) 64px;
+      background: var(--night-0);
+      color: var(--cream);
+      font: 15px/1.5 var(--sans);
+    }
+    canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+    .top { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; margin-bottom: 28px; }
+    h1 {
+      margin: 0;
+      font: 400 clamp(28px, 5vw, 44px) var(--serif);
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 22px rgba(255, 46, 76, 0.4);
+    }
+    .top p { margin: 6px 0 0; opacity: 0.7; }
+    .choose { color: var(--gold); opacity: 1 !important; }
+
+    .switch { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+    .switch button {
+      padding: 5px 12px;
+      border: 1px solid var(--night-2);
+      border-radius: 999px;
+      background: var(--night-1);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .switch button.active { border-color: var(--gold); color: var(--gold); }
+
+    .styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid rgba(255, 209, 102, 0.18);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(46, 53, 102, 0.35), rgba(27, 26, 58, 0.35));
+    }
+    .card header { display: flex; gap: 14px; align-items: start; }
+    .badge {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      font: 600 18px var(--serif);
+      color: var(--gold);
+    }
+    .card h2 { margin: 0; font: 400 22px var(--serif); letter-spacing: 0.04em; }
+    .card p { margin: 4px 0 0; font-size: 13px; opacity: 0.75; }
+
+    .hero, .strip, .sizes, .scene, .props {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--stage);
+      transition: background 0.2s ease;
+    }
+    .hero { justify-content: center; }
+    figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+    figcaption { font-size: 11px; opacity: 0.6; }
+
+    .button {
+      align-self: start;
+      padding: 9px 20px;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      background: rgba(255, 209, 102, 0.1);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .button:hover { background: rgba(255, 209, 102, 0.24); }
+
+    section > h2 { margin: 40px 0 14px; font: 400 24px var(--serif); letter-spacing: 0.06em; }
+    .scene { justify-content: center; }
+  </style>
+</head>
+<body data-bg="grass">
+  <div class="top">
+    <div>
+      <h1 data-text="title"></h1>
+      <p data-text="intro"></p>
+      <p class="choose" data-text="choose"></p>
+    </div>
+    <div class="switch">
+      <span data-text="background"></span>
+      <button type="button" data-bg="grass" class="active">●</button>
+      <button type="button" data-bg="night" style="color:#4a5a8c">●</button>
+      <button type="button" data-bg="light" style="color:#8a8499">●</button>
+    </div>
+  </div>
+
+  <div id="styles" class="styles"></div>
+
+  <section>
+    <h2 data-text="inContext"></h2>
+    <div id="scene" class="scene"></div>
+  </section>
+
+  <section>
+    <h2 data-text="props"></h2>
+    <div id="props" class="props"></div>
+  </section>
+
+  <script type="module" src="./src/ui/gallery.js"></script>
+</body>
+</html>
