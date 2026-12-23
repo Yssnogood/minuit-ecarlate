@@ -5,8 +5,8 @@
 import { DEBUG } from '../config/debug.js';
 import { hurtEnemy } from '../game/combat/damage.js';
 import { canFreeze } from '../game/combat/status.js';
-import { clearEnemies, jumpToMinute, spawnAround, summonBoss } from '../game/game.js';
-import { applyChoice } from '../game/progression/upgrades.js';
+import { clearEnemies, jumpToMinute, spawnAround, summonBoss, summonVorgath } from '../game/game.js';
+import { applyUpgrade } from '../game/progression/upgrades.js';
 import { addXp } from '../game/progression/xp.js';
 import { createDebugPanel } from './panel.js';
 
@@ -78,6 +78,11 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
       for (const [id, weight] of Object.entries(mix)) spawnAround(game(), id, Math.round((count * weight) / total));
       app.requestRender();
     },
+    /** Vorgath, right now (the clock jumps to the Blood Moon if needed). */
+    summonVorgath() {
+      summonVorgath(game());
+      app.requestRender();
+    },
     /** The Countess, right now, wherever the clock is. */
     summonBoss() {
       summonBoss(game());
@@ -138,16 +143,15 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
       const g = game();
       const owned = (kind === 'weapon' ? g.powers : g.passives).find((p) => p.def.id === id);
       const max = kind === 'weapon' ? g.rules.progression.maxWeaponLevel : g.rules.passives[id].maxLevel;
-      const full = kind === 'weapon' ? g.powers.length >= g.rules.progression.maxWeapons : g.passives.length >= g.rules.progression.maxPassives;
+      const full = kind === 'weapon' ? g.powers.length >= g.maxWeapons : g.passives.length >= g.rules.progression.maxPassives;
       if ((owned && owned.level >= max) || (!owned && full)) return;
-      g.progress.pending++; // applyChoice consumes one
-      applyChoice(g, { kind, id, level: owned ? owned.level + 1 : 1 });
+      applyUpgrade(g, { kind, id, level: owned ? owned.level + 1 : 1 });
       app.requestRender();
     },
   };
 
   // Actions on the run do nothing outside a run (title, character select).
-  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give', 'applyStatus']) {
+  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonVorgath', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give', 'applyStatus']) {
     const action = actions[name];
     actions[name] = (...args) => (game() ? action(...args) : undefined);
   }

@@ -167,7 +167,8 @@ for (const id of HERO_IDS) {
 // ─── Enemies and effects ────────────────────────────────────────────────────
 
 const enemies = document.getElementById('enemies');
-for (const id of enemySpriteIds().filter((id) => id !== 'countess')) {
+const BOSSES = ['countess', 'vorgath', 'vorgathGlow'];
+for (const id of enemySpriteIds().filter((id) => !BOSSES.includes(id))) {
   const sprite = enemySprite(id);
   const name = TEXTS.enemies[id] ?? id;
   const scale = sprite.size > 16 ? 4 : 6;
@@ -214,6 +215,22 @@ for (const id of enemySpriteIds().filter((id) => id !== 'countess')) {
       const tinted = look(t);
       const anim = status === 'frozen' ? tinted.animations.idle : tinted.animations.walk;
       drawScaled(c.ctx, anim[status === 'frozen' ? 0 : frameIndex(anim, t, walkFps)], 4);
+    });
+  }
+}
+
+// Vorgath, 64 × 64: every pose, then walking with his chains red-hot.
+{
+  const sprite = enemySprite('vorgath');
+  const glowing = enemySprite('vorgathGlow');
+  const poses = ['idle', 'walk', 'crouch', 'leap', 'rest', 'chains', 'howl'];
+  for (const name of [...poses, 'glow']) {
+    const c = pixelCanvas(sprite.size, sprite.size, 3);
+    const label = name === 'idle' ? T.idle : name === 'walk' ? T.walk : name === 'glow' ? T.vorgathGlow : T.poses[name];
+    enemies.append(figure(c.canvas, `${TEXTS.vorgath.name} · ${label}`));
+    animated.push((t) => {
+      const anim = name === 'glow' ? glowing.animations.walk : sprite.animations[name];
+      drawScaled(c.ctx, anim[frameIndex(anim, t, name === 'idle' ? 2 : walkFps)], 3);
     });
   }
 }

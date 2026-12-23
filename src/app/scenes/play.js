@@ -2,12 +2,13 @@
 // death. When the hero levels up, the run freezes on the level-up screen
 // until a card is picked (one screen per level gained). It also turns night
 // events into banners and sounds, keeps the music in step with the night,
-// shows the Countess's health bar, and freezes for a blink when an elite or
+// shows the bosses' health bar, and freezes for a blink when an elite or
 // the Countess dies. On a first run it shows a few hints, one at a time. The
 // run ends on the hero's death or on the victory at sunrise.
 
 import { createGame, updateGame } from '../../game/game.js';
-import { applyChoice, rerollChoices, rollChoices } from '../../game/progression/upgrades.js';
+import { vorgathTimeLeft } from '../../game/boss/vorgath.js';
+import { applyChoice, pendingChoices, rerollChoices, rollChoices } from '../../game/progression/upgrades.js';
 import { createCamera, snapCamera, updateCamera } from '../../render/camera.js';
 import { buildCards } from '../upgrade-cards.js';
 
@@ -47,7 +48,11 @@ export function createPlayScene(options) {
   let hitstop = 0; // s of frozen simulation left (elite death)
   const frozenOptions = {}; // render options while choosing: no effect time
 
+  // Vorgath's trophy (a new weapon) comes before the level-ups waiting.
+  const trophy = texts.levelUp.trophy;
   const view = () => ({
+    title: game.progress.weaponPicks > 0 ? trophy.title : null,
+    subtitle: game.progress.weaponPicks > 0 ? trophy.subtitle : null,
     level: game.progress.level - game.progress.pending + 1,
     cards: buildCards(game, choices, texts),
     rerolls: game.progress.rerolls,
@@ -59,7 +64,7 @@ export function createPlayScene(options) {
       audio.play('pick');
       applyChoice(game, choices[index]);
       flushEvents();
-      if (game.progress.pending > 0) {
+      if (pendingChoices(game) > 0) {
         choices = rollChoices(game);
         levelUp.show(view(), handlers);
       } else {
@@ -173,12 +178,50 @@ export function createPlayScene(options) {
         case 'sunrise':
           banner.show(texts.boss.sunrise, 'gold', BANNER_SECONDS);
           break;
+        case 'vorgathSpawn':
+          banner.show(texts.vorgath.spawn, 'blood', BANNER_SECONDS + 0.8);
+          break;
+        case 'vorgathHowl':
+          banner.show(texts.vorgath.howl, 'blood', BANNER_SECONDS);
+          break;
+        case 'vorgathWarn':
+          banner.show(texts.vorgath.warn, 'blood', BANNER_SECONDS);
+          break;
+        case 'vorgathLeave':
+          banner.show(texts.vorgath.leave, 'blood', BANNER_SECONDS);
+          break;
+        case 'vorgathDefeated':
+          hitstop = ambience.hitstop.bossKill;
+          banner.show(texts.vorgath.defeated, 'gold', BANNER_SECONDS + 0.8);
+          break;
         case 'reaction':
           // Named the first time it happens in a run, so the player learns it.
           if (e.first) banner.show(texts.reactions[e.id], e.id, BANNER_SECONDS);
           break;
       }
     }
+  }
+
+  const barState = { name: '', ratio: 1, enraged: false, timer: '', urgent: false };
+
+  /** What the boss bar shows: Vorgath with his countdown, the Countess, or nothing. */
+  function bossBarState() {
+    const beast = game.vorgath;
+    const boss = beast ?? game.boss;
+    if (!boss) return null;
+    barState.ratio = Math.max(0, boss.hp / boss.maxHp);
+    barState.enraged = boss.enraged;
+    if (beast) {
+      const left = Math.ceil(vorgathTimeLeft(game));
+      barState.name = texts.vorgath.name;
+      barState.timer = texts.vorgath.timer.replace('{t}', `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
+      barState.urgent = beast.glowing;
+    } else {
+      barState.name = texts.boss.name;
+      barState.timer = '';
+      barState.urgent = false;
+    }
+    return barState;
   }
 
   // Events of the last step go to the effects, sounds and banners, then are dropped.
@@ -228,10 +271,9 @@ export function createPlayScene(options) {
       updateCamera(camera, game.player.x, game.player.y, feel.camera.followRate, dt);
       flushEvents();
       sounds.updateMusic(game);
-      const boss = game.boss;
-      bossBar.update(boss ? Math.max(0, boss.hp / boss.maxHp) : null, boss?.enraged);
+      bossBar.update(bossBarState());
       hints?.update(dt);
-      if (game.progress.pending > 0 && !game.over) openLevelUp();
+      if (pendingChoices(game) > 0 && !game.over) openLevelUp();
       if (game.over && !reported) {
         sinceDeath += dt;
         if (sinceDeath >= feel.gameOverDelay) {

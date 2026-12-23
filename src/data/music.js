@@ -98,6 +98,21 @@ export const TRACKS = {
     ],
   },
 
+  // Vorgath: a war drum under the Blood Moon, low and heavy, a howling lead.
+  vorgath: {
+    root: ROOT,
+    bpm: 104,
+    stepsPerBar: 8,
+    chords: ['Am', 'Am', 'G', 'Bb', 'Am', 'Am', 'Dm', 'E'],
+    parts: [
+      { instrument: 'organ', octave: -1, pattern: ['c', _, _, _, _, _, _, _], length: 0.6 },
+      { instrument: 'lead', pattern: [0, _, _, 1, 2, _, 1, _], length: 1.6 },
+      { instrument: 'bass', octave: -1, pattern: [0, _, 0, 0, _, 0, 0, _], length: 0.5 },
+      { instrument: 'kick', pattern: [1, _, 1, _, 1, 1, _, _] },
+      { instrument: 'snare', pattern: [_, _, _, _, 1, _, _, 1] },
+    ],
+  },
+
   // Dawn: the only major key of the night, played once.
   dawn: {
     root: ROOT,

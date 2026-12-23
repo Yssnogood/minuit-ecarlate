@@ -80,6 +80,16 @@ export const TEXTS = {
     sunrise: { title: 'Le soleil se lève' },
   },
 
+  vorgath: {
+    name: 'Vorgath, la Bête lunaire',
+    timer: 'Repart avec la Lune dans {t}',
+    spawn: { title: 'Vorgath, la Bête lunaire', subtitle: 'Abats-le avant que la Lune se couche' },
+    howl: { title: 'Vorgath appelle la meute' },
+    warn: { title: 'Ses chaînes rougeoient', subtitle: 'La Lune va bientôt se coucher' },
+    leave: { title: 'Vorgath s’enfonce dans la brume', subtitle: 'Il emporte son trophée' },
+    defeated: { title: 'Vorgath est vaincu', subtitle: '5e emplacement d’arme débloqué' },
+  },
+
   gameOver: {
     title: "L'aube attendra",
     subtitle: 'La nuit a eu raison de {name}.',
@@ -219,6 +229,7 @@ export const TEXTS = {
   levelUp: {
     title: 'Niveau {n} !',
     subtitle: 'Choisis un pouvoir',
+    trophy: { title: 'Trophée de Vorgath', subtitle: 'Choisis une nouvelle arme' },
     new: 'Nouveau',
     level: 'Niv. {n}',
     max: 'Niv. max',
@@ -278,6 +289,7 @@ export const TEXTS = {
     stress: '{n} ennemis',
     elite: 'Élite',
     boss: 'Comtesse',
+    vorgath: 'Vorgath',
     win: 'Victoire',
     levelUp: 'Niveau +1',
     give: 'Donner',
@@ -314,7 +326,12 @@ export const TEXTS = {
       bite: 'Morsure',
       leap: 'Saut',
       strike: 'Attaque',
+      crouch: 'Élan',
+      rest: 'Souffle',
+      chains: 'Chaînes',
+      howl: 'Hurlement',
     },
+    vorgathGlow: 'Chaînes rougeoyantes',
     boss: 'Boss',
     night: {
       bloodShot: 'Trait de sang',
@@ -324,7 +341,7 @@ export const TEXTS = {
       bloodMoon: 'Lune de sang',
       sun: 'Aube',
       pointer: 'Coffre hors écran',
-      bossPointer: 'Comtesse hors écran',
+      bossPointer: 'Boss hors écran',
     },
     digits: { normal: 'Dégâts', crit: 'Critique', hurt: 'Dégâts reçus', heal: 'Soin', xp: 'Niveau' },
     icons: 'Icônes',

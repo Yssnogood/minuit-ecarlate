@@ -76,6 +76,7 @@ export function createDebugPanel(root, options) {
       <button type="button" data-role="kill-all">${texts.killAll}</button>
     </span>
     <span class="row actions">
+      <button type="button" data-role="vorgath">${texts.vorgath}</button>
       <button type="button" data-role="boss">${texts.boss}</button>
       <button type="button" data-role="win">${texts.win}</button>
     </span>
@@ -139,6 +140,7 @@ export function createDebugPanel(root, options) {
   panel.querySelector('[data-role="kill-all"]').addEventListener('click', () => actions.killAll());
   const statusSelect = panel.querySelector('[data-role="status"]');
   panel.querySelector('[data-role="apply-status"]').addEventListener('click', () => actions.applyStatus(statusSelect.value));
+  panel.querySelector('[data-role="vorgath"]').addEventListener('click', () => actions.summonVorgath());
   panel.querySelector('[data-role="boss"]').addEventListener('click', () => actions.summonBoss());
   panel.querySelector('[data-role="win"]').addEventListener('click', () => actions.defeatBoss());
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {

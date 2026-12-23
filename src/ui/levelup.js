@@ -104,13 +104,15 @@ export function createLevelUpScreen(root, texts, keys) {
     },
 
     /**
-     * @param {object} view    { level, cards, rerolls, touch }
+     * @param {object} view    { level, cards, rerolls, touch, title?, subtitle? }
      * @param {object} events  { onPick(index), onReroll() }
      */
     show(view, events) {
       handlers = events;
       openedAt = performance.now();
-      title.textContent = L.title.replace('{n}', view.level);
+      // A trophy choice has its own title (Vorgath's new weapon).
+      title.textContent = view.title ?? L.title.replace('{n}', view.level);
+      subtitle.textContent = view.subtitle ?? L.subtitle;
       help.textContent = view.touch ? L.helpTouch : L.help;
       renderCards(view.cards);
       renderReroll(view.rerolls);
