@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0d0b1f">
+  <meta name="description" content="Survivor en pixel art : tenir de minuit jusqu'à l'aube face à une horde de vampires.">
+  <title>Minuit Écarlate</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230d0b1f'/%3E%3Cpath d='M9 3h3v1h1v1h1v6h-1v1h-1v1H9v-1H7v-1H6V9h1v1h2v1h2v-1h1V5h-1V4H9z' fill='%23ff2e4c'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --night-0: #0d0b1f;
+      --night-1: #1b1a3a;
+      --night-2: #2e3566;
+      --night-3: #4a5a8c;
+      --gold: #ffd166;
+      --cream: #fff3c4;
+      --blood: #ff2e4c;
+      --serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--night-0);
+      color: var(--cream);
+      font-family: var(--sans);
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #game {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #screen {
+      position: absolute;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ─── Aide au démarrage ─── */
+    #hint {
+      position: absolute;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 8px);
+      padding: 10px 18px;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 999px;
+      background: rgba(13, 11, 31, 0.72);
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+    }
+    #hint.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ─── Bouton pause (tactile) ─── */
+    #pause-button {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      width: 48px;
+      height: 48px;
+      border: 2px solid rgba(255, 209, 102, 0.5);
+      border-radius: 50%;
+      background: rgba(13, 11, 31, 0.6);
+      cursor: pointer;
+    }
+    #pause-button::before,
+    #pause-button::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      width: 5px;
+      height: 16px;
+      background: var(--cream);
+    }
+    #pause-button::before { left: 15px; }
+    #pause-button::after { right: 15px; }
+
+    /* ─── Écran de pause ─── */
+    #pause {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at center, rgba(27, 26, 58, 0.72), rgba(13, 11, 31, 0.92));
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    #pause[hidden] { display: none; }
+    #pause .card { text-align: center; padding: 32px; }
+    #pause h2 {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-shadow: 0 0 24px rgba(255, 46, 76, 0.45), 0 2px 0 var(--night-0);
+    }
+    #pause .ornament {
+      width: 140px;
+      height: 2px;
+      margin: 0 auto 26px;
+      background: linear-gradient(90deg, transparent, var(--blood), transparent);
+    }
+    #pause p { margin: 18px 0 0; font-size: 13px; opacity: 0.65; }
+
+    .button {
+      padding: 12px 34px;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.16), rgba(255, 209, 102, 0.04));
+      color: var(--cream);
+      font: 600 15px var(--sans);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .button:hover, .button:focus-visible {
+      background: linear-gradient(180deg, rgba(255, 209, 102, 0.32), rgba(255, 209, 102, 0.1));
+      outline: none;
+    }
+    .button:active { transform: translateY(1px); }
+
+    /* ─── Panneau debug ─── */
+    .debug {
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      width: 230px;
+      padding: 10px 12px;
+      border: 1px solid rgba(92, 225, 230, 0.35);
+      border-radius: 6px;
+      background: rgba(13, 11, 31, 0.86);
+      font: 12px/1.35 var(--mono);
+      color: #cfe9ff;
+      -webkit-user-select: auto;
+      user-select: auto;
+    }
+    .debug[hidden] { display: none; }
+    .debug header { display: flex; justify-content: space-between; margin-bottom: 6px; color: #5ce1e6; cursor: pointer; }
+    .debug.collapsed { width: auto; }
+    .debug.collapsed header { gap: 14px; margin: 0; }
+    .debug.collapsed > :not(header) { display: none !important; }
+    .debug .stats { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0 0 8px; }
+    .debug dt { opacity: 0.6; }
+    .debug dd { margin: 0; text-align: right; }
+    .debug label { display: grid; gap: 3px; margin-bottom: 7px; }
+    .debug label.check { display: flex; align-items: center; gap: 6px; }
+    .debug .row, .debug .segmented { display: flex; gap: 4px; }
+    .debug button, .debug select, .debug input[type='number'] {
+      flex: 1;
+      min-width: 0;
+      padding: 3px 5px;
+      border: 1px solid #2e3566;
+      border-radius: 3px;
+      background: #1b1a3a;
+      color: inherit;
+      font: inherit;
+    }
+    .debug button { cursor: pointer; }
+    .debug button.active { border-color: #5ce1e6; color: #5ce1e6; }
+    .debug small { display: block; opacity: 0.5; }
+
+    noscript { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+  <main id="game">
+    <canvas id="screen" aria-label="Minuit Écarlate"></canvas>
+    <div id="hint" role="status"></div>
+    <button id="pause-button" type="button" hidden></button>
+    <section id="pause" hidden data-no-joystick>
+      <div class="card">
+        <h2></h2>
+        <div class="ornament"></div>
+        <button id="resume" class="button" type="button"></button>
+        <p></p>
+      </div>
+    </section>
+  </main>
+  <noscript>Minuit Écarlate a besoin de JavaScript pour fonctionner.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
