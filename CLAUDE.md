@@ -1,7 +1,7 @@
 # Minuit Écarlate (titre provisoire)
 
 Survivor en pixel art, jouable dans le navigateur et hébergé sur GitHub Pages.
-Le contenu du jeu (persos, ennemis, chiffres, jalons) est dans `GAME_DESIGN.md`. Lis-le avant de coder.
+Le contenu du jeu (persos, ennemis, chiffres, jalons) est dans `GAME_DESIGN.md`, et celui de la V1.5 (jalons 7 à 12) dans `EXTENSION_V1-5.md`. Lis-les avant de coder.
 
 ## Contraintes techniques
 

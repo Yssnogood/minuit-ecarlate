@@ -262,12 +262,18 @@ Boss, lever de soleil, victoire, écran de fin avec statistiques.
 Kaen et Mira, choix du perso, écran titre, sons, effets, options, meilleur temps sauvegardé.
 **Fini quand :** quelqu'un qui ne connaît pas le jeu comprend quoi faire sans explication.
 
-## 10. Plus tard (ne pas coder en V1)
+## 10. Feuille de route
+
+**V1.5** : nouvelles armes, réactions entre éléments, nouveaux ennemis, Vorgath (boss de la Lune de sang), lieux à explorer. Tout est dans `EXTENSION_V1-5.md`, jalons 7 à 12.
 
 **V2**
+- **Jalon 13 : évolutions d'armes.** Une arme au maximum, plus le bon objet passif, donne une version surpuissante. D'abord les 6 armes de la V1, une par objet passif. Les associations et la façon d'obtenir une évolution seront proposées avant de coder.
+
+**Mis de côté pour l'instant**
 - Créateur de perso : tête, corps, couleurs
 - Créateur de pouvoir : forme + élément + modificateur, avec un budget de points
-- Évolutions d'armes : arme au maximum + bon objet passif = version surpuissante
+
+Le code garde quand même un pouvoir = forme + élément + modificateurs et une base chibi commune aux persos, pour que ces deux créateurs restent possibles plus tard.
 
 **V3**
 - Or et améliorations permanentes
