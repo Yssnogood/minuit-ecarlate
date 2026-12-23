@@ -4,6 +4,7 @@
 
 import { buildAcolyte } from './enemies/acolyte.js';
 import { buildBat } from './enemies/bat.js';
+import { buildCountess } from './enemies/countess.js';
 import { buildGhoul } from './enemies/ghoul.js';
 import { buildWerewolf } from './enemies/werewolf.js';
 import {
@@ -17,6 +18,7 @@ import {
   GEMS,
   LIGHT_ORB,
   POINTER,
+  BOSS_POINTER,
 } from './fx/effects.js';
 import { buildLys, DEFAULT_LYS_STYLE, LYS_STYLE_IDS } from './heroes/lys.js';
 import { ICONS } from './icons/icons.js';
@@ -31,6 +33,7 @@ const ENEMIES = {
   ghoul: buildGhoul,
   acolyte: buildAcolyte,
   werewolf: buildWerewolf,
+  countess: buildCountess,
 };
 
 // Elites (GAME_DESIGN.md §6): twice the size, pixels doubled so they stay
@@ -42,6 +45,7 @@ const elites = new Map();
 const EFFECTS = {
   lightOrb: LIGHT_ORB,
   pointer: POINTER,
+  bossPointer: BOSS_POINTER,
   ...GEMS,
   ...CLOCK_ICONS,
 };

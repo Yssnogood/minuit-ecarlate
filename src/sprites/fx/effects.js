@@ -88,6 +88,13 @@ export const POINTER = outlinedSprite(['G...', 'GG..', 'GGG.', 'GGGG', 'GGG.', '
   color: '#3a2108',
 });
 
+/** Larger red arrow pointing to the Countess when she is off screen. */
+export const BOSS_POINTER = outlinedSprite(
+  ['R.....', 'RR....', 'RrR...', 'RrrR..', 'RrrrR.', 'RrrrrR', 'RrrrR.', 'RrrR..', 'RrR...', 'RR....', 'R.....'],
+  { R: '#ff2e4c', r: '#ff8fa3' },
+  { mode: 'uniform', color: '#2a0a12' },
+);
+
 /** Moon and sun for the night clock (9 × 9). */
 export const CLOCK_ICONS = {
   moon: outlinedSprite(

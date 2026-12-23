@@ -136,3 +136,16 @@ test('acolyte and werewolf have their pose animations, elites are ×2 with a gol
   for (let i = 0; i < data.length; i += 4) if (data[i] === gold[0] && data[i + 1] === gold[1] && data[i + 2] === gold[2]) rim++;
   assert.ok(rim > 50, `only ${rim} gold pixels`);
 });
+
+test('the Countess is a 64 px boss with her attack poses and a hit flash', async () => {
+  const { enemySprite, effectSprite } = await import('../../src/sprites/index.js');
+  const countess = enemySprite('countess');
+  assert.equal(countess.size, 64);
+  for (const pose of ['idle', 'walk', 'cast', 'spin']) {
+    assert.ok(countess.animations[pose].length > 0, `missing pose ${pose}`);
+    assert.equal(countess.flashAnimations[pose].length, countess.animations[pose].length);
+  }
+  assert.notDeepEqual(countess.animations.cast[0].data, countess.animations.idle[0].data);
+  assert.notDeepEqual(countess.animations.spin[0].data, countess.animations.idle[0].data);
+  assert.ok(effectSprite('bossPointer'), 'off-screen pointer');
+});
