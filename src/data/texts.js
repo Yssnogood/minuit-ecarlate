@@ -41,14 +41,83 @@ export const TEXTS = {
     title: "L'aube attendra",
     subtitle: 'La nuit a eu raison de Lys.',
     time: 'Temps tenu',
+    level: 'Niveau atteint',
     kills: 'Ennemis vaincus',
     damage: 'Dégâts par arme',
     restart: 'Rejouer',
     help: 'Entrée ou Espace pour rejouer',
   },
 
+  // `count` names what the weapon's count stat counts, for upgrade cards.
   weapons: {
-    lightOrbs: 'Orbes de lumière',
+    lightOrbs: {
+      name: 'Orbes de lumière',
+      description: 'Des orbes tournent autour de toi et brûlent ce qu’elles touchent. +25 % contre les vampires.',
+      count: 'Orbes',
+    },
+    foxBlade: {
+      name: 'Lame du renard',
+      description: 'Un coup de katana devant toi, qui repousse fort.',
+      count: 'Côtés',
+    },
+    fireball: {
+      name: 'Boule de feu',
+      description: 'Vise l’ennemi le plus proche, explose et enflamme ceux qui sont autour.',
+      count: 'Boules',
+    },
+    frostDagger: {
+      name: 'Dague de givre',
+      description: 'Part là où tu marches, transperce et ralentit.',
+      count: 'Dagues',
+    },
+    holyWater: {
+      name: 'Eau bénite',
+      description: 'Une flaque sacrée tombe sur un ennemi et blesse tout ce qui la traverse.',
+      count: 'Flaques',
+    },
+    lightning: {
+      name: 'Éclair',
+      description: 'Frappe l’ennemi le plus proche et rebondit sur ses voisins.',
+      count: 'Éclairs',
+    },
+  },
+
+  // `effect` describes one level, `total` the sum of all levels ({v} = value).
+  passives: {
+    rosary: { name: 'Rosaire', effect: '+8 % de dégâts', total: 'Dégâts +{v} %' },
+    hourglass: { name: 'Sablier', effect: '-6 % de temps de recharge', total: 'Recharge -{v} %' },
+    boots: { name: 'Bottes', effect: '+6 % de vitesse', total: 'Vitesse +{v} %' },
+    magnet: { name: 'Aimant', effect: '+25 % de portée de ramassage', total: 'Ramassage +{v} %' },
+    heart: { name: 'Cœur gothique', effect: '+15 PV max', total: 'PV max +{v}' },
+    cape: { name: 'Cape épaisse', effect: '-1 dégât reçu (minimum 1)', total: 'Dégâts reçus -{v}' },
+  },
+
+  // Labels of weapon stats on upgrade cards.
+  stats: {
+    damage: 'Dégâts',
+    cooldown: 'Recharge',
+    radius: 'Rayon',
+    range: 'Portée',
+    angularSpeed: 'Vitesse',
+    explosionRadius: 'Explosion',
+    pierce: 'Perforation',
+    duration: 'Durée',
+    chain: 'Rebonds',
+    seconds: '{v} s',
+  },
+
+  levelUp: {
+    title: 'Niveau {n} !',
+    subtitle: 'Choisis un pouvoir',
+    new: 'Nouveau',
+    level: 'Niv. {n}',
+    max: 'Niv. max',
+    reroll: 'Relancer',
+    rerollsLeft: '{n} restante',
+    noReroll: 'Plus de relance',
+    heal: { name: 'Soin', description: 'Tout est au maximum : récupère {v} PV.' },
+    help: '1, 2, 3 ou flèches + Entrée · R pour relancer',
+    helpTouch: 'Touche une carte pour la choisir',
   },
 
   enemies: {
@@ -76,9 +145,12 @@ export const TEXTS = {
     spawn: 'Faire apparaître',
     spawnButton: 'Go',
     stress: '{n} ennemis',
+    levelUp: 'Niveau +1',
+    give: 'Donner',
+    giveButton: 'OK',
     killAll: 'Tout tuer',
     waves: 'Vagues',
-    shortcuts: 'H hitbox · I invincible · T temps · V sprite · ² panneau',
+    shortcuts: 'H hitbox · I invincible · L niveau · T temps · V sprite · ² panneau',
   },
 
   gallery: {
@@ -91,7 +163,10 @@ export const TEXTS = {
     props: 'Décor',
     enemies: 'Ennemis et effets',
     hit: 'Touché',
-    digits: { normal: 'Dégâts', crit: 'Critique', hurt: 'Dégâts reçus' },
+    digits: { normal: 'Dégâts', crit: 'Critique', hurt: 'Dégâts reçus', heal: 'Soin', xp: 'Niveau' },
+    icons: 'Icônes',
+    projectiles: 'Projectiles et gemmes',
+    gems: { gemSmall: 'Gemme (1-2 XP)', gemMedium: 'Gemme (3-9 XP)', gemLarge: 'Gemme (10+ XP)' },
     background: 'Fond',
     choose: 'Choisis le style de Lys avant la suite.',
   },

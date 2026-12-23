@@ -17,6 +17,7 @@ import { createInput } from './input/input.js';
 import { createRenderer } from './render/renderer.js';
 import { heroStyles } from './sprites/index.js';
 import { createGameOverScreen } from './ui/gameover.js';
+import { createLevelUpScreen } from './ui/levelup.js';
 import { createOverlay } from './ui/overlay.js';
 
 const params = new URLSearchParams(window.location.search);
@@ -46,18 +47,29 @@ const renderer = createRenderer(canvas, {
   feel: FEEL,
   ambience: AMBIENCE,
   terrain: TERRAIN,
+  gemTiers: RULES.progression.gems.tiers,
   seed,
   heroStyle: settings.lysStyle,
 });
 const input = createInput({ element: root, controls: CONTROLS, allowMouseJoystick: debug });
 const overlay = createOverlay(root, TEXTS);
 const gameOver = createGameOverScreen(root, TEXTS);
+const { keys } = CONTROLS;
+const levelUp = createLevelUpScreen(root, TEXTS, {
+  choose: keys.choose,
+  left: keys.left,
+  right: keys.right,
+  confirm: keys.confirm,
+  reroll: keys.reroll,
+});
 const app = createApp({ engine: ENGINE, renderer, input, overlay, pauseKeys: CONTROLS.keys.pause });
 
 // Touch devices get the on-screen pause button and touch-specific help.
 const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
+let touchMode = coarsePointer;
 if (coarsePointer) overlay.enableTouchControls();
 input.joystick.onTouch(() => {
+  touchMode = true;
   overlay.enableTouchControls();
   overlay.setHintText(TEXTS.hint.touch);
 });
@@ -68,12 +80,18 @@ function playScene(runSeed, hint) {
     character,
     rules: RULES,
     feel: FEEL,
+    texts: TEXTS,
     input,
     renderer,
     overlay,
+    levelUp,
+    isTouch: () => touchMode,
     hint,
     onGameOver(game) {
-      gameOver.show({ time: game.time, kills: game.stats.kills, damageByPower: game.stats.damageByPower }, restart);
+      gameOver.show(
+        { time: game.time, level: game.progress.level, kills: game.stats.kills, damageByPower: game.stats.damageByPower },
+        restart,
+      );
     },
   });
 }
@@ -100,6 +118,10 @@ if (debug) {
     input,
     texts: TEXTS,
     enemyIds: Object.keys(ENEMIES),
+    items: [
+      ...Object.keys(RULES.weapons).map((id) => ({ kind: 'weapon', id, name: TEXTS.weapons[id].name })),
+      ...Object.keys(RULES.passives).map((id) => ({ kind: 'passive', id, name: TEXTS.passives[id].name })),
+    ],
     styles,
     style: settings.lysStyle,
     onStyleChange(style) {

@@ -55,6 +55,7 @@ export function createGameOverScreen(root, texts) {
       onRestart = restart;
       summary.replaceChildren();
       row(t.time, formatTime(result.time));
+      row(t.level, result.level);
       row(t.kills, result.kills.toLocaleString('fr-FR'));
       const weapons = Object.entries(result.damageByPower);
       if (weapons.length) {
@@ -62,7 +63,7 @@ export function createGameOverScreen(root, texts) {
         heading.className = 'weapons';
         heading.textContent = t.damage;
         summary.append(heading);
-        for (const [id, amount] of weapons) row(texts.weapons[id] ?? id, Math.round(amount).toLocaleString('fr-FR'));
+        for (const [id, amount] of weapons) row(texts.weapons[id]?.name ?? id, Math.round(amount).toLocaleString('fr-FR'));
       }
       screen.hidden = false;
       // Next frame, so the opacity transition runs.
