@@ -28,4 +28,26 @@ export const AMBIENCE = {
   },
 
   shadowOffsetY: 1,
+
+  effects: {
+    damageNumbers: true, // option to turn off in milestone 6
+    numberLife: 0.6, // s
+    numberRise: 18, // px/s
+    maxNumbers: 40, // on screen at once, so a big fight stays readable
+    gravity: 160, // px/s² on particles
+  },
+
+  orbGlow: { radius: 12, color: '255, 225, 150', strength: 0.35 },
+
+  // Red edges when the hero is hurt (fades with her invulnerability)
+  hurtVignette: { color: '179, 18, 47', strength: 0.45 },
+
+  healthBar: {
+    width: 16,
+    offsetY: 3, // px below the feet
+    back: '#1b1a3a',
+    fill: '#e0405e',
+    low: '#ff2e4c',
+    lowThreshold: 0.3,
+  },
 };

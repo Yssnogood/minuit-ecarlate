@@ -1,8 +1,8 @@
-// Everything that stands on the ground (decor, hero, later enemies), drawn
-// back to front: what is lower on screen is drawn in front.
+// Everything that stands on the ground (decor, hero, enemies), drawn back to
+// front: what is lower on screen is drawn in front.
 
 import { frameIndex } from '../../sprites/lib/character.js';
-import { SHADOW } from '../../sprites/world/props.js';
+import { SHADOW, SHADOW_SMALL } from '../../sprites/world/props.js';
 import { toCanvas, toFlippedCanvas } from '../images.js';
 
 const byDepth = (a, b) => a.y - b.y || a.x - b.x;
@@ -14,15 +14,17 @@ const byDepth = (a, b) => a.y - b.y || a.x - b.x;
  * @param {number} options.shadowOffsetY
  */
 export function createEntityPass({ ground, feel, shadowOffsetY }) {
-  const shadow = toCanvas(SHADOW);
+  const shadows = { normal: toCanvas(SHADOW), small: toCanvas(SHADOW_SMALL) };
   const drawList = []; // reused every frame
   const actors = [];
   const actorItems = [];
 
   function drawActor(ctx, item, x, y) {
     const { sprite, entity } = item;
-    const animation = entity.moving ? sprite.animations.walk : sprite.animations.idle;
-    const fps = entity.moving ? feel.animation.walkFps : feel.animation.idleFps;
+    const moving = entity.moving;
+    const set = item.flash && sprite.flashAnimations ? sprite.flashAnimations : sprite.animations;
+    const animation = moving ? set.walk : set.idle;
+    const fps = moving ? feel.animation.walkFps : feel.animation.idleFps;
     const image = animation[frameIndex(animation, entity.animTime, fps)];
     const right = entity.facing >= 0;
     const anchorX = right ? sprite.anchor.x : sprite.size - sprite.anchor.x;
@@ -41,21 +43,32 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
      * @param {object} sprite  built character sprite
      * @param {number} x       world position, already rounded
      * @param {number} y
+     * @param {object} [options]
+     * @param {boolean} [options.flash]   draw the white hit-flash frames
+     * @param {string} [options.shadow]   'normal', 'small' or 'none'
+     * @param {boolean} [options.hidden]  keep the shadow, skip the sprite (blink)
      */
-    addActor(entity, sprite, x, y) {
+    addActor(entity, sprite, x, y, options) {
       const index = actors.length;
-      if (!actorItems[index]) actorItems[index] = { isActor: true, entity: null, sprite: null, x: 0, y: 0 };
+      if (!actorItems[index]) {
+        actorItems[index] = { isActor: true, entity: null, sprite: null, x: 0, y: 0, flash: false, shadow: 'normal', hidden: false };
+      }
       const item = actorItems[index];
       item.entity = entity;
       item.sprite = sprite;
       item.x = x;
       item.y = y;
+      item.flash = options?.flash ?? false;
+      item.shadow = options?.shadow ?? 'normal';
+      item.hidden = options?.hidden ?? false;
       actors.push(item);
     },
 
     /** Draws shadows, then props and actors sorted by depth. */
     draw(ctx, view) {
       for (const item of actors) {
+        if (item.shadow === 'none') continue;
+        const shadow = shadows[item.shadow];
         const sx = item.x - view.x;
         const sy = item.y - view.y;
         ctx.drawImage(shadow, sx - (shadow.width >> 1), sy - (shadow.height >> 1) + shadowOffsetY);
@@ -63,7 +76,7 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
 
       drawList.length = 0;
       for (const prop of ground.collectProps(view)) drawList.push(prop);
-      for (const item of actors) drawList.push(item);
+      for (const item of actors) if (!item.hidden) drawList.push(item);
       drawList.sort(byDepth);
 
       for (const item of drawList) {

@@ -8,7 +8,7 @@ import { TEXTS } from '../data/texts.js';
 import { context2d, toCanvas, toFlippedCanvas } from '../render/images.js';
 import { createAtmosphere } from '../render/passes/atmosphere.js';
 import { createGroundPass } from '../render/passes/ground.js';
-import { heroSprite, heroStyles } from '../sprites/index.js';
+import { digitSprites, effectSprite, enemySprite, enemySpriteIds, heroSprite, heroStyles } from '../sprites/index.js';
 import { frameIndex } from '../sprites/lib/character.js';
 import { DETAILS, PROPS, SHADOW } from '../sprites/world/props.js';
 
@@ -25,6 +25,7 @@ document.querySelector('[data-text="intro"]').textContent = T.intro;
 document.querySelector('[data-text="choose"]').textContent = T.choose;
 document.querySelector('[data-text="background"]').textContent = T.background;
 document.querySelector('[data-text="props"]').textContent = T.props;
+document.querySelector('[data-text="enemies"]').textContent = T.enemies;
 document.querySelector('[data-text="inContext"]').textContent = T.inContext;
 
 /** Canvas enlarged by an integer factor, without smoothing. */
@@ -145,6 +146,41 @@ for (const id of LYS_STYLE_IDS) {
     lighting.drawVignette(bctx);
     scene.ctx.drawImage(buffer, 0, 0, width * scale, height * scale);
   });
+}
+
+// ─── Enemies and effects ────────────────────────────────────────────────────
+
+const enemies = document.getElementById('enemies');
+for (const id of enemySpriteIds()) {
+  const sprite = enemySprite(id);
+  const name = TEXTS.enemies[id] ?? id;
+  const scale = sprite.size > 16 ? 4 : 6;
+  const live = pixelCanvas(sprite.size, sprite.size, scale);
+  enemies.append(figure(live.canvas, name));
+  animated.push((t) => {
+    const anim = sprite.animations.walk;
+    drawScaled(live.ctx, anim[frameIndex(anim, t, walkFps)], scale);
+  });
+  const hit = pixelCanvas(sprite.size, sprite.size, scale);
+  drawScaled(hit.ctx, sprite.flashAnimations.walk[0], scale);
+  enemies.append(figure(hit.canvas, `${name} · ${T.hit}`));
+}
+{
+  const orb = effectSprite('lightOrb');
+  const c = pixelCanvas(orb.width, orb.height, 8);
+  drawScaled(c.ctx, orb, 8);
+  enemies.append(figure(c.canvas, TEXTS.weapons.lightOrbs));
+  for (const style of ['normal', 'crit', 'hurt']) {
+    const digits = digitSprites(style);
+    const text = '1234567890';
+    const c2 = pixelCanvas(text.length * 4 + 1, 7, 5);
+    let x = 0;
+    for (const ch of text) {
+      c2.ctx.drawImage(toCanvas(digits[ch]), x * 5, 0, digits[ch].width * 5, digits[ch].height * 5);
+      x += 4;
+    }
+    enemies.append(figure(c2.canvas, T.digits[style]));
+  }
 }
 
 // ─── Decor ──────────────────────────────────────────────────────────────────

@@ -3,8 +3,12 @@
 export const DEBUG = {
   timeScales: [1, 2, 4, 8],
   speedMultipliers: [0.8, 1, 1.2, 1.4, 1.6],
+  spawnCounts: [1, 10, 50, 100],
+  // Stress test: this many enemies at once, mixed like the real waves.
+  stress: { count: 400, mix: { bat: 2, ghoul: 1 } },
   keys: {
     hitbox: 'KeyH',
+    invincible: 'KeyI',
     timeScale: 'KeyT',
     style: 'KeyV',
     panel: 'Backquote', // the ² key on AZERTY

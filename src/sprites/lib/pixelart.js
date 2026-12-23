@@ -148,3 +148,17 @@ export function outlinedSprite(rows, palette, outline) {
   const width = Math.max(...rows.map((r) => r.length)) + 2;
   return rasterize(compose(width, rows.length + 2, [{ rows, x: 1, y: 1 }]), palette, outline);
 }
+
+/** Same shape filled with one colour (hit flash, silhouettes). Keeps alpha. */
+export function silhouette(image, hex = '#ffffff') {
+  const [r, g, b] = parseColor(hex);
+  const out = new Uint8ClampedArray(image.data.length);
+  for (let i = 0; i < out.length; i += 4) {
+    if (image.data[i + 3] === 0) continue;
+    out[i] = r;
+    out[i + 1] = g;
+    out[i + 2] = b;
+    out[i + 3] = image.data[i + 3];
+  }
+  return { width: image.width, height: image.height, data: out };
+}

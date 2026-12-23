@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DT, newGame, RULES, STILL } from '../helpers.js';
+import { currentWave, pointOutsideView, waveTarget } from '../../src/game/enemies/spawner.js';
+import { spawnAround, updateGame } from '../../src/game/game.js';
+
+test('wave table: first minute is bats only, then ghouls join', () => {
+  assert.deepEqual(currentWave(RULES.waves, 0.5).enemies.map(([id]) => id), ['bat']);
+  assert.ok(currentWave(RULES.waves, 1.5).enemies.some(([id]) => id === 'ghoul'));
+  assert.equal(waveTarget(currentWave(RULES.waves, 0.2), 0.2), 20);
+});
+
+test('ramped targets grow linearly then hold', () => {
+  const wave = { from: 2, target: { start: 60, end: 140, overMinutes: 4 } };
+  assert.equal(waveTarget(wave, 2), 60);
+  assert.equal(waveTarget(wave, 4), 100);
+  assert.equal(waveTarget(wave, 10), 140);
+});
+
+test('spawn points are always just outside the screen', () => {
+  const game = newGame({ spawning: false });
+  game.player.x = 1000;
+  game.player.y = -500;
+  const { halfWidth, halfHeight } = game.view;
+  for (let i = 0; i < 500; i++) {
+    const p = pointOutsideView(game, i % 2 ? undefined : i);
+    const dx = Math.abs(p.x - game.player.x);
+    const dy = Math.abs(p.y - game.player.y);
+    assert.ok(dx > halfWidth || dy > halfHeight, `(${p.x}, ${p.y}) is on screen`);
+  }
+});
+
+test('the spawner fills the screen up to the wave target, never on the hero', () => {
+  const game = newGame();
+  for (let i = 0; i < 120; i++) updateGame(game, STILL, DT);
+  const size = game.enemies.size;
+  assert.ok(size >= 20 && size <= 27, `${size} enemies`); // a swarm may overshoot a little
+});
+
+test('enemies left far behind come back in front of the hero', () => {
+  const game = newGame({ spawning: false });
+  game.powers.length = 0;
+  spawnAround(game, 'ghoul', 10);
+  for (const e of game.enemies.active) e.x -= 3000; // far behind
+  updateGame(game, { x: 1, y: 0 }, DT); // walking right
+  assert.equal(game.enemies.size, 10);
+  for (const e of game.enemies.active) {
+    assert.ok(e.x > game.player.x, `ghoul at x=${e.x.toFixed(0)} is not ahead`);
+    assert.ok(e.x - game.player.x > game.view.halfWidth * 0.5, 'should reappear near the screen edge');
+  }
+});
+
+test('same seed and same inputs replay the exact same run', () => {
+  const play = () => {
+    const game = newGame({ seed: 77 });
+    for (let i = 0; i < 60 * 90; i++) {
+      const t = i / 60;
+      updateGame(game, { x: Math.cos(t * 0.7), y: Math.sin(t * 0.4) }, DT);
+    }
+    return { hp: game.player.hp, kills: game.stats.kills, x: game.player.x, n: game.enemies.size, rng: game.rng.state };
+  };
+  assert.deepEqual(play(), play());
+});

@@ -14,10 +14,15 @@ const formatTime = (seconds) => {
  * @param {object} options.styleNames  { A: 'Chibi net', … }
  * @param {number[]} options.timeScales
  * @param {number[]} options.speedMultipliers
- * @param {object} options.initial     { timeScale, speedMultiplier, style, hitbox }
- * @param {object} options.actions     { setTimeScale, jumpToMinute, setSpeed, setStyle, setHitbox }
+ * @param {object} options.enemyNames  { bat: 'Chauve-souris', … }
+ * @param {number[]} options.spawnCounts
+ * @param {number} options.stressCount
+ * @param {object} options.initial     { timeScale, speedMultiplier, style, hitbox, invincible, spawning }
+ * @param {object} options.actions     see debug.js
  */
-export function createDebugPanel(root, { texts, styleNames, timeScales, speedMultipliers, baseSpeed, initial, actions }) {
+export function createDebugPanel(root, options) {
+  const { texts, styleNames, enemyNames, spawnCounts, timeScales, speedMultipliers, baseSpeed, stressCount, initial, actions } =
+    options;
   const panel = document.createElement('aside');
   panel.className = 'panel debug';
   panel.dataset.noJoystick = '';
@@ -43,7 +48,24 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
         ${Object.entries(styleNames).map(([id, name]) => `<option value="${id}">${id} · ${name}</option>`).join('')}
       </select>
     </label>
-    <label class="check"><input type="checkbox" data-role="hitbox"> ${texts.hitbox}</label>
+    <label>${texts.spawn}
+      <span class="row">
+        <select data-role="enemy">
+          ${Object.entries(enemyNames).map(([id, name]) => `<option value="${id}">${name}</option>`).join('')}
+        </select>
+        <select data-role="count">${spawnCounts.map((n) => `<option value="${n}">×${n}</option>`).join('')}</select>
+        <button type="button" data-role="spawn">${texts.spawnButton}</button>
+      </span>
+    </label>
+    <span class="row actions">
+      <button type="button" data-role="stress">${texts.stress.replace('{n}', stressCount)}</button>
+      <button type="button" data-role="kill-all">${texts.killAll}</button>
+    </span>
+    <span class="row checks">
+      <label class="check"><input type="checkbox" data-role="invincible"> ${texts.invincible}</label>
+      <label class="check"><input type="checkbox" data-role="spawning"> ${texts.waves}</label>
+      <label class="check"><input type="checkbox" data-role="hitbox"> ${texts.hitbox}</label>
+    </span>
     <small>${texts.shortcuts}</small>
   `;
   root.appendChild(panel);
@@ -58,6 +80,10 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
   const styleSelect = panel.querySelector('[data-role="style"]');
   const hitboxBox = panel.querySelector('[data-role="hitbox"]');
   const minuteInput = panel.querySelector('[data-role="minute"]');
+  const invincibleBox = panel.querySelector('[data-role="invincible"]');
+  const spawningBox = panel.querySelector('[data-role="spawning"]');
+  const enemySelect = panel.querySelector('[data-role="enemy"]');
+  const countSelect = panel.querySelector('[data-role="count"]');
 
   const ui = {
     setTimeScale(value) {
@@ -72,12 +98,25 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
     setHitbox(value) {
       hitboxBox.checked = value;
     },
+    setInvincible(value) {
+      invincibleBox.checked = value;
+    },
+    setSpawning(value) {
+      spawningBox.checked = value;
+    },
   };
 
   for (const b of timeButtons) b.addEventListener('click', () => actions.setTimeScale(Number(b.dataset.value)));
   speedSelect.addEventListener('change', () => actions.setSpeed(Number(speedSelect.value)));
   styleSelect.addEventListener('change', () => actions.setStyle(styleSelect.value));
   hitboxBox.addEventListener('change', () => actions.setHitbox(hitboxBox.checked));
+  invincibleBox.addEventListener('change', () => actions.setInvincible(invincibleBox.checked));
+  spawningBox.addEventListener('change', () => actions.setSpawning(spawningBox.checked));
+  panel.querySelector('[data-role="spawn"]').addEventListener('click', () => {
+    actions.spawn(enemySelect.value, Number(countSelect.value));
+  });
+  panel.querySelector('[data-role="stress"]').addEventListener('click', () => actions.stress());
+  panel.querySelector('[data-role="kill-all"]').addEventListener('click', () => actions.killAll());
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {
     actions.jumpToMinute(Number(minuteInput.value) || 0);
   });
@@ -91,6 +130,8 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
   ui.setSpeed(initial.speedMultiplier);
   ui.setStyle(initial.style);
   ui.setHitbox(initial.hitbox);
+  ui.setInvincible(initial.invincible);
+  ui.setSpawning(initial.spawning);
 
   let frames = 0;
   let elapsed = 0;
@@ -112,6 +153,9 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
       elapsed = 0;
       stats.innerHTML = `
         <dt>${texts.time}</dt><dd>${formatTime(info.time)}</dd>
+        <dt>${texts.hp}</dt><dd>${Math.ceil(info.hp)} / ${info.maxHp}</dd>
+        <dt>${texts.enemies}</dt><dd>${info.enemies}</dd>
+        <dt>${texts.kills}</dt><dd>${info.kills}</dd>
         <dt>${texts.position}</dt><dd>${Math.round(info.x)}, ${Math.round(info.y)}</dd>
         <dt>${texts.view}</dt><dd>${info.viewWidth}×${info.viewHeight} · zoom ×${info.zoom}</dd>
         <dt>${texts.seed}</dt><dd>${info.seed}</dd>

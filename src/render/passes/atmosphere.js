@@ -1,4 +1,5 @@
-// Night atmosphere: drifting fog, warm glow around the orb, vignette.
+// Night atmosphere: drifting fog, warm glow around the orb, vignette, and the
+// red edges that flash when the hero is hurt.
 
 import { createRng, hash2Float } from '../../core/rng.js';
 import { context2d, createCanvas } from '../images.js';
@@ -59,16 +60,17 @@ export function createAtmosphere(seed, settings) {
   const fogTexture = createFogTexture(createRng(seed).int(1, 2 ** 31), settings.fog);
   const glow = createGlow(settings.glow.radius, settings.glow.color, settings.glow.strength);
   let vignette = null;
+  let hurt = null;
 
-  function buildVignette(width, height) {
+  function buildVignette(width, height, color, strength, inner) {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
     const cx = width / 2;
     const cy = height / 2;
     const r = Math.hypot(cx, cy);
-    const gradient = ctx.createRadialGradient(cx, cy, r * settings.vignette.inner, cx, cy, r);
-    gradient.addColorStop(0, `rgba(${settings.vignette.color}, 0)`);
-    gradient.addColorStop(1, `rgba(${settings.vignette.color}, ${settings.vignette.strength})`);
+    const gradient = ctx.createRadialGradient(cx, cy, r * inner, cx, cy, r);
+    gradient.addColorStop(0, `rgba(${color}, 0)`);
+    gradient.addColorStop(1, `rgba(${color}, ${strength})`);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
     return canvas;
@@ -76,7 +78,9 @@ export function createAtmosphere(seed, settings) {
 
   return {
     resize(width, height) {
-      vignette = buildVignette(width, height);
+      const { vignette: v, hurtVignette: h } = settings;
+      vignette = buildVignette(width, height, v.color, v.strength, v.inner);
+      hurt = buildVignette(width, height, h.color, h.strength, v.inner);
     },
 
     /** World-anchored fog, slowly drifting with the wind. */
@@ -101,6 +105,14 @@ export function createAtmosphere(seed, settings) {
 
     drawVignette(ctx) {
       if (vignette) ctx.drawImage(vignette, 0, 0);
+    },
+
+    /** Red edges, amount from 0 (none) to 1 (just hit). */
+    drawHurt(ctx, amount) {
+      if (!hurt || amount <= 0) return;
+      ctx.globalAlpha = Math.min(1, amount);
+      ctx.drawImage(hurt, 0, 0);
+      ctx.globalAlpha = 1;
     },
   };
 }
