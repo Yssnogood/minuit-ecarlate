@@ -64,11 +64,12 @@ export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, kind = HI
 
   let amount = power.stats.damage * scale * player.damageMultiplier * elementMultiplier(game, elements, enemy.def);
   if (reaction === 'thermalShock') amount *= game.rules.reactions.thermalShock.multiplier;
-  const crit = game.rng.chance(player.critChance);
+  const crit = game.rng.chance(player.critChance + (power.stats.critBonus ?? 0));
   if (crit) amount *= combat.critMultiplier;
   amount = Math.max(1, Math.round(amount));
 
-  const push = combat.knockback.speed * elementKnockback(game.rules.elements, elements) * (1 - enemy.knockbackResist);
+  const push =
+    combat.knockback.speed * elementKnockback(game.rules.elements, elements) * (power.stats.knockback ?? 1) * (1 - enemy.knockbackResist);
   enemy.kbx += dirX * push;
   enemy.kby += dirY * push;
 

@@ -7,6 +7,9 @@ import { arc } from './shapes/arc.js';
 import { beam } from './shapes/beam.js';
 import { orbit } from './shapes/orbit.js';
 import { projectile } from './shapes/projectile.js';
+import { pulse } from './shapes/pulse.js';
+import { strike } from './shapes/strike.js';
+import { sweep } from './shapes/sweep.js';
 import { zone } from './shapes/zone.js';
 
 /**
@@ -16,7 +19,7 @@ import { zone } from './shapes/zone.js';
  *   step?(game, dt)             once per step for the whole shape (moves the
  *                               projectiles or zones shared by every power)
  */
-export const SHAPES = { orbit, arc, projectile, zone, beam };
+export const SHAPES = { orbit, arc, projectile, zone, beam, strike, pulse, sweep };
 
 /** Stats of a weapon at a given level (1 to 1 + levels.length). */
 export function resolveStats(def, level) {

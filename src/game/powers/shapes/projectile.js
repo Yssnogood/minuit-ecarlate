@@ -2,16 +2,22 @@
 // usually stop (the pierce modifier lets them go on). Aim, per weapon:
 //   nearest   one per enemy, the closest ones first (fireball)
 //   movement  fanned out where the hero last walked (frost dagger)
+//   nearestFan  fanned out towards the nearest enemy, or where the hero
+//             walked when there is none (kunais)
+// With `homing` (rad/s), a projectile turns towards the nearest enemy as it
+// flies (will-o'-wisps).
 // A power with `randomElements` (botched potion) draws the element of each
 // projectile when it is thrown.
 
 import { createPool } from '../../../core/pool.js';
 import { damageEnemy, HIT } from '../../combat/damage.js';
 import { runModifiers } from '../modifiers.js';
-import { nearestEnemies } from '../targeting.js';
+import { nearestEnemies, nearestEnemy } from '../targeting.js';
 import { cooldownOf, heroBody } from './common.js';
 
 const MAX_HITS = 8; // enemies one projectile can remember having hit
+const HOMING_RANGE = 160; // px a homing projectile looks for prey
+const RETARGET = 0.25; // s between two searches for prey
 const TARGET_RANGE = 220; // px, how far `nearest` looks for a target
 const QUERY_MARGIN = 16;
 
@@ -27,6 +33,9 @@ function createProjectile() {
     vy: 0,
     angle: 0,
     elements: null, // elements of this projectile (usually the power's)
+    target: null, // prey of a homing projectile
+    targetUid: 0,
+    retarget: 0,
     life: 0,
     size: 0,
     pierce: 0,
@@ -39,6 +48,7 @@ export function createProjectilePool() {
   return createPool(createProjectile, (p) => {
     p.power = null;
     p.elements = null;
+    p.target = null;
     p.hitCount = 0;
     p.pierce = 0;
   });
@@ -61,6 +71,25 @@ function fire(game, power, angle) {
   p.elements = power.randomElements ? game.rng.pick(power.randomElements) : power.elements;
   runModifiers('onSpawn', game, power, p);
   p.pierce = Math.min(p.pierce, MAX_HITS - 1);
+}
+
+/** Turns a homing projectile towards its prey, at most `homing` rad/s. */
+function steer(game, p, dt) {
+  p.retarget -= dt;
+  if (!p.target || p.target.dead || p.target.uid !== p.targetUid || p.retarget <= 0) {
+    p.retarget = RETARGET;
+    p.target = nearestEnemy(game, p.x, p.y, HOMING_RANGE, (e) => alreadyHit(p, e.uid));
+    p.targetUid = p.target?.uid ?? 0;
+  }
+  if (!p.target) return;
+  const wanted = Math.atan2(p.target.y - p.target.radius - p.y, p.target.x - p.x);
+  let turn = wanted - p.angle;
+  turn = Math.atan2(Math.sin(turn), Math.cos(turn)); // shortest way round
+  const max = p.power.stats.homing * dt;
+  p.angle += Math.max(-max, Math.min(max, turn));
+  const speed = Math.hypot(p.vx, p.vy);
+  p.vx = Math.cos(p.angle) * speed;
+  p.vy = Math.sin(p.angle) * speed;
 }
 
 function alreadyHit(p, uid) {
@@ -88,7 +117,11 @@ export const projectile = {
         fire(game, power, Math.atan2(t.y - t.radius - origin.y, t.x - origin.x));
       }
     } else {
-      const base = Math.atan2(player.aimY, player.aimX);
+      let base = Math.atan2(player.aimY, player.aimX);
+      if (stats.aim === 'nearestFan') {
+        const t = nearestEnemies(game, origin.x, origin.y, TARGET_RANGE, 1)[0];
+        if (t) base = Math.atan2(t.y - t.radius - origin.y, t.x - origin.x);
+      }
       for (let i = 0; i < stats.count; i++) fire(game, power, base + (i - (stats.count - 1) / 2) * stats.spread);
     }
     game.events.push({ type: 'attack', power: power.def.id });
@@ -102,6 +135,7 @@ export const projectile = {
       const p = list[i];
       p.prevX = p.x;
       p.prevY = p.y;
+      if (p.power.stats.homing) steer(game, p, dt);
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.life -= dt;

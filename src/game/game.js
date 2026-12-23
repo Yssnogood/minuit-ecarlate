@@ -18,6 +18,7 @@ import { createGemPool, updateGems } from './progression/gems.js';
 import { createProgress } from './progression/xp.js';
 import { addPower, updatePowers } from './powers/powers.js';
 import { createProjectilePool } from './powers/shapes/projectile.js';
+import { createStrikePool } from './powers/shapes/strike.js';
 import { createZonePool } from './powers/shapes/zone.js';
 
 /**
@@ -85,6 +86,7 @@ export function createGame({ seed, character, rules, spawning = true }) {
     shots: createShotPool(), // enemy projectiles
     chests: createChestPool(),
     zones: createZonePool(),
+    strikes: createStrikePool(), // stars falling from the sky
     gems: createGemPool(),
     progress: createProgress(rules.progression.xpCurve, rules.progression.rerolls),
     xpMultiplier: 1, // the Blood Moon doubles it (milestone 4)

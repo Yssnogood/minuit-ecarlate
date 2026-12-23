@@ -75,6 +75,7 @@ function createEnemy() {
     reactionFlash: 0, // s left blinking in the colour of `reaction`
     reaction: '',
     // Per weapon slot: seconds before that weapon may hit this enemy again.
+    crowdScore: 0, // scratch value for starfall aiming (shapes/strike.js)
     hitCooldowns: new Float32Array(MAX_WEAPON_SLOTS),
   };
 }
