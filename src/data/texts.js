@@ -5,7 +5,7 @@ export const TEXTS = {
 
   characters: {
     lys: { name: 'Lys', title: 'apprentie prêtresse', trait: 'Récupère 1 PV toutes les 12 gemmes ramassées' },
-    kaen: { name: 'Kaen', title: 'épéiste renard', trait: '15 % de coups critiques, contre 5 % pour les autres' },
+    kaen: { name: 'Kaen', title: 'épéiste renarde', trait: '15 % de coups critiques, contre 5 % pour les autres' },
     mira: { name: 'Mira', title: 'sorcière maladroite', trait: '+20 % de taille pour toutes les zones d’effet' },
   },
 

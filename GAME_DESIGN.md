@@ -36,11 +36,11 @@ L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
 | Perso | PV | Vitesse (px/s) | Arme de départ | Particularité |
 |---|---|---|---|---|
 | **Lys**, apprentie prêtresse | 100 | 60 | Orbes de lumière | Récupère 1 PV toutes les 12 gemmes ramassées |
-| **Kaen**, épéiste renard | 80 | 72 | Lame du renard | 15 % de critiques (x2), contre 5 % pour les autres |
+| **Kaen**, épéiste renarde | 80 | 72 | Lame du renard | 15 % de critiques (x2), contre 5 % pour les autres |
 | **Mira**, sorcière maladroite | 90 | 52 | Boule de feu | +20 % de taille de zone |
 
 - **Lys :** cheveux blonds pâles, robe blanche et or, bâton trop grand pour elle
-- **Kaen :** oreilles et queue de renard rousses, foulard bleu, katana
+- **Kaen :** renarde blanche, mi-samouraï mi-ninja : cheveux, oreilles et queue blancs (pointe azur), bandeau azur aux longs pans, kimono blanc à col azur, hakama azur, katana à poignée tressée
 - **Mira :** cheveux violets, énorme chapeau qui lui tombe sur les yeux, cape verte
 
 - Les trois persos partagent la même base chibi (tête, pieds, rythme de marche), dans le style « chibi net » retenu au jalon 6.

@@ -13,7 +13,7 @@ One night, one plain, one vampire horde. Hold the line from midnight to dawn.
 
 ## Status
 
-Version 1 is complete: all six milestones are done. Pick one of three heroes — Lys the apprentice priestess, Kaen the fox swordsman or Mira the clumsy witch — and walk an endless procedural plain, building your own arsenal from 6 weapons and 6 passive items while the night closes in. A clock runs from midnight to 6 AM, waves of bats, ghouls, blood-casting acolytes and charging werewolves grow minute after minute, golden elites drop chests, and at 3 AM the Blood Moon turns the plain red. At 5:24 the Scarlet Countess descends on the plain; bring her down and the sun rises, burning the horde to ash. Every sound and every note of music is synthesised in the browser, and each hero keeps a record.
+Version 1 is complete: all six milestones are done. Pick one of three heroes — Lys the apprentice priestess, Kaen the white fox swordswoman or Mira the clumsy witch — and walk an endless procedural plain, building your own arsenal from 6 weapons and 6 passive items while the night closes in. A clock runs from midnight to 6 AM, waves of bats, ghouls, blood-casting acolytes and charging werewolves grow minute after minute, golden elites drop chests, and at 3 AM the Blood Moon turns the plain red. At 5:24 the Scarlet Countess descends on the plain; bring her down and the sun rises, burning the horde to ash. Every sound and every note of music is synthesised in the browser, and each hero keeps a record.
 
 | # | Milestone | State |
 |---|---|---|
