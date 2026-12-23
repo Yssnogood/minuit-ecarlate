@@ -31,7 +31,9 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
     const animation = posed ?? (moving ? set.walk : set.idle);
     const fps = posed || moving ? feel.animation.walkFps : feel.animation.idleFps;
     const image = animation[frameIndex(animation, entity.animTime, fps)];
-    const right = entity.facing >= 0;
+    // Spinning (the Countess's waltz): she turns on herself.
+    const facing = entity.pose === 'spin' ? (Math.floor(entity.animTime * 10) % 2 ? 1 : -1) : entity.facing;
+    const right = facing >= 0;
     const anchorX = right ? sprite.anchor.x : sprite.size - sprite.anchor.x;
     ctx.drawImage(right ? toCanvas(image) : toFlippedCanvas(image), x - anchorX, y - sprite.anchor.y);
   }

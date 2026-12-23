@@ -2,6 +2,7 @@
 // place. game/ never imports these modules itself (see game/game.js, Rules).
 
 import { FEEL } from '../config/feel.js';
+import { COUNTESS, SUNRISE } from '../data/boss.js';
 import { COMBAT } from '../data/combat.js';
 import { ELEMENTS } from '../data/elements.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -23,4 +24,6 @@ export const RULES = {
   waveRamp: WAVE_RAMP_SECONDS,
   elites: ELITES,
   night: NIGHT,
+  boss: COUNTESS,
+  sunrise: SUNRISE,
 };

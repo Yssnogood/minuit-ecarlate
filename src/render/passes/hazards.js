@@ -1,6 +1,6 @@
 // Things the horde leaves around: acolyte blood bolts (in the air, drawn over
-// the actors) and elite chests (on the ground, with an arrow at the screen
-// edge when they are out of sight).
+// the actors) and elite chests (on the ground). Arrows at the screen edge
+// point to chests (gold) and to the Countess (red) when out of sight.
 
 import { animatedEffect, effectSprite } from '../../sprites/index.js';
 import { rotate } from '../../sprites/lib/pixelart.js';
@@ -15,19 +15,36 @@ export function createHazardPass() {
   const shotFrames = animatedEffect('bloodShot').map(toCanvas);
   const largeShotFrames = animatedEffect('bloodShotLarge').map(toCanvas);
   const chestFrames = animatedEffect('chest').map(toCanvas);
-  // Pointer pre-rotated in 16 directions, built on first use.
-  let pointers = null;
+  // Pointers pre-rotated in 16 directions, built on first use.
+  const pointers = {};
 
-  function pointerFor(angle) {
-    if (!pointers) {
-      pointers = [];
-      const source = effectSprite('pointer');
+  function pointerFor(id, angle) {
+    if (!pointers[id]) {
+      pointers[id] = [];
+      const source = effectSprite(id);
       for (let i = 0; i < POINTER_STEPS; i++) {
-        pointers.push(toCanvas(rotate(source, (i / POINTER_STEPS) * Math.PI * 2)));
+        pointers[id].push(toCanvas(rotate(source, (i / POINTER_STEPS) * Math.PI * 2)));
       }
     }
     const step = Math.round((angle / (Math.PI * 2)) * POINTER_STEPS);
-    return pointers[((step % POINTER_STEPS) + POINTER_STEPS) % POINTER_STEPS];
+    return pointers[id][((step % POINTER_STEPS) + POINTER_STEPS) % POINTER_STEPS];
+  }
+
+  /** Arrow at the screen edge, on the line from the hero to (worldX, worldY). */
+  function pointTo(ctx, view, cx, cy, worldX, worldY, id) {
+    const x = worldX - view.x;
+    const y = worldY - view.y;
+    if (x >= 0 && y >= 0 && x <= view.width && y <= view.height) return;
+    const angle = Math.atan2(y - cy, x - cx);
+    const halfW = view.width / 2 - POINTER_MARGIN;
+    const halfH = view.height / 2 - POINTER_MARGIN;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    const t = Math.min(Math.abs(halfW / (dx || 1e-6)), Math.abs(halfH / (dy || 1e-6)));
+    const px = Math.round(view.width / 2 + dx * t);
+    const py = Math.round(view.height / 2 + dy * t);
+    const image = pointerFor(id, angle);
+    ctx.drawImage(image, px - (image.width >> 1), py - (image.height >> 1));
   }
 
   return {
@@ -58,26 +75,12 @@ export function createHazardPass() {
       }
     },
 
-    /** Gold arrows at the screen edge pointing to chests out of sight. */
+    /** Arrows at the screen edge pointing to chests and to the Countess. */
     drawPointers(ctx, game, view, playerX, playerY) {
       const cx = playerX - view.x;
       const cy = playerY - view.y;
-      for (const chest of game.chests.active) {
-        const x = chest.x - view.x;
-        const y = chest.y - view.y;
-        if (x >= 0 && y >= 0 && x <= view.width && y <= view.height) continue;
-        const angle = Math.atan2(y - cy, x - cx);
-        // Where the line from the hero to the chest leaves the screen.
-        const halfW = view.width / 2 - POINTER_MARGIN;
-        const halfH = view.height / 2 - POINTER_MARGIN;
-        const dx = Math.cos(angle);
-        const dy = Math.sin(angle);
-        const t = Math.min(Math.abs(halfW / (dx || 1e-6)), Math.abs(halfH / (dy || 1e-6)));
-        const px = Math.round(view.width / 2 + dx * t);
-        const py = Math.round(view.height / 2 + dy * t);
-        const image = pointerFor(angle);
-        ctx.drawImage(image, px - (image.width >> 1), py - (image.height >> 1));
-      }
+      for (const chest of game.chests.active) pointTo(ctx, view, cx, cy, chest.x, chest.y, 'pointer');
+      if (game.boss) pointTo(ctx, view, cx, cy, game.boss.x, game.boss.y - 20, 'bossPointer');
     },
   };
 }

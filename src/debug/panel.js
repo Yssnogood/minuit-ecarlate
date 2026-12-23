@@ -72,6 +72,10 @@ export function createDebugPanel(root, options) {
       <button type="button" data-role="stress">${texts.stress.replace('{n}', stressCount)}</button>
       <button type="button" data-role="kill-all">${texts.killAll}</button>
     </span>
+    <span class="row actions">
+      <button type="button" data-role="boss">${texts.boss}</button>
+      <button type="button" data-role="win">${texts.win}</button>
+    </span>
     <span class="row checks">
       <label class="check"><input type="checkbox" data-role="invincible"> ${texts.invincible}</label>
       <label class="check"><input type="checkbox" data-role="spawning"> ${texts.waves}</label>
@@ -135,6 +139,8 @@ export function createDebugPanel(root, options) {
     actions.give(kind, id);
   });
   panel.querySelector('[data-role="kill-all"]').addEventListener('click', () => actions.killAll());
+  panel.querySelector('[data-role="boss"]').addEventListener('click', () => actions.summonBoss());
+  panel.querySelector('[data-role="win"]').addEventListener('click', () => actions.defeatBoss());
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {
     actions.jumpToMinute(Number(minuteInput.value) || 0);
   });

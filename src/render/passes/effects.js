@@ -16,6 +16,9 @@ const DEATH_COLORS = {
 const ELITE_COLORS = ['#ffd166', '#fff3c4', '#d9a84e', '#ffffff'];
 const DUST_COLORS = ['#5a5470', '#3d3852', '#8a8399'];
 const CHEST_COLORS = ['#ffd166', '#fff3c4', '#d9a84e', '#5ce1e6'];
+const ASH_COLORS = ['#5a5470', '#8a8399', '#ffb46a', '#3d3852'];
+const BOSS_COLORS = ['#ff2e4c', '#b3122f', '#f4f0ff', '#ffd166', '#1c0d22'];
+const SWARM_COLORS = ['#54204a', '#7d2f4f', '#2a1430'];
 const SPARK_COLORS = ['#fff3c4', '#ffd166'];
 const HERO_DEATH_COLORS = ['#fff3c4', '#ffd166', '#b3122f', '#e0405e'];
 const FIRE_COLORS = ['#ff8a3d', '#ffd166', '#c2410c', '#fff3c4'];
@@ -200,6 +203,33 @@ export function createEffects(settings) {
               burst(e.x, e.y - 16, 20, ELITE_COLORS, 70, 0.9, 0.3);
               addRing(e.x, e.y - 8, 34, '#ffd166');
             } else burst(e.x, e.y - 6, 9, DEATH_COLORS[e.enemy] ?? DEATH_COLORS.ghoul, 55, 0.5);
+            break;
+          case 'ash':
+            // Turned to ash by the sunrise: grey flakes and a few embers, drifting up.
+            burst(e.x, e.y - 8, e.elite ? 16 : 6, ASH_COLORS, 30, 0.9, -0.25);
+            break;
+          case 'swarmStart':
+          case 'swarmEnd':
+            burst(e.x, e.y, 18, SWARM_COLORS, 70, 0.5, 0.2);
+            break;
+          case 'bossSpawn':
+            addRing(e.x, e.y - 14, 30, '#ff2e4c');
+            break;
+          case 'bossPhase':
+            addRing(e.x, e.y - 20, 40, '#ff2e4c');
+            burst(e.x, e.y - 24, 20, BOSS_COLORS, 60, 0.6, 0.3);
+            break;
+          case 'bossEnrage':
+            addRing(e.x, e.y - 20, 48, '#ff2e4c');
+            addRing(e.x, e.y - 20, 30, '#ffd166');
+            break;
+          case 'bossDefeated':
+            burst(e.x, e.y - 28, 60, BOSS_COLORS, 110, 1.2, 0.4);
+            addRing(e.x, e.y - 20, 50, '#ffd166');
+            addRing(e.x, e.y - 20, 30, '#ff2e4c');
+            break;
+          case 'sunrise':
+            addRing(e.x, e.y - 10, 26, '#fff3c4');
             break;
           case 'charge':
             burst(e.x, e.y, 10, DUST_COLORS, 45, 0.45, 0.2);

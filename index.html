@@ -173,6 +173,47 @@
     #gameover dt { text-align: left; opacity: 0.65; }
     #gameover dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--gold); }
     #gameover .weapons { grid-column: 1 / -1; margin-top: 8px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.5; }
+    /* Victory: the same card, in morning light */
+    #gameover.victory { background: radial-gradient(ellipse at center, rgba(120, 72, 30, 0.55), rgba(27, 20, 40, 0.92)); }
+    #gameover.victory h2 { color: #fff3c4; text-shadow: 0 0 28px rgba(255, 209, 102, 0.6), 0 2px 0 var(--night-0); }
+    #gameover.victory .ornament { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+    /* ─── Boss health bar ─── */
+    #bossbar {
+      position: absolute;
+      left: 50%;
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
+      transform: translate(-50%, 8px);
+      width: min(440px, calc(100vw - 48px));
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+    }
+    #bossbar.visible { opacity: 1; transform: translate(-50%, 0); }
+    #bossbar .name {
+      margin: 0 0 4px;
+      font-family: var(--serif);
+      font-size: 15px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffb3c1;
+      text-shadow: 0 0 10px rgba(255, 46, 76, 0.5), 0 1px 0 var(--night-0);
+    }
+    #bossbar .track {
+      height: 10px;
+      padding: 2px;
+      border: 1px solid rgba(255, 209, 102, 0.7);
+      border-radius: 2px;
+      background: rgba(13, 11, 31, 0.85);
+    }
+    #bossbar .fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(180deg, #ff5c78, #b3122f);
+      transition: width 0.15s linear;
+    }
+    #bossbar.enraged .fill { background: linear-gradient(180deg, #ffd166, #ff2e4c); }
 
     .button {
       padding: 12px 34px;
@@ -300,6 +341,7 @@
     <canvas id="screen" aria-label="Minuit Écarlate"></canvas>
     <div id="hint" role="status"></div>
     <div id="banner" role="status" aria-live="polite"><p class="title"></p><p class="subtitle"></p></div>
+    <div id="bossbar" aria-hidden="true"><p class="name"></p><div class="track"><div class="fill"></div></div></div>
     <button id="pause-button" type="button" hidden></button>
     <section id="pause" class="screen" hidden data-no-joystick>
       <div class="card">

@@ -3,6 +3,8 @@
 
 import { createRng } from '../core/rng.js';
 import { createSpatialGrid } from '../core/spatial-grid.js';
+import { spawnCountess, updateBoss } from './boss/countess.js';
+import { updateEnding } from './boss/ending.js';
 import { updateContacts } from './combat/contact.js';
 import { updateStatus } from './combat/status.js';
 import { createEnemyPool, separateEnemies, spawnEnemy, updateEnemies } from './enemies/enemies.js';
@@ -34,7 +36,11 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {number} waveRamp  data/waves.js → WAVE_RAMP_SECONDS
  * @property {object} elites    data/waves.js → ELITES
  * @property {object} night     data/night.js
+ * @property {object} boss      data/boss.js → COUNTESS
+ * @property {object} sunrise   data/boss.js → SUNRISE
  */
+
+const STILL = Object.freeze({ x: 0, y: 0 });
 
 /**
  * @param {object} options
@@ -55,6 +61,11 @@ export function createGame({ seed, character, rules, spawning = true }) {
     spawnBudget: 0,
     swarmTimer: 10, // s before the next big bat swarm (when the wave has some)
     nextElite: 0, // index in rules.elites.schedule
+    boss: null, // the Countess while she is alive
+    bossSpawned: false,
+    bossSpawnTime: 0,
+    ending: null, // sunrise sequence once the Countess falls (boss/ending.js)
+    won: false,
     night: createNightState(),
     // Half size of the visible area in world px, set by the scene each step.
     // Enemies spawn just beyond it.
@@ -76,7 +87,7 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Things that happened during the last steps, for the renderer and audio.
     // Whoever consumes them clears the array.
     events: [],
-    stats: { kills: 0, damageByPower: {} },
+    stats: { kills: 0, damageByPower: {}, bossTime: 0 },
     scratch: { near: [] }, // reusable query buffer
   };
   addPower(game, rules.weapons[character.startWeapon]);
@@ -95,6 +106,12 @@ export function updateGame(game, direction, dt) {
   game.tick++;
   game.time += dt;
   updateNight(game);
+  if (game.ending) {
+    updatePlayer(game.player, STILL, dt, game.rules.feel);
+    updateEnding(game, dt);
+    game.enemies.releaseWhere((e) => e.dead);
+    return;
+  }
 
   updatePlayer(game.player, direction, dt, game.rules.feel);
   if (game.spawning) updateSpawner(game, dt);
@@ -106,8 +123,10 @@ export function updateGame(game, direction, dt) {
   updateStatus(game, dt);
   updateContacts(game);
   updateShots(game, dt);
+  updateBoss(game);
 
   game.enemies.releaseWhere((e) => e.dead);
+  if (game.ending) return; // the Countess just fell
   updateGems(game, dt);
   updateChests(game, dt);
   recycleFarEnemies(game);
@@ -115,7 +134,9 @@ export function updateGame(game, direction, dt) {
 
 function rebuildGrid(game) {
   game.grid.clear();
-  for (const e of game.enemies.active) game.grid.insert(e);
+  // An intangible enemy (the Countess as a swarm) is invisible to weapons
+  // and contacts, which all look through the grid.
+  for (const e of game.enemies.active) if (!e.intangible) game.grid.insert(e);
 }
 
 /** Jumps to a given minute (debug mode). */
@@ -139,4 +160,11 @@ export function spawnAround(game, enemyId, count, elite = false) {
 /** Removes every enemy (debug). */
 export function clearEnemies(game) {
   game.enemies.releaseAll();
+  game.boss = null;
+}
+
+/** Brings the Countess right now (debug). */
+export function summonBoss(game) {
+  if (game.boss || game.ending) return null;
+  return spawnCountess(game);
 }

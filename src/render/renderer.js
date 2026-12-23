@@ -6,6 +6,7 @@ import { digitSprites, eliteSprite, enemySprite, heroSprite } from '../sprites/i
 import { cameraOrigin } from './camera.js';
 import { context2d, createCanvas, toCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
+import { createBossPass } from './passes/boss.js';
 import { createEffects } from './passes/effects.js';
 import { createEntityPass } from './passes/entities.js';
 import { createGroundPass } from './passes/ground.js';
@@ -34,6 +35,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const pickups = createPickupPass(gemTiers);
   const hud = createHud();
   const hazards = createHazardPass();
+  const bossPass = createBossPass();
   const warningGlyph = toCanvas(digitSprites('danger')['!']);
   // Seed-dependent passes, rebuilt for each new run by setSeed().
   let ground = null;
@@ -103,11 +105,12 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       const x = Math.round(e.prevX + (e.x - e.prevX) * alpha);
       const y = Math.round(e.prevY + (e.y - e.prevY) * alpha);
       if (x < left || x > right || y < top || y > bottom) continue;
+      if (e.intangible) continue; // drawn as a swarm by the boss pass
       actorOptions.flash = e.flash > 0;
-      actorOptions.shadow = e.elite ? 'large' : e.flying ? 'small' : 'normal';
+      actorOptions.shadow = e.elite || e.boss ? 'large' : e.flying ? 'small' : 'normal';
       actorOptions.hidden = false;
       entities.addActor(e, e.elite ? eliteSprite(e.def.sprite) : enemySprite(e.def.sprite), x, y, actorOptions);
-      if (e.pose === 'windup') warnings.push(x, y - e.radius * 4);
+      if (e.warning) warnings.push(x, y - (e.boss ? 58 : e.radius * 4));
       // Burning enemies give off embers, frozen ones frost.
       if (e.burnTimer > 0 && effects.random() < frameTime * 10) effects.status(x, y - e.radius * 2, 'burn');
       if (e.slowTimer > 0 && effects.random() < frameTime * 5) effects.status(x, y - e.radius * 2 - 2, 'frost');
@@ -205,6 +208,9 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
         if (e.type === 'explosion') addShake(amounts.explosion);
         else if (e.type === 'eliteSpawn') addShake(amounts.eliteSpawn);
         else if (e.type === 'kill' && e.elite) addShake(amounts.eliteKill);
+        else if (e.type === 'bossSpawn') addShake(amounts.bossSpawn);
+        else if (e.type === 'bossDefeated') addShake(amounts.bossKill);
+        else if (e.type === 'sunrise') addShake(amounts.sunrise);
       }
     },
 
@@ -246,6 +252,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       powers.drawGround(ctx, game, view, game.time);
       pickups.draw(ctx, game, view, alpha, game.time);
       hazards.drawChests(ctx, game, view, game.time);
+      bossPass.drawGround(ctx, game.boss, view, game.time);
 
       effects.update(frameTime);
 
@@ -275,10 +282,12 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
         if (light) atmosphere.drawGlow(ctx, light.x, light.y);
         powers.drawAir(ctx, game, origin.playerX, origin.playerY, view, alpha, game.time);
       }
+      bossPass.drawAir(ctx, game.boss, view, alpha, game.time);
       hazards.drawShots(ctx, game, view, alpha, game.time);
       effects.draw(ctx, view);
       drawWarnings(game.time);
       atmosphere.drawVignette(ctx);
+      if (game.ending) atmosphere.drawSunrise(ctx, view.width, view.height, px, py, game.ending);
       atmosphere.drawHurt(ctx, player.alive ? player.hurtTimer / game.rules.combat.invulnerability : 1);
       if (player.alive) drawHealthBar(player, px, py);
       hazards.drawPointers(ctx, game, view, origin.playerX, origin.playerY);

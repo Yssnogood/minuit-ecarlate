@@ -17,6 +17,7 @@ import { createInput } from './input/input.js';
 import { createRenderer } from './render/renderer.js';
 import { heroStyles } from './sprites/index.js';
 import { createBanner } from './ui/banner.js';
+import { createBossBar } from './ui/bossbar.js';
 import { createGameOverScreen } from './ui/gameover.js';
 import { createLevelUpScreen } from './ui/levelup.js';
 import { createOverlay } from './ui/overlay.js';
@@ -56,6 +57,7 @@ const input = createInput({ element: root, controls: CONTROLS, allowMouseJoystic
 const overlay = createOverlay(root, TEXTS);
 const gameOver = createGameOverScreen(root, TEXTS);
 const banner = createBanner(root);
+const bossBar = createBossBar(root, TEXTS);
 const { keys } = CONTROLS;
 const levelUp = createLevelUpScreen(root, TEXTS, {
   choose: keys.choose,
@@ -88,12 +90,15 @@ function playScene(runSeed, hint) {
     overlay,
     levelUp,
     banner,
+    bossBar,
     ambience: AMBIENCE,
     isTouch: () => touchMode,
     hint,
     onGameOver(game) {
       gameOver.show(
         {
+          won: game.won,
+          bossTime: game.stats.bossTime,
           time: game.time,
           clock: game.night.clock,
           level: game.progress.level,

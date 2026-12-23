@@ -3,7 +3,8 @@
 // scene: game code knows nothing about debugging.
 
 import { DEBUG } from '../config/debug.js';
-import { clearEnemies, jumpToMinute, spawnAround } from '../game/game.js';
+import { hurtEnemy } from '../game/combat/damage.js';
+import { clearEnemies, jumpToMinute, spawnAround, summonBoss } from '../game/game.js';
 import { applyChoice } from '../game/progression/upgrades.js';
 import { addXp } from '../game/progression/xp.js';
 import { createDebugPanel } from './panel.js';
@@ -80,6 +81,18 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
       const { count, mix } = DEBUG.stress;
       const total = Object.values(mix).reduce((a, b) => a + b, 0);
       for (const [id, weight] of Object.entries(mix)) spawnAround(game(), id, Math.round((count * weight) / total));
+      app.requestRender();
+    },
+    /** The Countess, right now, wherever the clock is. */
+    summonBoss() {
+      summonBoss(game());
+      app.requestRender();
+    },
+    /** Finishes the Countess off (summoning her first if needed): the sunrise follows. */
+    defeatBoss() {
+      const current = game();
+      const boss = current.boss ?? summonBoss(current);
+      if (boss) hurtEnemy(current, boss, boss.hp + 1, null);
       app.requestRender();
     },
     killAll() {

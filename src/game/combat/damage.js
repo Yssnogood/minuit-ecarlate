@@ -9,14 +9,14 @@ import { applyElement, elementKnockback, elementMultiplier } from '../powers/ele
 /**
  * Takes health off an enemy and handles its death. No crit, no knockback, no
  * element: the building block of every other kind of damage (burn ticks…).
- * @param {string} sourceId  weapon id, for the end-of-run stats
+ * @param {?string} sourceId  weapon id, for the end-of-run stats (null: not counted)
  * @returns {number} damage dealt
  */
 export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = true) {
-  if (enemy.dead) return 0;
+  if (enemy.dead || enemy.intangible) return 0;
   enemy.hp -= amount;
   if (flash) enemy.flash = game.rules.combat.hitFlash;
-  game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
+  if (sourceId) game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
   game.events.push({ type: 'hit', x: enemy.x, y: enemy.y - enemy.radius * 2, value: amount, crit });
 
   if (enemy.hp <= 0) {
@@ -42,7 +42,7 @@ export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = t
  * @returns {number} damage actually dealt
  */
 export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, secondary = false) {
-  if (enemy.dead) return 0;
+  if (enemy.dead || enemy.intangible) return 0;
   const { combat, elements } = game.rules;
   const { player } = game;
   const element = power.def.element;
@@ -67,7 +67,8 @@ export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, secondary
  */
 export function damagePlayer(game, amount) {
   const { player } = game;
-  if (player.hurtTimer > 0 || player.invincible || !player.alive) return false;
+  // Nothing hurts her once the Countess has fallen and the sun is rising.
+  if (player.hurtTimer > 0 || player.invincible || !player.alive || game.ending) return false;
   const taken = Math.max(1, Math.round(amount - player.armor));
   player.hp = Math.max(0, player.hp - taken);
   player.hurtTimer = game.rules.combat.invulnerability;

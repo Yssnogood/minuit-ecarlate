@@ -104,6 +104,33 @@ export function createAtmosphere(seed, settings) {
       ctx.globalAlpha = 1;
     },
 
+    /**
+     * Sunrise: a growing disc of warm light around the hero with a bright
+     * front edge; once it has crossed the screen, morning light stays.
+     * @param {object} ending game.ending (phase, radius, progress)
+     */
+    drawSunrise(ctx, width, height, x, y, ending) {
+      const s = settings.sunrise;
+      if (ending.phase === 'clock') return;
+      const previous = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      if (ending.phase === 'sunrise') {
+        const r = Math.max(1, ending.radius);
+        const gradient = ctx.createRadialGradient(x, y, Math.max(0, r - s.edgeWidth * 3), x, y, r);
+        gradient.addColorStop(0, `rgba(${s.color}, ${s.morning})`);
+        gradient.addColorStop(0.8, `rgba(${s.edge}, 0.55)`);
+        gradient.addColorStop(1, `rgba(${s.edge}, 0)`);
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(${s.color}, ${s.morning})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.globalCompositeOperation = previous;
+    },
+
     /** Faint warm light rising from the bottom of the screen as dawn nears. */
     drawDawn(ctx, width, height, amount) {
       if (amount <= 0) return;

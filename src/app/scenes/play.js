@@ -1,7 +1,9 @@
 // The in-game scene: one run on the plain, from the first step to the hero's
 // death. When the hero levels up, the run freezes on the level-up screen
 // until a card is picked (one screen per level gained). It also turns night
-// events into banners, and freezes for a blink when an elite dies.
+// events into banners, shows the Countess's health bar, and freezes for a
+// blink when an elite or the Countess dies. The run ends on the hero's death
+// or on the victory at sunrise.
 
 import { createGame, updateGame } from '../../game/game.js';
 import { applyChoice, rerollChoices, rollChoices } from '../../game/progression/upgrades.js';
@@ -20,13 +22,14 @@ import { buildCards } from '../upgrade-cards.js';
  * @param {object} options.overlay
  * @param {object} options.levelUp   ui/levelup.js
  * @param {object} options.banner    ui/banner.js
+ * @param {object} options.bossBar   ui/bossbar.js
  * @param {object} options.ambience  config/ambience.js (hit-stop length)
  * @param {() => boolean} options.isTouch  whether to show touch help
  * @param {string} [options.hint]    start-up help text (first run only)
- * @param {(game: object) => void} options.onGameOver called once, a moment after death
+ * @param {(game: object) => void} options.onGameOver called once, a moment after death or victory
  */
 export function createPlayScene(options) {
-  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, banner, ambience, isTouch, hint, onGameOver } =
+  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, banner, bossBar, ambience, isTouch, hint, onGameOver } =
     options;
   const game = createGame({ seed, character, rules });
   const camera = createCamera();
@@ -106,6 +109,22 @@ export function createPlayScene(options) {
         case 'kill':
           if (e.elite) hitstop = ambience.hitstop.eliteKill;
           break;
+        case 'bossSpawn':
+          banner.show(texts.boss.spawn, 'blood', BANNER_SECONDS + 0.8);
+          break;
+        case 'bossPhase':
+          banner.show(texts.boss.phase, 'blood', BANNER_SECONDS);
+          break;
+        case 'bossEnrage':
+          banner.show(texts.boss.enrage, 'blood', BANNER_SECONDS);
+          break;
+        case 'bossDefeated':
+          hitstop = ambience.hitstop.bossKill;
+          banner.show(texts.boss.defeated, 'gold', BANNER_SECONDS);
+          break;
+        case 'sunrise':
+          banner.show(texts.boss.sunrise, 'gold', BANNER_SECONDS);
+          break;
       }
     }
   }
@@ -134,6 +153,7 @@ export function createPlayScene(options) {
     exit() {
       levelUp.hide();
       banner.hide();
+      bossBar.update(null);
     },
 
     update(dt) {
@@ -149,6 +169,8 @@ export function createPlayScene(options) {
       updateGame(game, input.direction(), dt);
       updateCamera(camera, game.player.x, game.player.y, feel.camera.followRate, dt);
       flushEvents();
+      const boss = game.boss;
+      bossBar.update(boss ? Math.max(0, boss.hp / boss.maxHp) : null, boss?.enraged);
 
       if (hint && !hasMoved && game.player.moving) {
         hasMoved = true;
