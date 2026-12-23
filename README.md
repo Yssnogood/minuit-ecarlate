@@ -13,14 +13,14 @@ One night, one plain, one vampire horde. Hold the line from midnight to dawn.
 
 ## Status
 
-Early development. Milestones 1 to 3 of 6 are done: Lys walks an endless procedural plain, fights bats and ghouls, collects XP gems and builds her own arsenal from 6 weapons and 6 passive items as she levels up. The night itself (clock, waves, elites, Blood Moon) comes next.
+Early development. Milestones 1 to 4 of 6 are done: Lys walks an endless procedural plain and builds her own arsenal from 6 weapons and 6 passive items, while the night closes in. A clock runs from midnight to 6 AM, waves of bats, ghouls, blood-casting acolytes and charging werewolves grow minute after minute, golden elites drop chests, and at 3 AM the Blood Moon turns the plain red. The Scarlet Countess comes next.
 
 | # | Milestone | State |
 |---|---|---|
 | 1 | Movement: loop, camera, endless plain, keyboard and touch | ✅ |
 | 2 | Combat: bats, ghouls, Light Orbs, collisions, death, restart | ✅ |
 | 3 | Progression: XP gems, level-ups, 6 weapons, 6 passives | ✅ |
-| 4 | The night: clock, waves, elites, Blood Moon | ⏳ |
+| 4 | The night: clock, waves, acolytes, werewolves, elites, Blood Moon | ✅ |
 | 5 | The Scarlet Countess: boss fight, sunrise, victory | |
 | 6 | Polish: more heroes, title screen, audio, options | |
 
@@ -55,7 +55,7 @@ node --test
 
 ## Debug mode
 
-Add `?debug=1` to the URL to get a debug panel: FPS, HP, enemy and kill counters, time scale (×1 to ×8), jump to any minute, Lys's speed and sprite style, invincibility, wave toggle, spawning any enemy, a 400-enemy stress test, instant level-ups, giving any weapon or item, and hitboxes.
+Add `?debug=1` to the URL to get a debug panel: FPS, HP, enemy and kill counters, time scale (×1 to ×8), jump to any minute, Lys's speed and sprite style, invincibility, wave toggle, spawning any enemy (or its elite version), a 400-enemy stress test, instant level-ups, giving any weapon or item, and hitboxes.
 
 | Key | Effect |
 |---|---|
@@ -74,7 +74,9 @@ Other URL parameters: `seed=<text>` replays the same world (restarts included), 
 - **Pixel-perfect output**: the scene is drawn into a small buffer (≈ 480 × 270) and scaled up by a whole number, with no smoothing.
 - **Every sprite is drawn in code**: character grids, palettes and an automatic outline pass. Nothing is loaded from image files.
 - **Seeded randomness** everywhere: the same seed always produces the same plain and the same waves.
-- **Built for hordes**: pooled enemies and effects, a spatial hash grid for collisions. 400 enemies cost about 0.6 ms of logic and 5 ms of rendering per frame, even without a GPU.
+- **Built for hordes**: pooled enemies, enemy bolts and effects, a spatial hash grid for collisions. A full Blood Moon horde of 400 costs under 2 ms of logic per frame.
+- **A night that is pure data**: the clock, the wave table, swarms, elites and the Blood Moon are all derived from game time and `src/data/`, so jumping to any minute in debug mode lands in a consistent state.
+- **Behaviours as modules**: chase, flutter, ranged and charger are small state machines in `src/game/enemies/behaviors.js`; an enemy picks one by name.
 - **Powers = shape + element + modifiers**: 5 shapes (orbit, arc, projectile, zone, beam), 5 elements with their own effects (burn, slow, jumps…) and 3 modifiers (pierce, explosion, chain). The 6 weapons are just combinations in `src/data/weapons.js`, and upgrade cards describe themselves from the stat changes.
 - **Data-driven balance**: every gameplay number lives in `src/data/`, technical settings in `src/config/`.
 - **Enforced layering**: `core/` and `game/` never touch the DOM and never import upward; a test fails if they do.
@@ -87,14 +89,15 @@ src/
   app/              browser shell: loop, pause, focus, resize, saves, scenes
   core/             generic pure helpers: seeded RNG, fixed-step loop, directions,
                     object pools, spatial grid
-  game/             pure game rules (no DOM): run state, player, world, enemies,
-                    combat, powers (shapes, elements, modifiers), progression
+  game/             pure game rules (no DOM): run state, player, world, night,
+                    enemies (behaviours, bolts, waves), combat, powers (shapes,
+                    elements, modifiers), progression (gems, levels, chests)
   render/           camera, integer zoom, render passes (ground, pickups, entities,
-                    powers, effects, atmosphere, HUD)
+                    powers, hazards, effects, atmosphere, HUD)
   sprites/          pixel art in code: lib/ (tools), heroes/, enemies/, fx/, icons/,
                     world/, index.js (registry)
   input/            keyboard and touch
-  ui/               HTML interface: pause, level-up and game over screens, hints
+  ui/               HTML interface: pause, level-up and game over screens, banners, hints
   debug/            debug mode, lazy-loaded with ?debug=1
   gallery/          sprites.html script
   data/             game content and balance, plus all French texts

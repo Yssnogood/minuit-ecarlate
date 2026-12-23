@@ -26,19 +26,21 @@ src/
   game/               règles du jeu, pures : état de la partie, ordre de mise à jour
     player/           le perso joué
     world/            la plaine
-    enemies/          ennemis et apparition des vagues
+    night/            horloge, Lune de sang, répit
+    enemies/          ennemis, comportements (poursuite, tir, charge…), tirs ennemis, vagues
     combat/           dégâts, contacts
     powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon)
-    progression/      gemmes d'XP, niveaux, choix d'amélioration
+    progression/      gemmes d'XP, niveaux, choix d'amélioration, coffres des élites
                       (puis : boss/)
   render/             caméra, zoom entier, orchestration du rendu
-    passes/           une couche visuelle par fichier : sol, gemmes, entités, pouvoirs, effets, atmosphère, HUD
+    passes/           une couche visuelle par fichier : sol, gemmes, entités, pouvoirs, dangers
+                      (tirs ennemis, coffres), effets, atmosphère, HUD
   sprites/            pixel art dessiné en code
     lib/              outils : grilles, calques, contours, animations
     heroes/ enemies/ fx/ icons/ world/   les dessins
     index.js          registre : le reste du code demande un sprite par identifiant
   input/              clavier, tactile
-  ui/                 interface HTML : pause, choix d'amélioration, fin de partie, aide (puis : menus)
+  ui/                 interface HTML : pause, choix d'amélioration, fin de partie, bandeaux, aide (puis : menus)
   audio/              sons générés avec Web Audio (à venir)
   debug/              mode debug, chargé seulement avec ?debug=1
   gallery/            script de sprites.html

@@ -18,15 +18,18 @@ L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
 | Temps réel | Heure | Ce qui se passe |
 |---|---|---|
 | 0:00 | Minuit | Début calme, lumière bleue |
-| 5:00 | 3 h 00 | **Lune de sang** : écran rougi, ennemis 20 % plus rapides, apparitions x1,5, **XP doublée** |
-| 7:00 | 4 h 12 | Fin de la Lune de sang, court répit de 10 s |
+| 5:00 | 3 h 00 | **Lune de sang** : écran rougi, ennemis 20 % plus rapides, nombre visé x1,5 (250 → 375, plafond 400), **XP doublée** |
+| 7:00 | 4 h 12 | Fin de la Lune de sang, court répit de 10 s : plus aucune apparition, la lumière rouge s'estompe |
 | 9:00 | 5 h 24 | La Comtesse Écarlate arrive, les apparitions normales ralentissent |
 | 10:00 | 6 h 00 | L'horloge **se bloque** tant que la Comtesse est en vie |
 
 - À la mort de la Comtesse, le soleil se lève : une vague de lumière balaie l'écran et réduit la horde en cendres. Écran de victoire.
 - Si elle meurt avant 6 h, l'horloge file jusqu'à 6 h avant le lever du soleil.
 - Si elle est encore en vie à 11:00, elle s'enrage : +50 % de vitesse et de dégâts.
-- La Lune de sang est annoncée 5 s avant, par un son et un changement de lumière.
+- La Lune de sang est annoncée 5 s avant, par un son et un changement de lumière : la lumière rouge monte pendant ces 5 s, un bandeau « La lune rougit… » s'affiche (le son viendra avec l'audio, au jalon 6).
+- Les élites, la Lune de sang et les récompenses de coffre sont annoncés par un bandeau en haut de l'écran.
+- En attendant la Comtesse (jalon 5), la partie continue sans fin après 9:00 : vague calme, horloge bloquée à 6 h.
+- Vers la fin de la nuit (à partir de 8:30), une lueur d'aube monte doucement du bas de l'écran.
 
 ## 3. Personnages
 
@@ -118,6 +121,9 @@ La Boule de feu explose sur 22 px et inflige 60 % de ses dégâts autour. Les re
 | Acolyte | 12 | 28 | 8 | 2 | Garde ses distances, tire un projectile de sang lent |
 | Loup-garou | 35 | 35 | 14 | 3 | S'arrête 0,6 s (signal visible), puis charge à 160 |
 
+- **Acolyte :** reste entre 80 et 120 px du joueur, recule s'il s'approche, tourne autour de lui sinon. Tire toutes les 2,2 à 3 s s'il est à moins de 170 px : un trait de sang à 60 px/s, 8 dégâts, qui disparaît après 4 s.
+- **Loup-garou :** s'il est à moins de 120 px, il s'arrête 0,6 s en se cabrant, avec un « ! » rouge clignotant. Sa visée est figée au début de l'élan : un pas de côté suffit pour l'esquiver. Il charge alors en ligne droite à 160 px/s pendant 0,7 s, sans pouvoir être repoussé, puis souffle 0,5 s. Il attend ensuite 2,5 s avant de pouvoir recharger.
+
 - PV multipliés par `1 + 0,12 x minutes écoulées`.
 - Après un coup reçu, le joueur est invincible 0,5 s.
 - Les ennemis apparaissent juste hors de l'écran, jamais sur le joueur. Ceux qui sont trop loin sont replacés devant lui.
@@ -128,15 +134,24 @@ La Boule de feu explose sur 22 px et inflige 60 % de ses dégâts autour. Les re
 |---|---|---|
 | 0 à 1 | Chauves-souris | 20 |
 | 1 à 2 | + goules | 45 |
-| 2 à 4 | + acolytes | 80 |
-| 4 à 5 | + loups-garous | 120 |
-| 5 à 7 (Lune de sang) | Tous, nuées fréquentes | 250 |
+| 2 à 4 | + acolytes, nuées toutes les 28 à 36 s | 80 |
+| 4 à 5 | + loups-garous, nuées toutes les 22 à 30 s | 120 |
+| 5 à 7 (Lune de sang) | Tous, nuées toutes les 8 à 12 s | 250 (x1,5 = 375) |
 | 7 à 9 | Tous, plus de costauds | 220 |
 | 9 et plus | Chauves-souris et goules autour du boss | 80 |
+
+- En entrant dans une nouvelle ligne, le nombre visé glisse depuis l'ancien en 25 s : pas de saut brutal, pas de creux.
+- Au plus 24 apparitions par seconde, et jamais plus de 400 ennemis à la fois.
+- Une nuée, c'est 10 à 24 chauves-souris d'un seul côté de l'écran (la taille et la fréquence sont dans `src/data/waves.js`).
 
 ### Élites
 
 Un élite à **2:30, 4:30 et 7:30** : version agrandie avec un contour doré, PV x12, lâche un coffre qui améliore 1 arme ou objet déjà possédé.
+
+- 2:30 une goule, 4:30 un acolyte, 7:30 un loup-garou.
+- Taille x2 : chaque pixel est doublé pour rester net. Dégâts x1,5, XP x10, presque impossible à repousser. L'acolyte élite tire 3 traits en éventail, plus gros.
+- Le coffre s'ouvre quand on marche dessus. Une flèche dorée au bord de l'écran l'indique s'il est hors de vue. S'il n'y a rien à améliorer, il soigne de 30 PV.
+- Sauter dans le temps en mode debug ne fait pas apparaître les élites déjà passés.
 
 ### Boss : la Comtesse Écarlate
 
@@ -171,14 +186,15 @@ Sous 50 % de PV, elle enchaîne plus vite et invoque des chauves-souris.
 
 - Chiffres de dégâts, petites particules à la mort, léger recul
 - Tremblement d'écran réservé aux explosions, aux élites et au boss
-- Très court arrêt sur image sur un critique ou à la mort d'un élite
+- Très court arrêt sur image (0,12 s) à la mort d'un élite. Pas sur les critiques : avec 5 % de critiques et des dizaines de coups par seconde, le jeu saccaderait sans arrêt.
+- Le perso joué est toujours dessiné devant les ennemis, pour qu'un élite ou une foule ne le cache jamais.
 - Options : volume, tremblement désactivable, chiffres de dégâts désactivables
 
 ## 8. Écrans
 
 Titre → choix du perso → partie → choix d'amélioration → pause → fin de partie (temps, niveau, ennemis tués, dégâts par arme) → rejouer en un clic.
 
-**HUD :** barre d'XP en haut, horloge de la nuit avec la lune qui avance, PV sous le perso, armes et objets dans un coin.
+**HUD :** barre d'XP en haut, horloge de la nuit centrée dessous (lune, lune rouge pendant la Lune de sang, soleil à 6 h), PV sous le perso, armes et objets dans un coin.
 
 ## 9. Jalons de la V1
 
