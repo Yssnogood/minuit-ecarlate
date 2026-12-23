@@ -15,13 +15,14 @@ const formatTime = (seconds) => {
  * @param {number[]} options.timeScales
  * @param {number[]} options.speedMultipliers
  * @param {object} options.enemyNames  { bat: 'Chauve-souris', … }
+ * @param {Array<{kind: string, id: string, name: string}>} options.items weapons and passives
  * @param {number[]} options.spawnCounts
  * @param {number} options.stressCount
  * @param {object} options.initial     { timeScale, speedMultiplier, style, hitbox, invincible, spawning }
  * @param {object} options.actions     see debug.js
  */
 export function createDebugPanel(root, options) {
-  const { texts, styleNames, enemyNames, spawnCounts, timeScales, speedMultipliers, baseSpeed, stressCount, initial, actions } =
+  const { texts, styleNames, enemyNames, items, spawnCounts, timeScales, speedMultipliers, baseSpeed, stressCount, initial, actions } =
     options;
   const panel = document.createElement('aside');
   panel.className = 'panel debug';
@@ -55,6 +56,15 @@ export function createDebugPanel(root, options) {
         </select>
         <select data-role="count">${spawnCounts.map((n) => `<option value="${n}">×${n}</option>`).join('')}</select>
         <button type="button" data-role="spawn">${texts.spawnButton}</button>
+      </span>
+    </label>
+    <label>${texts.give}
+      <span class="row">
+        <select data-role="item">
+          ${items.map((it) => `<option value="${it.kind}:${it.id}">${it.name}</option>`).join('')}
+        </select>
+        <button type="button" data-role="give">${texts.giveButton}</button>
+        <button type="button" data-role="level-up">${texts.levelUp}</button>
       </span>
     </label>
     <span class="row actions">
@@ -116,6 +126,12 @@ export function createDebugPanel(root, options) {
     actions.spawn(enemySelect.value, Number(countSelect.value));
   });
   panel.querySelector('[data-role="stress"]').addEventListener('click', () => actions.stress());
+  panel.querySelector('[data-role="level-up"]').addEventListener('click', () => actions.levelUp());
+  const itemSelect = panel.querySelector('[data-role="item"]');
+  panel.querySelector('[data-role="give"]').addEventListener('click', () => {
+    const [kind, id] = itemSelect.value.split(':');
+    actions.give(kind, id);
+  });
   panel.querySelector('[data-role="kill-all"]').addEventListener('click', () => actions.killAll());
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {
     actions.jumpToMinute(Number(minuteInput.value) || 0);
