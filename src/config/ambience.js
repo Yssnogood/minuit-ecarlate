@@ -39,6 +39,29 @@ export const AMBIENCE = {
 
   orbGlow: { radius: 12, color: '255, 225, 150', strength: 0.35 },
 
+  // Blood Moon (GAME_DESIGN.md §2): the scene is multiplied by a red tint and
+  // the edges sink into crimson. Faded in and out by the night's moonLight.
+  bloodMoon: {
+    tint: '#ff6a7a',
+    tintStrength: 0.55,
+    vignetteColor: '110, 0, 24',
+    vignetteStrength: 0.7,
+    vignetteInner: 0.25,
+  },
+
+  // Dawn: a faint warm light from the bottom of the screen during the last
+  // part of the night (from `from` of the clock's progress to 6 AM).
+  dawn: { from: 0.85, color: '255, 159, 67', strength: 0.2, reach: 0.6 },
+
+  // Screen shake (render only), in buffer px; it fades out over `decay` s.
+  shake: { explosion: 1, eliteSpawn: 2, eliteKill: 4, decay: 0.3 },
+
+  // s of frozen simulation when an elite dies (hit-stop)
+  hitstop: { eliteKill: 0.12 },
+
+  // Red "!" above a werewolf about to charge
+  warning: { offsetY: 6, blink: 8 },
+
   // Red edges when the hero is hurt (fades with her invulnerability)
   hurtVignette: { color: '179, 18, 47', strength: 0.45 },
 

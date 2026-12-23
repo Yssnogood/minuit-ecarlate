@@ -2,13 +2,14 @@
 // then upscaled onto the page canvas by an integer factor, without smoothing.
 // Each visual layer lives in its own pass under render/passes/.
 
-import { enemySprite, heroSprite } from '../sprites/index.js';
+import { digitSprites, eliteSprite, enemySprite, heroSprite } from '../sprites/index.js';
 import { cameraOrigin } from './camera.js';
-import { context2d, createCanvas } from './images.js';
+import { context2d, createCanvas, toCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
 import { createEffects } from './passes/effects.js';
 import { createEntityPass } from './passes/entities.js';
 import { createGroundPass } from './passes/ground.js';
+import { createHazardPass } from './passes/hazards.js';
 import { createHud } from './passes/hud.js';
 import { createPickupPass } from './passes/pickups.js';
 import { createPowerPass } from './passes/powers.js';
@@ -32,6 +33,8 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const powers = createPowerPass(ambience.orbGlow);
   const pickups = createPickupPass(gemTiers);
   const hud = createHud();
+  const hazards = createHazardPass();
+  const warningGlyph = toCanvas(digitSprites('danger')['!']);
   // Seed-dependent passes, rebuilt for each new run by setSeed().
   let ground = null;
   let entities = null;
@@ -59,7 +62,14 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const origin = { x: 0, y: 0, playerX: 0, playerY: 0 };
   const view = { x: 0, y: 0, width: 0, height: 0 };
   const lightPoint = { x: 0, y: 0 };
-  const actorOptions = { flash: false, shadow: 'normal', hidden: false };
+  const actorOptions = { flash: false, shadow: 'normal', hidden: false, front: false };
+  // Werewolves winding up this frame, for the red "!" drawn over everything.
+  const warnings = [];
+  // Screen shake: strength in px, fading out (render only, never the game).
+  let shake = 0;
+  const addShake = (amount) => {
+    shake = Math.max(shake, amount);
+  };
   // Enemies are drawn if their feet are within the view plus this margin.
   const CULL_MARGIN = 40;
 
@@ -84,6 +94,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   }
 
   function queueEnemies(game, alpha, frameTime) {
+    warnings.length = 0;
     const left = view.x - CULL_MARGIN;
     const right = view.x + view.width + CULL_MARGIN;
     const top = view.y - CULL_MARGIN;
@@ -93,12 +104,22 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       const y = Math.round(e.prevY + (e.y - e.prevY) * alpha);
       if (x < left || x > right || y < top || y > bottom) continue;
       actorOptions.flash = e.flash > 0;
-      actorOptions.shadow = e.def.tags.includes('flying') ? 'small' : 'normal';
+      actorOptions.shadow = e.elite ? 'large' : e.flying ? 'small' : 'normal';
       actorOptions.hidden = false;
-      entities.addActor(e, enemySprite(e.def.sprite), x, y, actorOptions);
+      entities.addActor(e, e.elite ? eliteSprite(e.def.sprite) : enemySprite(e.def.sprite), x, y, actorOptions);
+      if (e.pose === 'windup') warnings.push(x, y - e.radius * 4);
       // Burning enemies give off embers, frozen ones frost.
       if (e.burnTimer > 0 && effects.random() < frameTime * 10) effects.status(x, y - e.radius * 2, 'burn');
       if (e.slowTimer > 0 && effects.random() < frameTime * 5) effects.status(x, y - e.radius * 2 - 2, 'frost');
+    }
+  }
+
+  /** Blinking red "!" above werewolves about to charge. */
+  function drawWarnings(time) {
+    const { offsetY, blink } = ambience.warning;
+    if (Math.floor(time * blink) % 2 === 1) return;
+    for (let i = 0; i < warnings.length; i += 2) {
+      ctx.drawImage(warningGlyph, warnings[i] - view.x - (warningGlyph.width >> 1), warnings[i + 1] - view.y - offsetY - warningGlyph.height);
     }
   }
 
@@ -179,6 +200,12 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
     /** Feeds game events (hits, kills…) to the visual effects. */
     consume(events) {
       effects.consume(events);
+      const amounts = ambience.shake;
+      for (const e of events) {
+        if (e.type === 'explosion') addShake(amounts.explosion);
+        else if (e.type === 'eliteSpawn') addShake(amounts.eliteSpawn);
+        else if (e.type === 'kill' && e.elite) addShake(amounts.eliteKill);
+      }
     },
 
     setHeroStyle(value) {
@@ -201,6 +228,13 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
     render(game, camera, alpha, overlay = {}) {
       const player = game.player;
       cameraOrigin(camera, player, alpha, viewport.width, viewport.height, origin);
+      const frameTime = overlay.frameTime ?? 0;
+      // Shake moves the world, not the HUD.
+      shake = Math.max(0, shake - (frameTime / ambience.shake.decay) * Math.max(1, shake));
+      const shakeX = shake > 0 ? Math.round((effects.random() * 2 - 1) * shake) : 0;
+      const shakeY = shake > 0 ? Math.round((effects.random() * 2 - 1) * shake) : 0;
+      origin.x += shakeX;
+      origin.y += shakeY;
       view.x = origin.x;
       view.y = origin.y;
       view.width = viewport.width;
@@ -211,8 +245,8 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       ground.drawGround(ctx, view);
       powers.drawGround(ctx, game, view, game.time);
       pickups.draw(ctx, game, view, alpha, game.time);
+      hazards.drawChests(ctx, game, view, game.time);
 
-      const frameTime = overlay.frameTime ?? 0;
       effects.update(frameTime);
 
       const sprite = heroSprite(player.spriteId, style);
@@ -221,22 +255,33 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       actorOptions.flash = false;
       actorOptions.shadow = player.alive ? 'normal' : 'none';
       actorOptions.hidden = !player.alive || (player.hurtTimer > 0 && Math.floor(player.hurtTimer * 15) % 2 === 1);
+      actorOptions.front = true;
       entities.addActor(player, sprite, origin.playerX, origin.playerY, actorOptions);
+      actorOptions.front = false;
       queueEnemies(game, alpha, frameTime);
       entities.draw(ctx, view);
 
       const px = origin.playerX - view.x;
       const py = origin.playerY - view.y;
       atmosphere.drawFog(ctx, view.x, view.y, view.width, view.height, game.time);
+      // Night light tints the world, not the attacks drawn after it: the
+      // hero's light stays gold and the blood bolts stay the reddest thing.
+      const { night } = game;
+      const dawn = ambience.dawn;
+      atmosphere.drawDawn(ctx, view.width, view.height, Math.max(0, (night.clock.progress - dawn.from) / (1 - dawn.from)));
+      atmosphere.drawBloodMoon(ctx, view.width, view.height, night.moonLight);
       if (player.alive) {
         const light = heroLight(player, sprite, px, py);
         if (light) atmosphere.drawGlow(ctx, light.x, light.y);
         powers.drawAir(ctx, game, origin.playerX, origin.playerY, view, alpha, game.time);
       }
+      hazards.drawShots(ctx, game, view, alpha, game.time);
       effects.draw(ctx, view);
+      drawWarnings(game.time);
       atmosphere.drawVignette(ctx);
       atmosphere.drawHurt(ctx, player.alive ? player.hurtTimer / game.rules.combat.invulnerability : 1);
       if (player.alive) drawHealthBar(player, px, py);
+      hazards.drawPointers(ctx, game, view, origin.playerX, origin.playerY);
       hud.draw(ctx, game, view);
 
       if (overlay.hitbox) drawHitboxes(game, alpha);

@@ -29,7 +29,8 @@ export const COMBAT = {
   // Spawning
   spawn: {
     margin: 24, // px beyond the screen edge
-    maxPerSecond: 18, // spawn budget while below the wave target
+    maxPerSecond: 24, // spawn budget while below the wave target
+    maxEnemies: 400, // hard cap, Blood Moon and swarms included
     // Enemies farther than this (× screen half-diagonal) are moved back in
     // front of the hero, on the side he is walking towards.
     recycleDistance: 1.6,

@@ -5,7 +5,7 @@ export const DEBUG = {
   speedMultipliers: [0.8, 1, 1.2, 1.4, 1.6],
   spawnCounts: [1, 10, 50, 100],
   // Stress test: this many enemies at once, mixed like the real waves.
-  stress: { count: 400, mix: { bat: 2, ghoul: 1 } },
+  stress: { count: 400, mix: { bat: 3, ghoul: 1.2, acolyte: 0.9, werewolf: 0.8 } },
   keys: {
     hitbox: 'KeyH',
     invincible: 'KeyI',

@@ -194,3 +194,54 @@ export function rotate(image, angle) {
   }
   return { width: size, height: size, data: out };
 }
+
+/** Image enlarged by a whole factor, each pixel becoming a square (stays crisp). */
+export function scale(image, factor) {
+  const width = image.width * factor;
+  const height = image.height * factor;
+  const out = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const sy = Math.floor(y / factor);
+    for (let x = 0; x < width; x++) {
+      const src = (sy * image.width + Math.floor(x / factor)) * 4;
+      const dst = (y * width + x) * 4;
+      out[dst] = image.data[src];
+      out[dst + 1] = image.data[src + 1];
+      out[dst + 2] = image.data[src + 2];
+      out[dst + 3] = image.data[src + 3];
+    }
+  }
+  return { width, height, data: out };
+}
+
+/**
+ * Adds a 1 px outline of one colour around the opaque pixels of an image.
+ * The result is 2 px wider and taller (the image moves by 1 px).
+ */
+export function outline(image, hex) {
+  const [r, g, b, a] = parseColor(hex);
+  const width = image.width + 2;
+  const height = image.height + 2;
+  const out = new Uint8ClampedArray(width * height * 4);
+  const opaque = (x, y) => x >= 0 && y >= 0 && x < image.width && y < image.height && image.data[(y * image.width + x) * 4 + 3] > 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const dst = (y * width + x) * 4;
+      const sx = x - 1;
+      const sy = y - 1;
+      if (opaque(sx, sy)) {
+        const src = (sy * image.width + sx) * 4;
+        out[dst] = image.data[src];
+        out[dst + 1] = image.data[src + 1];
+        out[dst + 2] = image.data[src + 2];
+        out[dst + 3] = image.data[src + 3];
+      } else if (NEIGHBOURS.some(([dx, dy]) => opaque(sx + dx, sy + dy))) {
+        out[dst] = r;
+        out[dst + 1] = g;
+        out[dst + 2] = b;
+        out[dst + 3] = a;
+      }
+    }
+  }
+  return { width, height, data: out };
+}

@@ -6,9 +6,12 @@ import { createSpatialGrid } from '../core/spatial-grid.js';
 import { updateContacts } from './combat/contact.js';
 import { updateStatus } from './combat/status.js';
 import { createEnemyPool, separateEnemies, spawnEnemy, updateEnemies } from './enemies/enemies.js';
-import { recycleFarEnemies, updateSpawner } from './enemies/spawner.js';
+import { createShotPool, updateShots } from './enemies/shots.js';
+import { nextEliteIndex, recycleFarEnemies, updateSpawner } from './enemies/spawner.js';
+import { createNightState, updateNight } from './night/night.js';
 import { createPlayer, updatePlayer } from './player/player.js';
 import { refreshHeroStats } from './player/stats.js';
+import { createChestPool, updateChests } from './progression/chests.js';
 import { createGemPool, updateGems } from './progression/gems.js';
 import { createProgress } from './progression/xp.js';
 import { addPower, updatePowers } from './powers/powers.js';
@@ -27,7 +30,10 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {object} passives  data/passives.js
  * @property {object} elements  data/elements.js
  * @property {object} progression data/progression.js
- * @property {Array}  waves     data/waves.js
+ * @property {Array}  waves     data/waves.js → WAVES
+ * @property {number} waveRamp  data/waves.js → WAVE_RAMP_SECONDS
+ * @property {object} elites    data/waves.js → ELITES
+ * @property {object} night     data/night.js
  */
 
 /**
@@ -47,6 +53,9 @@ export function createGame({ seed, character, rules, spawning = true }) {
     over: false,
     spawning,
     spawnBudget: 0,
+    swarmTimer: 10, // s before the next big bat swarm (when the wave has some)
+    nextElite: 0, // index in rules.elites.schedule
+    night: createNightState(),
     // Half size of the visible area in world px, set by the scene each step.
     // Enemies spawn just beyond it.
     view: { halfWidth: 240, halfHeight: 135 },
@@ -58,6 +67,8 @@ export function createGame({ seed, character, rules, spawning = true }) {
     powers: [], // weapons, in the order they were gained
     passives: [], // { def, level }
     projectiles: createProjectilePool(),
+    shots: createShotPool(), // enemy projectiles
+    chests: createChestPool(),
     zones: createZonePool(),
     gems: createGemPool(),
     progress: createProgress(rules.progression.xpCurve, rules.progression.rerolls),
@@ -83,6 +94,7 @@ export function updateGame(game, direction, dt) {
   if (game.over) return;
   game.tick++;
   game.time += dt;
+  updateNight(game);
 
   updatePlayer(game.player, direction, dt, game.rules.feel);
   if (game.spawning) updateSpawner(game, dt);
@@ -93,9 +105,11 @@ export function updateGame(game, direction, dt) {
   updatePowers(game, dt);
   updateStatus(game, dt);
   updateContacts(game);
+  updateShots(game, dt);
 
   game.enemies.releaseWhere((e) => e.dead);
   updateGems(game, dt);
+  updateChests(game, dt);
   recycleFarEnemies(game);
 }
 
@@ -107,15 +121,18 @@ function rebuildGrid(game) {
 /** Jumps to a given minute (debug mode). */
 export function jumpToMinute(game, minute) {
   game.time = Math.max(0, minute) * 60;
+  // Elites whose time has passed are skipped, not all spawned at once.
+  game.nextElite = nextEliteIndex(game.rules.elites.schedule, minute);
+  updateNight(game);
 }
 
 /** Spawns `count` enemies of a type around the hero, just off screen (debug, tests). */
-export function spawnAround(game, enemyId, count) {
+export function spawnAround(game, enemyId, count, elite = false) {
   const def = game.rules.enemies[enemyId];
   for (let i = 0; i < count; i++) {
     const angle = game.rng.range(0, Math.PI * 2);
     const distance = Math.hypot(game.view.halfWidth, game.view.halfHeight) * game.rng.range(0.6, 1.1);
-    spawnEnemy(game, def, game.player.x + Math.cos(angle) * distance, game.player.y + Math.sin(angle) * distance);
+    spawnEnemy(game, def, game.player.x + Math.cos(angle) * distance, game.player.y + Math.sin(angle) * distance, elite);
   }
 }
 

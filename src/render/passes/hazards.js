@@ -1,0 +1,83 @@
+// Things the horde leaves around: acolyte blood bolts (in the air, drawn over
+// the actors) and elite chests (on the ground, with an arrow at the screen
+// edge when they are out of sight).
+
+import { animatedEffect, effectSprite } from '../../sprites/index.js';
+import { rotate } from '../../sprites/lib/pixelart.js';
+import { toCanvas } from '../images.js';
+
+const CHEST_GLINT_PERIOD = 1.6; // s between two glints
+const CHEST_GLINT_LENGTH = 0.15; // s
+const POINTER_MARGIN = 10; // px from the screen edge
+const POINTER_STEPS = 16;
+
+export function createHazardPass() {
+  const shotFrames = animatedEffect('bloodShot').map(toCanvas);
+  const largeShotFrames = animatedEffect('bloodShotLarge').map(toCanvas);
+  const chestFrames = animatedEffect('chest').map(toCanvas);
+  // Pointer pre-rotated in 16 directions, built on first use.
+  let pointers = null;
+
+  function pointerFor(angle) {
+    if (!pointers) {
+      pointers = [];
+      const source = effectSprite('pointer');
+      for (let i = 0; i < POINTER_STEPS; i++) {
+        pointers.push(toCanvas(rotate(source, (i / POINTER_STEPS) * Math.PI * 2)));
+      }
+    }
+    const step = Math.round((angle / (Math.PI * 2)) * POINTER_STEPS);
+    return pointers[((step % POINTER_STEPS) + POINTER_STEPS) % POINTER_STEPS];
+  }
+
+  return {
+    /** Chests on the ground: a slow bob and a glint now and then. */
+    drawChests(ctx, game, view, time) {
+      for (const chest of game.chests.active) {
+        const x = Math.round(chest.x) - view.x;
+        const y = Math.round(chest.y) - view.y;
+        if (x < -16 || y < -16 || x > view.width + 16 || y > view.height + 16) continue;
+        const glint = (chest.age % CHEST_GLINT_PERIOD) < CHEST_GLINT_LENGTH ? 1 : 0;
+        const image = chestFrames[glint];
+        const bob = Math.round(Math.sin(time * 2.5) * 1);
+        ctx.fillStyle = 'rgba(13, 11, 31, 0.5)';
+        ctx.fillRect(x - 6, y, 12, 2);
+        ctx.drawImage(image, x - (image.width >> 1), y - image.height + 1 + bob);
+      }
+    },
+
+    /** Blood bolts, pulsing. */
+    drawShots(ctx, game, view, alpha, time) {
+      const frame = Math.floor(time * 10) % 2;
+      for (const s of game.shots.active) {
+        const x = Math.round(s.prevX + (s.x - s.prevX) * alpha) - view.x;
+        const y = Math.round(s.prevY + (s.y - s.prevY) * alpha) - view.y;
+        if (x < -8 || y < -8 || x > view.width + 8 || y > view.height + 8) continue;
+        const image = (s.scale > 1 ? largeShotFrames : shotFrames)[frame];
+        ctx.drawImage(image, x - (image.width >> 1), y - (image.height >> 1));
+      }
+    },
+
+    /** Gold arrows at the screen edge pointing to chests out of sight. */
+    drawPointers(ctx, game, view, playerX, playerY) {
+      const cx = playerX - view.x;
+      const cy = playerY - view.y;
+      for (const chest of game.chests.active) {
+        const x = chest.x - view.x;
+        const y = chest.y - view.y;
+        if (x >= 0 && y >= 0 && x <= view.width && y <= view.height) continue;
+        const angle = Math.atan2(y - cy, x - cx);
+        // Where the line from the hero to the chest leaves the screen.
+        const halfW = view.width / 2 - POINTER_MARGIN;
+        const halfH = view.height / 2 - POINTER_MARGIN;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        const t = Math.min(Math.abs(halfW / (dx || 1e-6)), Math.abs(halfH / (dy || 1e-6)));
+        const px = Math.round(view.width / 2 + dx * t);
+        const py = Math.round(view.height / 2 + dy * t);
+        const image = pointerFor(angle);
+        ctx.drawImage(image, px - (image.width >> 1), py - (image.height >> 1));
+      }
+    },
+  };
+}

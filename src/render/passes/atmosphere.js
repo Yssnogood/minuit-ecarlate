@@ -1,5 +1,5 @@
-// Night atmosphere: drifting fog, warm glow around the orb, vignette, and the
-// red edges that flash when the hero is hurt.
+// Night atmosphere: drifting fog, warm glow around the orb, vignette, the
+// Blood Moon's red light, and the red edges that flash when the hero is hurt.
 
 import { createRng, hash2Float } from '../../core/rng.js';
 import { context2d, createCanvas } from '../images.js';
@@ -61,6 +61,7 @@ export function createAtmosphere(seed, settings) {
   const glow = createGlow(settings.glow.radius, settings.glow.color, settings.glow.strength);
   let vignette = null;
   let hurt = null;
+  let bloodVignette = null;
 
   function buildVignette(width, height, color, strength, inner) {
     const canvas = createCanvas(width, height);
@@ -81,6 +82,40 @@ export function createAtmosphere(seed, settings) {
       const { vignette: v, hurtVignette: h } = settings;
       vignette = buildVignette(width, height, v.color, v.strength, v.inner);
       hurt = buildVignette(width, height, h.color, h.strength, v.inner);
+      const b = settings.bloodMoon;
+      bloodVignette = buildVignette(width, height, b.vignetteColor, b.vignetteStrength, b.vignetteInner);
+    },
+
+    /**
+     * Blood Moon light, amount from 0 (none) to 1 (full): the whole scene
+     * turns red (multiply), the edges darken to crimson.
+     */
+    drawBloodMoon(ctx, width, height, amount) {
+      if (amount <= 0) return;
+      const b = settings.bloodMoon;
+      const previous = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.globalAlpha = Math.min(1, amount) * b.tintStrength;
+      ctx.fillStyle = b.tint;
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = previous;
+      ctx.globalAlpha = Math.min(1, amount);
+      if (bloodVignette) ctx.drawImage(bloodVignette, 0, 0);
+      ctx.globalAlpha = 1;
+    },
+
+    /** Faint warm light rising from the bottom of the screen as dawn nears. */
+    drawDawn(ctx, width, height, amount) {
+      if (amount <= 0) return;
+      const d = settings.dawn;
+      const previous = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      const gradient = ctx.createLinearGradient(0, height, 0, height * (1 - d.reach));
+      gradient.addColorStop(0, `rgba(${d.color}, ${d.strength * amount})`);
+      gradient.addColorStop(1, `rgba(${d.color}, 0)`);
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = previous;
     },
 
     /** World-anchored fog, slowly drifting with the wind. */

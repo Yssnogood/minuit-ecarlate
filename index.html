@@ -71,6 +71,34 @@
     }
     #hint.visible { opacity: 1; transform: translate(-50%, 0); }
 
+    /* ─── Night banner (Blood Moon, elites, chests) ─── */
+    #banner {
+      position: absolute;
+      left: 50%;
+      top: max(68px, calc(env(safe-area-inset-top) + 60px));
+      transform: translate(-50%, -6px);
+      padding: 8px 26px 9px;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      background: linear-gradient(90deg, transparent, rgba(13, 11, 31, 0.82) 18%, rgba(13, 11, 31, 0.82) 82%, transparent);
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+    #banner.visible { opacity: 1; transform: translate(-50%, 0); }
+    #banner p { margin: 0; }
+    #banner .title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(18px, 3.2vw, 28px);
+      letter-spacing: 0.06em;
+      color: #fff3c4;
+    }
+    #banner .subtitle { margin-top: 2px; font-size: 13px; letter-spacing: 0.04em; color: #c9c3e6; }
+    #banner[data-tone='blood'] .title { color: #ff4d6a; text-shadow: 0 0 12px rgba(255, 46, 76, 0.55); }
+    #banner[data-tone='elite'] .title { color: #ffd166; text-shadow: 0 0 10px rgba(255, 209, 102, 0.4); }
+    #banner[data-tone='gold'] .title { color: #ffd166; }
+
     /* ─── Pause button (touch) ─── */
     #pause-button {
       position: absolute;
@@ -271,6 +299,7 @@
   <main id="game">
     <canvas id="screen" aria-label="Minuit Écarlate"></canvas>
     <div id="hint" role="status"></div>
+    <div id="banner" role="status" aria-live="polite"><p class="title"></p><p class="subtitle"></p></div>
     <button id="pause-button" type="button" hidden></button>
     <section id="pause" class="screen" hidden data-no-joystick>
       <div class="card">

@@ -9,8 +9,10 @@ import { context2d, toCanvas, toFlippedCanvas } from '../render/images.js';
 import { createAtmosphere } from '../render/passes/atmosphere.js';
 import { createGroundPass } from '../render/passes/ground.js';
 import {
+  animatedEffect,
   digitSprites,
   effectSprite,
+  eliteSprite,
   enemySprite,
   enemySpriteIds,
   heroSprite,
@@ -176,6 +178,26 @@ for (const id of enemySpriteIds()) {
   const hit = pixelCanvas(sprite.size, sprite.size, scale);
   drawScaled(hit.ctx, sprite.flashAnimations.walk[0], scale);
   enemies.append(figure(hit.canvas, `${name} · ${T.hit}`));
+  // Special poses (werewolf wind-up and charge, acolyte casting).
+  for (const pose of Object.keys(sprite.animations).filter((k) => k !== 'walk' && k !== 'idle')) {
+    const c = pixelCanvas(sprite.size, sprite.size, scale);
+    enemies.append(figure(c.canvas, `${name} · ${T.poses[pose] ?? pose}`));
+    animated.push((t) => {
+      const anim = sprite.animations[pose];
+      drawScaled(c.ctx, anim[frameIndex(anim, t, walkFps)], scale);
+    });
+  }
+}
+
+// Elites: ×2 with a gold outline, shown at 2× like the game does.
+for (const id of ['ghoul', 'acolyte', 'werewolf']) {
+  const sprite = eliteSprite(id);
+  const live = pixelCanvas(sprite.size, sprite.size, 2);
+  enemies.append(figure(live.canvas, `${TEXTS.enemies[id]} · ${T.elite}`));
+  animated.push((t) => {
+    const anim = sprite.animations.walk;
+    drawScaled(live.ctx, anim[frameIndex(anim, t, walkFps)], 2);
+  });
 }
 {
   const orb = effectSprite('lightOrb');
@@ -224,6 +246,19 @@ for (const id of enemySpriteIds()) {
     const c = pixelCanvas(image.width, image.height, 6);
     drawScaled(c.ctx, image, 6);
     projectiles.append(figure(c.canvas, T.gems[id]));
+  }
+  // Night: blood bolts, chest, clock icons.
+  for (const id of ['bloodShot', 'bloodShotLarge', 'chest']) {
+    const frames = animatedEffect(id);
+    const c = pixelCanvas(frames[0].width, frames[0].height, 6);
+    projectiles.append(figure(c.canvas, T.night[id]));
+    animated.push((t) => drawScaled(c.ctx, frames[Math.floor(t * (id === 'chest' ? 1.5 : 8)) % frames.length], 6));
+  }
+  for (const id of ['moon', 'bloodMoon', 'sun', 'pointer']) {
+    const image = effectSprite(id);
+    const c = pixelCanvas(image.width, image.height, 6);
+    drawScaled(c.ctx, image, 6);
+    projectiles.append(figure(c.canvas, T.night[id]));
   }
 }
 

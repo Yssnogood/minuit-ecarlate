@@ -48,13 +48,14 @@ export function createGameOverScreen(root, texts) {
     restart,
 
     /**
-     * @param {object} result { time, kills, damageByPower }
+     * @param {object} result { time, clock: {hours, minutes}, level, kills, damageByPower }
      * @param {() => void} restart
      */
     show(result, restart) {
       onRestart = restart;
       summary.replaceChildren();
       row(t.time, formatTime(result.time));
+      if (result.clock) row(t.clock, `${result.clock.hours} h ${String(result.clock.minutes).padStart(2, '0')}`);
       row(t.level, result.level);
       row(t.kills, result.kills.toLocaleString('fr-FR'));
       const weapons = Object.entries(result.damageByPower);

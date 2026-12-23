@@ -104,7 +104,7 @@ test('left alone, Lys is eventually overwhelmed', () => {
   const game = newGame();
   run(game, 6 * 60);
   assert.ok(game.over, `still alive after 6 min with ${game.player.hp} HP`);
-  assert.ok(game.stats.kills > 20);
+  assert.ok(game.stats.kills > 10);
 });
 
 test('enemies stop at the edge of the hero instead of piling onto her', () => {

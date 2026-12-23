@@ -4,17 +4,29 @@ import { DT, newGame, RULES, STILL } from '../helpers.js';
 import { currentWave, pointOutsideView, waveTarget } from '../../src/game/enemies/spawner.js';
 import { spawnAround, updateGame } from '../../src/game/game.js';
 
-test('wave table: first minute is bats only, then ghouls join', () => {
-  assert.deepEqual(currentWave(RULES.waves, 0.5).enemies.map(([id]) => id), ['bat']);
-  assert.ok(currentWave(RULES.waves, 1.5).enemies.some(([id]) => id === 'ghoul'));
-  assert.equal(waveTarget(currentWave(RULES.waves, 0.2), 0.2), 20);
+test('wave table: first minute is bats only, then ghouls, acolytes and werewolves join', () => {
+  const ids = (minutes) => currentWave(RULES.waves, minutes).enemies.map(([id]) => id);
+  assert.deepEqual(ids(0.5), ['bat']);
+  assert.ok(ids(1.5).includes('ghoul'));
+  assert.ok(ids(3).includes('acolyte') && !ids(3).includes('werewolf'));
+  assert.ok(ids(4.5).includes('werewolf'));
+  assert.equal(waveTarget(RULES.waves, 0.2, RULES.waveRamp), 20);
 });
 
-test('ramped targets grow linearly then hold', () => {
-  const wave = { from: 2, target: { start: 60, end: 140, overMinutes: 4 } };
-  assert.equal(waveTarget(wave, 2), 60);
-  assert.equal(waveTarget(wave, 4), 100);
-  assert.equal(waveTarget(wave, 10), 140);
+test('entering a new wave, the target slides from the previous one', () => {
+  const ramp = RULES.waveRamp; // seconds
+  const at = (minutes) => waveTarget(RULES.waves, minutes, ramp);
+  assert.equal(at(0.99), 20);
+  assert.equal(at(1), 20); // no jump at the border
+  assert.equal(at(1 + ramp / 120), Math.round((20 + 45) / 2));
+  assert.equal(at(1.9), 45);
+  // The difficulty never drops while the waves climb (before the Blood Moon ends).
+  let last = 0;
+  for (let m = 0; m < 7; m += 1 / 60) {
+    const t = at(m);
+    assert.ok(t >= last, `target drops at ${m.toFixed(2)} min`);
+    last = t;
+  }
 });
 
 test('spawn points are always just outside the screen', () => {
