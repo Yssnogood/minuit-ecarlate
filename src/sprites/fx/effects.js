@@ -89,6 +89,34 @@ export const CLOUD_FLASH = outlinedSprite(
   CLOUD_OUTLINE,
 );
 
+/** Kaen's kunai, pointing to the right, with an azure ribbon. */
+export const KUNAI = outlinedSprite(
+  ['k.......', '.knssWW.', 'kknsssWw', '.knssWW.', 'k.......'],
+  { k: '#45aef0', n: '#2b3a66', s: '#8a94b0', W: '#e8eef8', w: '#ffffff' },
+  { mode: 'uniform', color: '#10213a' },
+);
+
+// Will-o'-wisp: a small blue flame trailing to the left; two frames.
+const WISP = { b: '#2672c4', c: '#45aef0', l: '#a6e0ff', W: '#ffffff' };
+export const WISP_FRAMES = [
+  sprite(['...bb...', '.bbccb..', 'bcclWlb.', '.bccllWb', 'bcclWlb.', '.bbccb..', '...bb...'], WISP),
+  sprite(['..b.b...', '.b.ccb..', '.bclWlb.', 'bbccllWb', '.bclWlb.', '.b.ccb..', '..b.b...'], WISP),
+];
+
+/** A falling star (starfall), point down, with a short trail. */
+export const STAR = sprite(
+  ['..y..', '.yWy.', 'yWOWy', '.yWy.', '..y..'],
+  { y: '#ffd166', W: '#fff3c4', O: '#ffffff' },
+);
+
+/** Lys's holy bell, rung over her head; two frames swinging. */
+const BELL = { k: '#8a5a2b', y: '#ffd166', O: '#fff3c4', d: '#b87a26', c: '#5a3a1e' };
+export const BELL_FRAMES = [
+  outlinedSprite(['...kk...', '..dyyd..', '.dyOyyd.', '.yOyyyd.', '.yyyyyd.', 'dyyyyyyd', 'dddddddd', '...cc...'], BELL, { mode: 'uniform', color: '#1b1a3a' }),
+  outlinedSprite(['....kk..', '...dyyd.', '..dyOyyd', '.dyOyyd.', '.yyyyyd.', 'dyyyyyd.', 'ddddddd.', '..cc....'], BELL, { mode: 'uniform', color: '#1b1a3a' }),
+  outlinedSprite(['..kk....', '.dyyd...', 'dyOyyd..', '.dyOyyd.', '.dyyyyy.', '.dyyyyyd', '.ddddddd', '....cc..'], BELL, { mode: 'uniform', color: '#1b1a3a' }),
+];
+
 const GEM = { W: '#e6fdff', c: '#5ce1e6', C: '#2fb3c4', D: '#1f6f86' };
 const GEM_OUTLINE = { mode: 'uniform', color: '#0d0b1f' };
 

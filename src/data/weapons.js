@@ -128,6 +128,129 @@ export const WEAPONS = {
     icon: 'lightning',
   },
 
+  // ── Lys's exclusive weapons (EXTENSION_V1-5.md §1) ───────────────────────
+
+  starfall: {
+    id: 'starfall',
+    owner: 'lys',
+    shape: 'strike',
+    elements: ['light'],
+    modifiers: [],
+    base: {
+      damage: 14,
+      cooldown: 2.2,
+      count: 3, // stars per cast, each on a different crowd
+      range: 170, // px around the hero to look for crowds
+      radius: 22, // px hit around the landing point
+      fallTime: 0.45, // s between the mark on the ground and the impact
+    },
+    levels: [{ damage: 18 }, { count: 4 }, { radius: 28, damage: 22 }, { count: 5, cooldown: 1.8 }],
+    icon: 'starfall',
+  },
+
+  holyBell: {
+    id: 'holyBell',
+    owner: 'lys',
+    shape: 'pulse',
+    elements: ['light'],
+    modifiers: [],
+    base: {
+      damage: 10,
+      cooldown: 3.0,
+      radius: 70, // px reached by the wave
+      expandTime: 0.35, // s for the wave to reach its radius
+      knockback: 3, // × the usual push
+    },
+    levels: [{ damage: 14 }, { radius: 84 }, { knockback: 4, damage: 18 }, { radius: 100, cooldown: 2.4 }],
+    icon: 'holyBell',
+  },
+
+  dawnRay: {
+    id: 'dawnRay',
+    owner: 'lys',
+    shape: 'sweep',
+    elements: ['light'],
+    modifiers: [],
+    base: {
+      damage: 5, // per hit
+      cooldown: 6.0, // from the start of a sweep to the next
+      count: 1, // rays, evenly spread around the hero
+      length: 120, // px
+      width: 6, // px, everything this close to the ray is hit
+      sweepAngle: Math.PI, // a half-turn…
+      sweepTime: 2, // …in 2 s
+      hitInterval: 0.25, // s between two hits on the same enemy
+    },
+    levels: [{ damage: 7 }, { length: 150 }, { damage: 9, width: 9 }, { count: 2, cooldown: 5 }],
+    icon: 'dawnRay',
+  },
+
+  // ── Kaen's exclusive weapons ───────────────────────────────────────────────
+
+  kunai: {
+    id: 'kunai',
+    owner: 'kaen',
+    shape: 'projectile',
+    elements: ['physical'],
+    modifiers: ['pierce'],
+    base: {
+      damage: 7,
+      cooldown: 1.1,
+      count: 5, // fanned out towards the nearest enemy
+      spread: 0.2, // rad between two kunais
+      aim: 'nearestFan',
+      speed: 230,
+      lifetime: 0.7,
+      size: 3,
+      pierce: 0,
+      critBonus: 0.1, // +10% crit chance
+    },
+    levels: [{ damage: 8 }, { count: 6 }, { damage: 10, pierce: 1 }, { damage: 12, cooldown: 1.0 }],
+    icon: 'kunai',
+    sprite: 'kunai',
+  },
+
+  shadowStep: {
+    id: 'shadowStep',
+    owner: 'kaen',
+    shape: 'zone',
+    elements: ['physical'],
+    modifiers: [],
+    base: {
+      damage: 9,
+      count: 1,
+      stepDistance: 40, // px walked between two slashes (Hourglass shortens it)
+      duration: 1, // s a slash stays on the ground
+      radius: 18,
+      tickInterval: 0.1,
+      hitOnce: true, // each enemy is cut once per slash
+    },
+    levels: [{ damage: 12 }, { radius: 24 }, { stepDistance: 32, damage: 15 }, { duration: 1.5, damage: 19 }],
+    icon: 'shadowStep',
+    look: 'slash',
+  },
+
+  wisps: {
+    id: 'wisps',
+    owner: 'kaen',
+    shape: 'projectile',
+    elements: ['fire'],
+    modifiers: [],
+    base: {
+      damage: 8,
+      cooldown: 1.8,
+      count: 2,
+      aim: 'nearest',
+      speed: 90,
+      lifetime: 3,
+      size: 4,
+      homing: 4, // rad/s the flame can turn towards its prey
+    },
+    levels: [{ damage: 11 }, { count: 3 }, { damage: 14, speed: 110 }, { count: 4, cooldown: 1.4 }],
+    icon: 'wisps',
+    sprite: 'wisp',
+  },
+
   // ── Mira's exclusive weapons (EXTENSION_V1-5.md §1) ──────────────────────
 
   blizzard: {
