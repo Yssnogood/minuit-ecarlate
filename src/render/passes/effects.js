@@ -25,6 +25,25 @@ const FIRE_COLORS = ['#ff8a3d', '#ffd166', '#c2410c', '#fff3c4'];
 const WATER_COLORS = ['#c8e6ff', '#5ca8e6', '#fff3c4'];
 const EMBER_COLORS = ['#ff8a3d', '#ffd166'];
 const FROST_COLORS = ['#c8e6ff', '#9be7ff'];
+const POISON_COLORS = ['#7ee05a', '#c6ff5a'];
+// Explosions and splashes by element or zone look.
+const EXPLOSION = {
+  fire: { ring: '#ffd166', colors: FIRE_COLORS },
+  ice: { ring: '#c8f0ff', colors: ['#e8fbff', '#9be7ff', '#5ca8e6', '#ffffff'] },
+  lightning: { ring: '#d8ccff', colors: ['#f4f0ff', '#a48cff', '#d9ceff', '#ffd166'] },
+  poison: { ring: '#c6ff5a', colors: ['#4fae3f', '#7ee05a', '#c6ff5a', '#2e5e2a'] },
+};
+const SPLASH = {
+  holy: { ring: '#c8e6ff', colors: WATER_COLORS },
+  blizzard: { ring: '#e8fbff', colors: ['#ffffff', '#e8fbff', '#9be7ff'] },
+  poison: { ring: '#7ee05a', colors: ['#4fae3f', '#7ee05a', '#c6ff5a'] },
+};
+// Reactions: a ring and a burst in the reaction's colours.
+const REACTION_FX = {
+  thermalShock: { ring: '#fff0d8', colors: ['#ffffff', '#e8e4f0', '#ffb46a', '#9be7ff'], gravity: -0.6 },
+  conduction: { ring: '#d8ccff', colors: ['#f4f0ff', '#a48cff', '#9be7ff'], gravity: 0 },
+  toxicExplosion: { ring: '#c6ff5a', colors: POISON_COLORS, gravity: 0.3 },
+};
 const LEVEL_COLORS = ['#c8fbff', '#5ce1e6', '#ffd166', '#fff3c4'];
 const BOLT_LIFE = 0.16;
 const RING_LIFE = 0.28;
@@ -37,7 +56,7 @@ export function createEffects(settings) {
   let showNumbers = settings.damageNumbers; // player option
   const particles = createPool(() => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, color: '#fff', size: 1, gravity: 1 }));
   const numbers = createPool(() => ({ x: 0, y: 0, life: 0, text: '', style: 'normal' }));
-  const bolts = createPool(() => ({ points: new Float32Array(BOLT_POINTS * 2), life: 0, small: false }));
+  const bolts = createPool(() => ({ points: new Float32Array(BOLT_POINTS * 2), life: 0, small: false, conduction: false }));
   const rings = createPool(() => ({ x: 0, y: 0, radius: 0, life: 0, color: '#fff' }));
   const glyphCanvases = {};
   for (const style of ['normal', 'crit', 'hurt', 'heal']) {
@@ -95,6 +114,7 @@ export function createEffects(settings) {
     const b = bolts.acquire();
     b.life = BOLT_LIFE;
     b.small = !!e.small;
+    b.conduction = !!e.conduction;
     const dx = e.x2 - e.x1;
     const dy = e.y2 - e.y1;
     const length = Math.hypot(dx, dy) || 1;
@@ -148,7 +168,7 @@ export function createEffects(settings) {
     const p = b.points;
     // Lavender glow (offset copies), then a white core.
     ctx.globalAlpha = fade * 0.6;
-    ctx.fillStyle = '#a48cff';
+    ctx.fillStyle = b.conduction ? '#6fd8ff' : '#a48cff';
     for (const [ox, oy] of [
       [1, 0],
       [-1, 0],
@@ -259,13 +279,27 @@ export function createEffects(settings) {
           case 'bolt':
             addBolt(e);
             break;
-          case 'explosion':
-            addRing(e.x, e.y, e.radius, '#ffd166');
-            burst(e.x, e.y, 14, FIRE_COLORS, 70, 0.45, 0.4);
+          case 'explosion': {
+            const look = EXPLOSION[e.element] ?? EXPLOSION.fire;
+            addRing(e.x, e.y, e.radius, look.ring);
+            burst(e.x, e.y, 14, look.colors, 70, 0.45, 0.4);
             break;
-          case 'splash':
-            addRing(e.x, e.y, e.radius, '#c8e6ff');
-            burst(e.x, e.y - 2, 8, WATER_COLORS, 45, 0.4);
+          }
+          case 'splash': {
+            const look = SPLASH[e.look] ?? SPLASH.holy;
+            addRing(e.x, e.y, e.radius, look.ring);
+            burst(e.x, e.y - 2, 8, look.colors, 45, 0.4);
+            break;
+          }
+          case 'reaction': {
+            const look = REACTION_FX[e.id];
+            if (!look) break;
+            addRing(e.x, e.y, 14, look.ring);
+            burst(e.x, e.y, 12, look.colors, 60, 0.55, look.gravity);
+            break;
+          }
+          case 'freeze':
+            burst(e.x, e.y, 6, FROST_COLORS, 30, 0.4, 0.5);
             break;
           case 'levelUp':
             burst(e.x, e.y, 24, LEVEL_COLORS, 60, 0.8, 0.2);
@@ -275,10 +309,11 @@ export function createEffects(settings) {
       }
     },
 
-    /** A small particle above a burning or frozen enemy (called by the renderer). */
+    /** A small particle above a burning, chilled or poisoned enemy (called by the renderer). */
     status(x, y, kind) {
-      const colors = kind === 'burn' ? EMBER_COLORS : FROST_COLORS;
-      particle(x + (random() - 0.5) * 8, y, (random() - 0.5) * 6, kind === 'burn' ? -22 : 6, 0.45, colors[Math.floor(random() * 2)], 1, 0);
+      const colors = kind === 'burn' ? EMBER_COLORS : kind === 'poison' ? POISON_COLORS : FROST_COLORS;
+      const vy = kind === 'burn' ? -22 : kind === 'poison' ? -10 : 6;
+      particle(x + (random() - 0.5) * 8, y, (random() - 0.5) * 6, vy, 0.45, colors[Math.floor(random() * 2)], 1, 0);
     },
 
     random,

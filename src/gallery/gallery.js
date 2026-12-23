@@ -20,6 +20,7 @@ import {
   iconIds,
   iconSprite,
   projectileSprite,
+  tintedSprite,
   worldSprite,
 } from '../sprites/index.js';
 import { frameIndex } from '../sprites/lib/character.js';
@@ -190,6 +191,33 @@ for (const id of enemySpriteIds().filter((id) => id !== 'countess')) {
   }
 }
 
+// Status tints (EXTENSION_V1-5.md §2), on a ghoul: burning and poison flicker.
+{
+  const sprite = enemySprite('ghoul');
+  const tints = AMBIENCE.statusTints;
+  const looks = {
+    slowed: () => tintedSprite(sprite, 'slowed', ...tints.slowed),
+    frozen: () => tintedSprite(sprite, 'frozen', ...tints.frozen),
+    burning: (t) => {
+      const strong = Math.floor(t * tints.burnFlicker) % 2 === 0;
+      return tintedSprite(sprite, strong ? 'burning' : 'burningLow', ...tints.burning[strong ? 0 : 1]);
+    },
+    poisoned: (t) => {
+      const strong = Math.floor(t * tints.poisonPulse * 2) % 2 === 0;
+      return tintedSprite(sprite, strong ? 'poisoned' : 'poisonedLow', ...tints.poisoned[strong ? 0 : 1]);
+    },
+  };
+  for (const [status, look] of Object.entries(looks)) {
+    const c = pixelCanvas(sprite.size, sprite.size, 4);
+    enemies.append(figure(c.canvas, `${TEXTS.enemies.ghoul} · ${T.statuses[status]}`));
+    animated.push((t) => {
+      const tinted = look(t);
+      const anim = status === 'frozen' ? tinted.animations.idle : tinted.animations.walk;
+      drawScaled(c.ctx, anim[status === 'frozen' ? 0 : frameIndex(anim, t, walkFps)], 4);
+    });
+  }
+}
+
 // The Countess, 64 × 64: her four animations.
 {
   const sprite = enemySprite('countess');
@@ -246,16 +274,32 @@ for (const id of ['ghoul', 'acolyte', 'werewolf']) {
   }
 
   const projectiles = document.getElementById('projectiles');
-  for (const id of ['fireball', 'frostDagger']) {
+  const potion = TEXTS.weapons.botchedPotion.name;
+  const projectileNames = {
+    fireball: TEXTS.weapons.fireball.name,
+    frostDagger: TEXTS.weapons.frostDagger.name,
+    potionFire: `${potion} · ${T.elements.fire}`,
+    potionIce: `${potion} · ${T.elements.ice}`,
+    potionLightning: `${potion} · ${T.elements.lightning}`,
+    potionPoison: `${potion} · ${T.elements.poison}`,
+  };
+  for (const [id, name] of Object.entries(projectileNames)) {
     const sprite = projectileSprite(id);
     const size = sprite.frames[0][0].width;
     const c = pixelCanvas(size, size, 6);
-    projectiles.append(figure(c.canvas, TEXTS.weapons[id].name));
+    projectiles.append(figure(c.canvas, name));
     // Turns slowly through the 16 pre-rotated directions.
     animated.push((t) => {
       const frames = sprite.frames[Math.floor(t * 2) % sprite.steps];
       drawScaled(c.ctx, frames[Math.floor(t * 12) % frames.length], 6);
     });
+  }
+  // The grumpy cloud, and its flash when it strikes.
+  for (const id of ['cloud', 'cloudFlash']) {
+    const image = effectSprite(id);
+    const c = pixelCanvas(image.width, image.height, 5);
+    drawScaled(c.ctx, image, 5);
+    projectiles.append(figure(c.canvas, T[id]));
   }
   for (const id of ['gemSmall', 'gemMedium', 'gemLarge']) {
     const image = effectSprite(id);

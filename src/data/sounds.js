@@ -95,6 +95,83 @@ export const SOUNDS = {
     ],
   },
 
+  // Mira's weapons
+  blizzard: {
+    gap: 0.2,
+    voices: [
+      { wave: 'noise', time: 0.7, gain: 0.09, attack: 0.15, filter: { type: 'bandpass', freq: [600, 1800], q: 3 } },
+      { wave: 'noise', time: 0.5, gain: 0.05, attack: 0.1, delay: 0.1, filter: { type: 'highpass', freq: 4000 } },
+    ],
+  },
+  thunder: {
+    gap: 0.1,
+    pitchSpread: 0.08,
+    voices: [
+      { wave: 'noise', time: 0.1, gain: 0.12, filter: { type: 'highpass', freq: 2000 } },
+      { wave: 'noise', time: 0.45, gain: 0.12, delay: 0.03, filter: { type: 'lowpass', freq: [900, 90] } },
+      { wave: 'sawtooth', freq: [900, 120], time: 0.1, gain: 0.05, filter: { type: 'highpass', freq: 500 } },
+    ],
+  },
+  potion: {
+    gap: 0.08,
+    pitchSpread: 0.1,
+    voices: [{ wave: 'sine', freq: [500, 900], time: 0.12, gain: 0.05 }],
+  },
+  shatter: {
+    gap: 0.07,
+    pitchSpread: 0.12,
+    voices: [
+      { wave: 'noise', time: 0.18, gain: 0.1, filter: { type: 'highpass', freq: 3500 } },
+      { wave: 'triangle', freq: 2600, time: 0.08, gain: 0.05 },
+      { wave: 'triangle', freq: 3300, time: 0.07, gain: 0.04, delay: 0.03 },
+    ],
+  },
+  poisonSplash: {
+    gap: 0.12,
+    pitchSpread: 0.15,
+    voices: [
+      { wave: 'sine', freq: [300, 140], time: 0.12, gain: 0.08 },
+      { wave: 'sine', freq: [420, 200], time: 0.1, gain: 0.06, delay: 0.08 },
+      { wave: 'noise', time: 0.22, gain: 0.06, filter: { type: 'lowpass', freq: 700 } },
+    ],
+  },
+  freeze: {
+    gap: 0.1,
+    pitchSpread: 0.1,
+    voices: [
+      { wave: 'triangle', freq: [2400, 3200], time: 0.12, gain: 0.05 },
+      { wave: 'noise', time: 0.15, gain: 0.07, filter: { type: 'highpass', freq: 5000 } },
+    ],
+  },
+
+  // ─── Reactions ───
+  thermalShock: {
+    gap: 0.12,
+    voices: [
+      { wave: 'noise', time: 0.4, gain: 0.14, attack: 0.01, filter: { type: 'highpass', freq: [6000, 1500] } },
+      { wave: 'square', freq: [800, 200], time: 0.12, gain: 0.07, filter: { type: 'lowpass', freq: 2500 } },
+      { wave: 'sine', freq: [180, 60], time: 0.2, gain: 0.14 },
+    ],
+  },
+  conduction: {
+    gap: 0.12,
+    voices: [
+      { wave: 'square', freq: 660, time: 0.06, gain: 0.05, filter: { type: 'lowpass', freq: 3000 } },
+      { wave: 'square', freq: 990, time: 0.06, gain: 0.05, delay: 0.05, filter: { type: 'lowpass', freq: 3000 } },
+      { wave: 'square', freq: 1320, time: 0.08, gain: 0.05, delay: 0.1, filter: { type: 'lowpass', freq: 3000 } },
+      { wave: 'noise', time: 0.2, gain: 0.07, filter: { type: 'highpass', freq: 3000 } },
+    ],
+  },
+  toxicExplosion: {
+    gap: 0.12,
+    voices: [
+      { wave: 'noise', time: 0.4, gain: 0.16, filter: { type: 'lowpass', freq: [1000, 150] } },
+      { wave: 'sine', freq: [110, 40], time: 0.35, gain: 0.22 },
+      { wave: 'sine', freq: [600, 250], time: 0.1, gain: 0.06, delay: 0.12 },
+      { wave: 'sine', freq: [500, 200], time: 0.1, gain: 0.05, delay: 0.2 },
+    ],
+  },
+
   // ─── Progression ───
   gem: {
     gap: 0.03,
