@@ -9,7 +9,7 @@ Une nuit, une plaine, une horde de vampires. Le joueur se déplace, ses armes at
 - **Genre :** survivor, parties d'environ 10 minutes
 - **Ambiance :** fantasy gothique, héros chibi colorés face à des monstres sombres
 - **Boucle :** esquiver → tuer → ramasser l'XP → choisir une amélioration → devenir surpuissant
-- **Commandes :** ZQSD, WASD ou flèches ; joystick virtuel au tactile ; Échap ou P pour la pause
+- **Commandes :** ZQSD, WASD ou flèches ; joystick virtuel flottant au tactile ; Échap ou P pour la pause, bouton pause à l'écran au tactile
 
 ## 2. Mécanique signature : la nuit
 
@@ -24,6 +24,7 @@ L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
 | 10:00 | 6 h 00 | L'horloge **se bloque** tant que la Comtesse est en vie |
 
 - À la mort de la Comtesse, le soleil se lève : une vague de lumière balaie l'écran et réduit la horde en cendres. Écran de victoire.
+- Si elle meurt avant 6 h, l'horloge file jusqu'à 6 h avant le lever du soleil.
 - Si elle est encore en vie à 11:00, elle s'enrage : +50 % de vitesse et de dégâts.
 - La Lune de sang est annoncée 5 s avant, par un son et un changement de lumière.
 
@@ -88,7 +89,7 @@ Chaque pouvoir est une donnée composée de trois parties :
 - XP nécessaire au niveau n : `5 + 4 x (n - 1)` jusqu'au niveau 19, puis `81 + 8 x (n - 20)`.
 - Objectif : premier niveau en moins de 20 s, niveau 25 à 30 à la fin d'une bonne partie.
 - À chaque niveau, le jeu se met en pause et propose **3 choix**, avec 1 relance gratuite par partie.
-- Si tout est au maximum : soin de 30 PV ou bonus d'or.
+- Si tout est au maximum : soin de 30 PV (le bonus d'or attendra l'or, en V3).
 - S'il y a trop de gemmes au sol (plus de 300), les plus lointaines fusionnent.
 
 ## 6. Ennemis de la plaine
@@ -132,7 +133,7 @@ Sous 50 % de PV, elle enchaîne plus vite et invoque des chauves-souris.
 
 ## 7. Direction artistique
 
-- **Résolution interne :** environ 480 x 270, agrandie par un zoom entier. Sur mobile, la zone visible s'adapte.
+- **Résolution interne :** le petit côté de l'écran montre environ 270 pixels de jeu, agrandis par un zoom entier (480 x 270 sur un écran 16:9). Pas de bandes noires : la zone visible s'adapte à la forme de l'écran, mobile en portrait compris.
 - **Tailles :** persos et ennemis 32 x 32, chauve-souris 16 x 16, boss 64 x 64.
 - **Persos :** chibi, tête à peu près aussi haute que le corps, grands yeux, contour sombre coloré.
 - **Ennemis :** tons violets, bordeaux et gris, yeux lumineux. Chaque silhouette se reconnaît en un coup d'œil.
