@@ -37,6 +37,21 @@ export const TEXTS = {
     button: 'Pause',
   },
 
+  victory: {
+    title: "L'aube s'est levée",
+    subtitle: 'Lys a tenu jusqu’au matin.',
+    boss: 'Comtesse vaincue en',
+  },
+
+  boss: {
+    name: 'La Comtesse Écarlate',
+    spawn: { title: 'La Comtesse Écarlate', subtitle: 'Tiens bon jusqu’à l’aube' },
+    phase: { title: 'La Comtesse appelle ses enfants' },
+    enrage: { title: 'La Comtesse s’enrage', subtitle: 'Plus vive, plus cruelle' },
+    defeated: { title: 'La Comtesse est vaincue' },
+    sunrise: { title: 'Le soleil se lève' },
+  },
+
   gameOver: {
     title: "L'aube attendra",
     subtitle: 'La nuit a eu raison de Lys.',
@@ -162,6 +177,8 @@ export const TEXTS = {
     spawnButton: 'Go',
     stress: '{n} ennemis',
     elite: 'Élite',
+    boss: 'Comtesse',
+    win: 'Victoire',
     levelUp: 'Niveau +1',
     give: 'Donner',
     giveButton: 'OK',
@@ -181,7 +198,8 @@ export const TEXTS = {
     enemies: 'Ennemis et effets',
     hit: 'Touché',
     elite: 'Élite',
-    poses: { windup: 'Élan', charge: 'Charge', cast: 'Sort' },
+    poses: { windup: 'Élan', charge: 'Charge', cast: 'Sort', spin: 'Valse' },
+    boss: 'Boss',
     night: {
       bloodShot: 'Trait de sang',
       bloodShotLarge: 'Trait de sang (élite)',
@@ -190,6 +208,7 @@ export const TEXTS = {
       bloodMoon: 'Lune de sang',
       sun: 'Aube',
       pointer: 'Coffre hors écran',
+      bossPointer: 'Comtesse hors écran',
     },
     digits: { normal: 'Dégâts', crit: 'Critique', hurt: 'Dégâts reçus', heal: 'Soin', xp: 'Niveau' },
     icons: 'Icônes',

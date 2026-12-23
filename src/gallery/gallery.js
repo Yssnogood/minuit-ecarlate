@@ -165,7 +165,7 @@ for (const id of LYS_STYLE_IDS) {
 // ─── Enemies and effects ────────────────────────────────────────────────────
 
 const enemies = document.getElementById('enemies');
-for (const id of enemySpriteIds()) {
+for (const id of enemySpriteIds().filter((id) => id !== 'countess')) {
   const sprite = enemySprite(id);
   const name = TEXTS.enemies[id] ?? id;
   const scale = sprite.size > 16 ? 4 : 6;
@@ -185,6 +185,21 @@ for (const id of enemySpriteIds()) {
     animated.push((t) => {
       const anim = sprite.animations[pose];
       drawScaled(c.ctx, anim[frameIndex(anim, t, walkFps)], scale);
+    });
+  }
+}
+
+// The Countess, 64 × 64: her four animations.
+{
+  const sprite = enemySprite('countess');
+  for (const name of ['idle', 'walk', 'cast', 'spin']) {
+    const c = pixelCanvas(sprite.size, sprite.size, 3);
+    const label = name === 'idle' ? T.idle : name === 'walk' ? T.walk : T.poses[name];
+    enemies.append(figure(c.canvas, `${TEXTS.boss.name} · ${label}`));
+    animated.push((t) => {
+      const anim = sprite.animations[name];
+      const flip = name === 'spin' && Math.floor(t * 10) % 2 === 1;
+      drawScaled(c.ctx, anim[frameIndex(anim, t, name === 'idle' ? 2 : walkFps)], 3, flip);
     });
   }
 }
@@ -254,7 +269,7 @@ for (const id of ['ghoul', 'acolyte', 'werewolf']) {
     projectiles.append(figure(c.canvas, T.night[id]));
     animated.push((t) => drawScaled(c.ctx, frames[Math.floor(t * (id === 'chest' ? 1.5 : 8)) % frames.length], 6));
   }
-  for (const id of ['moon', 'bloodMoon', 'sun', 'pointer']) {
+  for (const id of ['moon', 'bloodMoon', 'sun', 'pointer', 'bossPointer']) {
     const image = effectSprite(id);
     const c = pixelCanvas(image.width, image.height, 6);
     drawScaled(c.ctx, image, 6);

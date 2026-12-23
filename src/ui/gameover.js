@@ -1,4 +1,5 @@
-// Game over screen: run summary and a one-click restart.
+// End of run screen, for a defeat or a victory at sunrise: run summary and a
+// one-click restart.
 
 const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
@@ -16,8 +17,8 @@ export function createGameOverScreen(root, texts) {
   const button = screen.querySelector('#restart');
   const t = texts.gameOver;
 
-  screen.querySelector('h2').textContent = t.title;
-  screen.querySelector('.subtitle').textContent = t.subtitle;
+  const title = screen.querySelector('h2');
+  const subtitle = screen.querySelector('.subtitle');
   screen.querySelector('.help').textContent = t.help;
   button.textContent = t.restart;
 
@@ -48,16 +49,21 @@ export function createGameOverScreen(root, texts) {
     restart,
 
     /**
-     * @param {object} result { time, clock: {hours, minutes}, level, kills, damageByPower }
+     * @param {object} result { won, bossTime, time, clock: {hours, minutes}, level, kills, damageByPower }
      * @param {() => void} restart
      */
     show(result, restart) {
       onRestart = restart;
+      const v = texts.victory;
+      title.textContent = result.won ? v.title : t.title;
+      subtitle.textContent = result.won ? v.subtitle : t.subtitle;
+      screen.classList.toggle('victory', !!result.won);
       summary.replaceChildren();
       row(t.time, formatTime(result.time));
       if (result.clock) row(t.clock, `${result.clock.hours} h ${String(result.clock.minutes).padStart(2, '0')}`);
       row(t.level, result.level);
       row(t.kills, result.kills.toLocaleString('fr-FR'));
+      if (result.won) row(v.boss, formatTime(result.bossTime));
       const weapons = Object.entries(result.damageByPower);
       if (weapons.length) {
         const heading = document.createElement('dt');

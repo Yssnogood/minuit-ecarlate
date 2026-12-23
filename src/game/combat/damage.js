@@ -9,14 +9,14 @@ import { applyElement, elementKnockback, elementMultiplier } from '../powers/ele
 /**
  * Takes health off an enemy and handles its death. No crit, no knockback, no
  * element: the building block of every other kind of damage (burn ticks…).
- * @param {string} sourceId  weapon id, for the end-of-run stats
+ * @param {?string} sourceId  weapon id, for the end-of-run stats (null: not counted)
  * @returns {number} damage dealt
  */
 export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = true) {
   if (enemy.dead || enemy.intangible) return 0;
   enemy.hp -= amount;
   if (flash) enemy.flash = game.rules.combat.hitFlash;
-  game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
+  if (sourceId) game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
   game.events.push({ type: 'hit', x: enemy.x, y: enemy.y - enemy.radius * 2, value: amount, crit });
 
   if (enemy.hp <= 0) {
