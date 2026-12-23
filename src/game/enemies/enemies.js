@@ -73,7 +73,8 @@ export function spawnEnemy(game, def, x, y) {
 /** Moves every enemy one step: behaviour, then knockback, then timers. */
 export function updateEnemies(game, dt) {
   const { player } = game;
-  const decay = Math.exp(-game.rules.combat.knockback.decay * dt);
+  const { knockback, separation } = game.rules.combat;
+  const decay = Math.exp(-knockback.decay * dt);
   const list = game.enemies.active;
 
   for (let i = 0; i < list.length; i++) {
@@ -99,15 +100,19 @@ export function updateEnemies(game, dt) {
       my /= length;
     }
 
-    e.vx = mx * e.def.speed;
-    e.vy = my * e.def.speed;
+    // Ease to a halt just inside contact range, back off if pushed closer.
+    const stop = (player.hitbox.radius + e.radius) * separation.heroSpace;
+    const approach = Math.max(-0.5, Math.min(1, (distance - stop) / separation.heroSpaceEase));
+    e.vx = mx * e.def.speed * approach;
+    e.vy = my * e.def.speed * approach;
     e.x += (e.vx + e.kbx) * dt;
     e.y += (e.vy + e.kby) * dt;
     e.kbx *= decay;
     e.kby *= decay;
 
-    if (e.vx > 1) e.facing = 1;
-    else if (e.vx < -1) e.facing = -1;
+    // Face where they are heading for, even while backing off.
+    if (mx > 0.05) e.facing = 1;
+    else if (mx < -0.05) e.facing = -1;
     e.animTime += dt;
     if (e.flash > 0) e.flash -= dt;
     for (let s = 0; s < e.hitCooldowns.length; s++) {

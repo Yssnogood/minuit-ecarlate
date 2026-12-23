@@ -106,3 +106,15 @@ test('left alone, Lys is eventually overwhelmed', () => {
   assert.ok(game.over, `still alive after 6 min with ${game.player.hp} HP`);
   assert.ok(game.stats.kills > 20);
 });
+
+test('enemies stop at the edge of the hero instead of piling onto her', () => {
+  const game = newGame({ spawning: false });
+  game.powers.length = 0; // no orbs: let the ghoul reach her
+  game.player.invincible = true;
+  const ghoul = spawnEnemy(game, RULES.enemies.ghoul, 60, 0);
+  run(game, 6);
+  const distance = Math.hypot(ghoul.x - game.player.x, ghoul.y - game.player.y);
+  const contact = game.player.hitbox.radius + ghoul.radius;
+  assert.ok(distance > contact * 0.6, `ghoul at ${distance.toFixed(1)} px`);
+  assert.ok(distance < contact, 'still close enough to hurt');
+});

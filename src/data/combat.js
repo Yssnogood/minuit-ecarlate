@@ -20,6 +20,11 @@ export const COMBAT = {
   separation: {
     strength: 40, // px/s of push at full overlap
     flyingFactor: 0.5, // bats are looser
+    // Enemies stop short of the hero instead of piling onto her sprite: they
+    // halt at this fraction of the contact distance (close enough to hurt),
+    // slowing down over the last `heroSpaceEase` px.
+    heroSpace: 0.8,
+    heroSpaceEase: 6,
   },
 
   // Spawning
