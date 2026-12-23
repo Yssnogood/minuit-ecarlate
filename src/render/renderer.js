@@ -9,6 +9,8 @@ import { createAtmosphere } from './passes/atmosphere.js';
 import { createEffects } from './passes/effects.js';
 import { createEntityPass } from './passes/entities.js';
 import { createGroundPass } from './passes/ground.js';
+import { createHud } from './passes/hud.js';
+import { createPickupPass } from './passes/pickups.js';
 import { createPowerPass } from './passes/powers.js';
 import { fillCircle, strokeCircle } from './shapes.js';
 import { computeViewport } from './viewport.js';
@@ -20,13 +22,16 @@ import { computeViewport } from './viewport.js';
  * @param {object} options.feel     config/feel.js
  * @param {object} options.ambience config/ambience.js
  * @param {object} options.terrain  data/terrain.js
+ * @param {Array}  options.gemTiers data/progression.js → gems.tiers
  * @param {number} options.seed
  * @param {string} options.heroStyle sprite style of the hero
  */
-export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, heroStyle }) {
+export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, seed, heroStyle }) {
   const display = context2d(canvas, { alpha: false });
   const effects = createEffects(ambience.effects);
   const powers = createPowerPass(ambience.orbGlow);
+  const pickups = createPickupPass(gemTiers);
+  const hud = createHud();
   // Seed-dependent passes, rebuilt for each new run by setSeed().
   let ground = null;
   let entities = null;
@@ -78,7 +83,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
     return lightPoint;
   }
 
-  function queueEnemies(game, alpha) {
+  function queueEnemies(game, alpha, frameTime) {
     const left = view.x - CULL_MARGIN;
     const right = view.x + view.width + CULL_MARGIN;
     const top = view.y - CULL_MARGIN;
@@ -91,6 +96,9 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
       actorOptions.shadow = e.def.tags.includes('flying') ? 'small' : 'normal';
       actorOptions.hidden = false;
       entities.addActor(e, enemySprite(e.def.sprite), x, y, actorOptions);
+      // Burning enemies give off embers, frozen ones frost.
+      if (e.burnTimer > 0 && effects.random() < frameTime * 10) effects.status(x, y - e.radius * 2, 'burn');
+      if (e.slowTimer > 0 && effects.random() < frameTime * 5) effects.status(x, y - e.radius * 2 - 2, 'frost');
     }
   }
 
@@ -201,8 +209,11 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
       ctx.fillStyle = ambience.background;
       ctx.fillRect(0, 0, view.width, view.height);
       ground.drawGround(ctx, view);
+      powers.drawGround(ctx, game, view, game.time);
+      pickups.draw(ctx, game, view, alpha, game.time);
 
-      effects.update(overlay.frameTime ?? 0);
+      const frameTime = overlay.frameTime ?? 0;
+      effects.update(frameTime);
 
       const sprite = heroSprite(player.spriteId, style);
       entities.begin();
@@ -211,7 +222,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
       actorOptions.shadow = player.alive ? 'normal' : 'none';
       actorOptions.hidden = !player.alive || (player.hurtTimer > 0 && Math.floor(player.hurtTimer * 15) % 2 === 1);
       entities.addActor(player, sprite, origin.playerX, origin.playerY, actorOptions);
-      queueEnemies(game, alpha);
+      queueEnemies(game, alpha, frameTime);
       entities.draw(ctx, view);
 
       const px = origin.playerX - view.x;
@@ -220,12 +231,13 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
       if (player.alive) {
         const light = heroLight(player, sprite, px, py);
         if (light) atmosphere.drawGlow(ctx, light.x, light.y);
-        powers.draw(ctx, game, origin.playerX, origin.playerY, view, alpha);
+        powers.drawAir(ctx, game, origin.playerX, origin.playerY, view, alpha, game.time);
       }
       effects.draw(ctx, view);
       atmosphere.drawVignette(ctx);
       atmosphere.drawHurt(ctx, player.alive ? player.hurtTimer / game.rules.combat.invulnerability : 1);
       if (player.alive) drawHealthBar(player, px, py);
+      hud.draw(ctx, game, view);
 
       if (overlay.hitbox) drawHitboxes(game, alpha);
       if (overlay.joystick?.active) drawJoystick(overlay.joystick);

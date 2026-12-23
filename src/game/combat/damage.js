@@ -2,42 +2,60 @@
 // number, particles, death) is reported through game.events for the renderer
 // and, later, the audio.
 
-import { elementKnockback, elementMultiplier } from '../powers/elements.js';
+import { dropGem } from '../progression/gems.js';
+import { applyElement, elementKnockback, elementMultiplier } from '../powers/elements.js';
 
 /**
- * Hits an enemy with a power.
- * @param {object} game
- * @param {object} enemy
- * @param {object} power  power instance (stats, def)
- * @param {number} dirX   push direction (normalized)
- * @param {number} dirY
- * @returns {number} damage actually dealt
+ * Takes health off an enemy and handles its death. No crit, no knockback, no
+ * element: the building block of every other kind of damage (burn ticks…).
+ * @param {string} sourceId  weapon id, for the end-of-run stats
+ * @returns {number} damage dealt
  */
-export function damageEnemy(game, enemy, power, dirX, dirY) {
+export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = true) {
   if (enemy.dead) return 0;
-  const { combat, elements } = game.rules;
-  const { player } = game;
-  const element = power.def.element;
-
-  let amount = power.stats.damage * player.damageMultiplier * elementMultiplier(elements, element, enemy.def);
-  const crit = game.rng.chance(player.critChance);
-  if (crit) amount *= combat.critMultiplier;
-  amount = Math.max(1, Math.round(amount));
-
   enemy.hp -= amount;
-  enemy.flash = combat.hitFlash;
-  const push = combat.knockback.speed * elementKnockback(elements, element) * (1 - enemy.def.knockbackResist);
-  enemy.kbx += dirX * push;
-  enemy.kby += dirY * push;
-
-  game.stats.damageByPower[power.def.id] = (game.stats.damageByPower[power.def.id] ?? 0) + amount;
+  if (flash) enemy.flash = game.rules.combat.hitFlash;
+  game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
   game.events.push({ type: 'hit', x: enemy.x, y: enemy.y - enemy.def.radius * 2, value: amount, crit });
 
   if (enemy.hp <= 0) {
     enemy.dead = true;
     game.stats.kills++;
     game.events.push({ type: 'kill', x: enemy.x, y: enemy.y, enemy: enemy.def.id });
+    dropGem(game, enemy.x, enemy.y - 2, enemy.def.xp);
   }
+  return amount;
+}
+
+/**
+ * Hits an enemy with a power: hero multipliers, element, crit, knockback.
+ * @param {object} game
+ * @param {object} enemy
+ * @param {object} power      power instance (stats, def)
+ * @param {number} dirX       push direction (normalized)
+ * @param {number} dirY
+ * @param {number} [scale=1]  fraction of the power's damage (explosions, chains…)
+ * @param {boolean} [secondary=false] set for hits caused by another hit, so
+ *                            a lightning jump never jumps again
+ * @returns {number} damage actually dealt
+ */
+export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, secondary = false) {
+  if (enemy.dead) return 0;
+  const { combat, elements } = game.rules;
+  const { player } = game;
+  const element = power.def.element;
+
+  let amount = power.stats.damage * scale * player.damageMultiplier * elementMultiplier(elements, element, enemy.def);
+  const crit = game.rng.chance(player.critChance);
+  if (crit) amount *= combat.critMultiplier;
+  amount = Math.max(1, Math.round(amount));
+
+  const push = combat.knockback.speed * elementKnockback(elements, element) * (1 - enemy.def.knockbackResist);
+  enemy.kbx += dirX * push;
+  enemy.kby += dirY * push;
+
+  hurtEnemy(game, enemy, amount, power.def.id, crit);
+  applyElement(game, power, enemy, amount, secondary);
   return amount;
 }
 
@@ -58,4 +76,13 @@ export function damagePlayer(game, amount) {
     game.events.push({ type: 'death', x: player.x, y: player.y });
   }
   return true;
+}
+
+/** Heals the hero (never above max HP). */
+export function healPlayer(game, amount) {
+  const { player } = game;
+  if (!player.alive) return;
+  const before = player.hp;
+  player.hp = Math.min(player.maxHp, player.hp + amount);
+  if (player.hp > before) game.events.push({ type: 'heal', x: player.x, y: player.y - 24, value: Math.round(player.hp - before) });
 }

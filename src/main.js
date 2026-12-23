@@ -1,6 +1,7 @@
 // Entry point: reads the URL, wires the modules together and starts the app.
 
 import { createApp } from './app/app.js';
+import { RULES } from './app/rules.js';
 import { createPlayScene } from './app/scenes/play.js';
 import { loadSettings, saveSettings } from './app/storage.js';
 import { AMBIENCE } from './config/ambience.js';
@@ -9,17 +10,14 @@ import { ENGINE } from './config/engine.js';
 import { FEEL } from './config/feel.js';
 import { seedFromString } from './core/rng.js';
 import { CHARACTERS, DEFAULT_CHARACTER } from './data/characters.js';
-import { COMBAT } from './data/combat.js';
-import { ELEMENTS } from './data/elements.js';
 import { ENEMIES } from './data/enemies.js';
 import { TERRAIN } from './data/terrain.js';
 import { TEXTS } from './data/texts.js';
-import { WAVES } from './data/waves.js';
-import { WEAPONS } from './data/weapons.js';
 import { createInput } from './input/input.js';
 import { createRenderer } from './render/renderer.js';
 import { heroStyles } from './sprites/index.js';
 import { createGameOverScreen } from './ui/gameover.js';
+import { createLevelUpScreen } from './ui/levelup.js';
 import { createOverlay } from './ui/overlay.js';
 
 const params = new URLSearchParams(window.location.search);
@@ -29,9 +27,6 @@ const debug = params.get('debug') === '1';
 const fixedSeed = params.has('seed') ? seedFromString(params.get('seed')) : null;
 const newSeed = () => fixedSeed ?? Math.floor(Math.random() * 2 ** 32) >>> 0;
 const seed = newSeed();
-
-// Everything the pure game code needs to know, gathered in one place.
-const RULES = { feel: FEEL, combat: COMBAT, enemies: ENEMIES, weapons: WEAPONS, elements: ELEMENTS, waves: WAVES };
 
 const character = CHARACTERS[DEFAULT_CHARACTER];
 const styles = heroStyles(character.sprite);
@@ -52,18 +47,29 @@ const renderer = createRenderer(canvas, {
   feel: FEEL,
   ambience: AMBIENCE,
   terrain: TERRAIN,
+  gemTiers: RULES.progression.gems.tiers,
   seed,
   heroStyle: settings.lysStyle,
 });
 const input = createInput({ element: root, controls: CONTROLS, allowMouseJoystick: debug });
 const overlay = createOverlay(root, TEXTS);
 const gameOver = createGameOverScreen(root, TEXTS);
+const { keys } = CONTROLS;
+const levelUp = createLevelUpScreen(root, TEXTS, {
+  choose: keys.choose,
+  left: keys.left,
+  right: keys.right,
+  confirm: keys.confirm,
+  reroll: keys.reroll,
+});
 const app = createApp({ engine: ENGINE, renderer, input, overlay, pauseKeys: CONTROLS.keys.pause });
 
 // Touch devices get the on-screen pause button and touch-specific help.
 const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
+let touchMode = coarsePointer;
 if (coarsePointer) overlay.enableTouchControls();
 input.joystick.onTouch(() => {
+  touchMode = true;
   overlay.enableTouchControls();
   overlay.setHintText(TEXTS.hint.touch);
 });
@@ -74,12 +80,18 @@ function playScene(runSeed, hint) {
     character,
     rules: RULES,
     feel: FEEL,
+    texts: TEXTS,
     input,
     renderer,
     overlay,
+    levelUp,
+    isTouch: () => touchMode,
     hint,
     onGameOver(game) {
-      gameOver.show({ time: game.time, kills: game.stats.kills, damageByPower: game.stats.damageByPower }, restart);
+      gameOver.show(
+        { time: game.time, level: game.progress.level, kills: game.stats.kills, damageByPower: game.stats.damageByPower },
+        restart,
+      );
     },
   });
 }
@@ -106,6 +118,10 @@ if (debug) {
     input,
     texts: TEXTS,
     enemyIds: Object.keys(ENEMIES),
+    items: [
+      ...Object.keys(RULES.weapons).map((id) => ({ kind: 'weapon', id, name: TEXTS.weapons[id].name })),
+      ...Object.keys(RULES.passives).map((id) => ({ kind: 'passive', id, name: TEXTS.passives[id].name })),
+    ],
     styles,
     style: settings.lysStyle,
     onStyleChange(style) {

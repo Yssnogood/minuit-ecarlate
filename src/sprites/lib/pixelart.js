@@ -162,3 +162,35 @@ export function silhouette(image, hex = '#ffffff') {
   }
   return { width: image.width, height: image.height, data: out };
 }
+
+/**
+ * Rotates an image by `angle` radians, nearest neighbour (no blur, no new
+ * colours). The result is square, large enough for any angle, and keeps the
+ * image centre in its centre.
+ */
+export function rotate(image, angle) {
+  const size = Math.ceil(Math.hypot(image.width, image.height)) | 1;
+  const out = new Uint8ClampedArray(size * size * 4);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const half = size / 2;
+  const cx = image.width / 2;
+  const cy = image.height / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Inverse rotation of the output pixel centre into the source.
+      const dx = x + 0.5 - half;
+      const dy = y + 0.5 - half;
+      const sx = Math.floor(cos * dx + sin * dy + cx);
+      const sy = Math.floor(-sin * dx + cos * dy + cy);
+      if (sx < 0 || sy < 0 || sx >= image.width || sy >= image.height) continue;
+      const src = (sy * image.width + sx) * 4;
+      const dst = (y * size + x) * 4;
+      out[dst] = image.data[src];
+      out[dst + 1] = image.data[src + 1];
+      out[dst + 2] = image.data[src + 2];
+      out[dst + 3] = image.data[src + 3];
+    }
+  }
+  return { width: size, height: size, data: out };
+}

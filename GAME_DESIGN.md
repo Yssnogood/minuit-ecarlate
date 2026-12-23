@@ -54,10 +54,12 @@ Chaque pouvoir est une donnée composée de trois parties :
 |---|---|
 | Physique | Recul plus fort |
 | Lumière | +25 % de dégâts sur les vampires (chauves-souris, acolytes, Comtesse) |
-| Feu | Brûlure pendant 3 s |
+| Feu | Brûlure pendant 3 s : 10 % des dégâts du coup toutes les 0,5 s (un nouveau coup la relance, sans cumul) |
 | Glace | Ralentit de 30 % pendant 2 s |
-| Foudre | Peut sauter sur un ennemi proche |
+| Foudre | 25 % de chance qu'un coup saute sur 1 ennemi proche (48 px), à demi-dégâts ; un saut ne ressaute pas |
 | Poison | Dégâts lents, cumulables 5 fois |
+
+L'élément Foudre et le modificateur Chaîne se cumulent : la Chaîne rebondit à coup sûr sur N ennemis, l'élément ajoute une chance de saut à chaque coup.
 
 ### Armes de la V1 (5 niveaux chacune)
 
@@ -70,25 +72,40 @@ Chaque pouvoir est une donnée composée de trois parties :
 | Eau bénite | Zone au sol, 3 s | Lumière | aucun | 5 | 3,5 s |
 | Éclair | Rayon | Foudre | Chaîne | 14 | 2,0 s |
 
+**Visée :** la Boule de feu et l'Éclair visent les ennemis les plus proches, la Dague de givre part dans la direction du dernier mouvement, la Lame du renard frappe du côté où regarde le perso, l'Eau bénite tombe sur un ennemi au hasard dans un rayon de 100 px.
+
+**Niveaux** (ce qui change à chaque niveau, le détail est dans `src/data/weapons.js`) :
+
+| Arme | Niv. 2 | Niv. 3 | Niv. 4 | Niv. 5 |
+|---|---|---|---|---|
+| Orbes de lumière | 3 orbes | Dégâts 8 | Rayon et vitesse +20 % | 4 orbes, dégâts 10 |
+| Lame du renard | Dégâts 16 | Frappe aussi derrière | Portée +24 %, dégâts 18 | Dégâts 24, recharge 0,75 s |
+| Boule de feu | Dégâts 20 | 2 boules | Explosion +36 %, dégâts 25 | 3 boules, recharge 1,3 s |
+| Dague de givre | 2 dagues | Dégâts 11, perfore 2 | 3 dagues | Dégâts 14, perfore 3, recharge 0,8 s |
+| Eau bénite | Dégâts 7 | 2 flaques | Rayon +30 %, durée 3,5 s | 3 flaques, dégâts 9 |
+| Éclair | Dégâts 18 | 3 rebonds | 2 éclairs | Dégâts 24, 4 rebonds, recharge 1,6 s |
+
+La Boule de feu explose sur 22 px et inflige 60 % de ses dégâts autour. Les rebonds de l'Éclair font 75 % des dégâts.
+
 ### Objets passifs de la V1 (5 niveaux chacun)
 
 | Objet | Effet par niveau |
 |---|---|
 | Rosaire | +8 % de dégâts |
-| Sablier | -6 % de temps de recharge |
+| Sablier | -6 % de temps de recharge (les orbes tournent plus vite d'autant) |
 | Bottes | +6 % de vitesse |
-| Aimant | +25 % de portée de ramassage |
-| Cœur gothique | +15 PV max |
+| Aimant | +25 % de portée de ramassage (32 px de base) |
+| Cœur gothique | +15 PV max (et autant de PV soignés) |
 | Cape épaisse | -1 dégât reçu (minimum 1) |
 
 4 armes et 4 objets passifs maximum par partie.
 
 ## 5. XP et niveaux
 
-- Les ennemis lâchent des gemmes, aspirées quand le joueur s'approche.
+- Les ennemis lâchent des gemmes, aspirées quand le joueur s'approche (32 px autour du corps, avant l'Aimant). Trois tailles selon la valeur : 1-2, 3-9, 10 et plus.
 - XP nécessaire au niveau n : `5 + 4 x (n - 1)` jusqu'au niveau 19, puis `81 + 8 x (n - 20)`.
 - Objectif : premier niveau en moins de 20 s, niveau 25 à 30 à la fin d'une bonne partie.
-- À chaque niveau, le jeu se met en pause et propose **3 choix**, avec 1 relance gratuite par partie.
+- À chaque niveau, le jeu se met en pause et propose **3 choix**, avec 1 relance gratuite par partie. Les choix sont tirés au hasard parmi : nouvelle arme ou nouvel objet (s'il reste une place), niveau supplémentaire d'une arme ou d'un objet possédé. Plusieurs niveaux d'un coup = plusieurs écrans à la suite.
 - Si tout est au maximum : soin de 30 PV (le bonus d'or attendra l'or, en V3).
 - S'il y a trop de gemmes au sol (plus de 300), les plus lointaines fusionnent.
 

@@ -1,6 +1,6 @@
 // Short-lived visual feedback driven by game events: death particles, hit
-// sparks and floating damage numbers. Pure decoration, owned by the renderer,
-// so it never affects the simulation.
+// sparks, floating numbers, lightning bolts, explosions, splashes. Pure
+// decoration, owned by the renderer, so it never affects the simulation.
 
 import { createPool } from '../../core/pool.js';
 import { digitSprites } from '../../sprites/index.js';
@@ -12,17 +12,26 @@ const DEATH_COLORS = {
 };
 const SPARK_COLORS = ['#fff3c4', '#ffd166'];
 const HERO_DEATH_COLORS = ['#fff3c4', '#ffd166', '#b3122f', '#e0405e'];
+const FIRE_COLORS = ['#ff8a3d', '#ffd166', '#c2410c', '#fff3c4'];
+const WATER_COLORS = ['#c8e6ff', '#5ca8e6', '#fff3c4'];
+const EMBER_COLORS = ['#ff8a3d', '#ffd166'];
+const FROST_COLORS = ['#c8e6ff', '#9be7ff'];
+const LEVEL_COLORS = ['#c8fbff', '#5ce1e6', '#ffd166', '#fff3c4'];
+const BOLT_LIFE = 0.16;
+const RING_LIFE = 0.28;
+const BOLT_POINTS = 7; // points along a bolt, jagged in between
 
 /**
  * @param {object} settings config/ambience.js → effects
  */
 export function createEffects(settings) {
-  const particles = createPool(() => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, color: '#fff', size: 1 }));
-  const numbers = createPool(() => ({ x: 0, y: 0, life: 0, value: 0, style: 'normal' }));
-  const digitCanvases = {};
-  for (const style of ['normal', 'crit', 'hurt']) {
-    const set = digitSprites(style);
-    digitCanvases[style] = Object.fromEntries(Object.entries(set).map(([d, img]) => [d, toCanvas(img)]));
+  const particles = createPool(() => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, color: '#fff', size: 1, gravity: 1 }));
+  const numbers = createPool(() => ({ x: 0, y: 0, life: 0, text: '', style: 'normal' }));
+  const bolts = createPool(() => ({ points: new Float32Array(BOLT_POINTS * 2), life: 0, small: false }));
+  const rings = createPool(() => ({ x: 0, y: 0, radius: 0, life: 0, color: '#fff' }));
+  const glyphCanvases = {};
+  for (const style of ['normal', 'crit', 'hurt', 'heal']) {
+    glyphCanvases[style] = Object.fromEntries(Object.entries(digitSprites(style)).map(([d, img]) => [d, toCanvas(img)]));
   }
 
   // Effects are not part of the replayable simulation: a tiny local generator
@@ -33,37 +42,138 @@ export function createEffects(settings) {
     return seed / 4294967296;
   };
 
-  function burst(x, y, count, colors, speed, life) {
+  function particle(x, y, vx, vy, life, color, size = 1, gravity = 1) {
+    const p = particles.acquire();
+    p.x = x;
+    p.y = y;
+    p.vx = vx;
+    p.vy = vy;
+    p.maxLife = p.life = life;
+    p.color = color;
+    p.size = size;
+    p.gravity = gravity;
+  }
+
+  function burst(x, y, count, colors, speed, life, gravity = 1) {
     for (let i = 0; i < count; i++) {
-      const p = particles.acquire();
       const angle = random() * Math.PI * 2;
       const v = speed * (0.4 + random() * 0.8);
-      p.x = x;
-      p.y = y;
-      p.vx = Math.cos(angle) * v;
-      p.vy = Math.sin(angle) * v - speed * 0.4;
-      p.maxLife = p.life = life * (0.6 + random() * 0.6);
-      p.color = colors[Math.floor(random() * colors.length)];
-      p.size = random() < 0.3 ? 2 : 1;
+      particle(
+        x,
+        y,
+        Math.cos(angle) * v,
+        Math.sin(angle) * v - speed * 0.4,
+        life * (0.6 + random() * 0.6),
+        colors[Math.floor(random() * colors.length)],
+        random() < 0.3 ? 2 : 1,
+        gravity,
+      );
     }
   }
 
-  function addNumber(x, y, value, style) {
+  function addNumber(x, y, text, style) {
     if (numbers.size >= settings.maxNumbers) return;
     const n = numbers.acquire();
     n.x = x + (random() - 0.5) * 6;
     n.y = y;
-    n.value = value;
+    n.text = text;
     n.style = style;
     n.life = settings.numberLife;
   }
 
+  function addBolt(e) {
+    const b = bolts.acquire();
+    b.life = BOLT_LIFE;
+    b.small = !!e.small;
+    const dx = e.x2 - e.x1;
+    const dy = e.y2 - e.y1;
+    const length = Math.hypot(dx, dy) || 1;
+    // Jagged path: points along the line, pushed sideways at random.
+    const jitter = Math.min(6, length * 0.12);
+    for (let i = 0; i < BOLT_POINTS; i++) {
+      const t = i / (BOLT_POINTS - 1);
+      const side = i === 0 || i === BOLT_POINTS - 1 ? 0 : (random() - 0.5) * 2 * jitter;
+      b.points[i * 2] = e.x1 + dx * t + (-dy / length) * side;
+      b.points[i * 2 + 1] = e.y1 + dy * t + (dx / length) * side;
+    }
+  }
+
+  function addRing(x, y, radius, color) {
+    const r = rings.acquire();
+    r.x = x;
+    r.y = y;
+    r.radius = radius;
+    r.life = RING_LIFE;
+    r.color = color;
+  }
+
+  /** Pixel line (Bresenham), so bolts stay crisp. */
+  function line(ctx, x0, y0, x1, y1) {
+    x0 = Math.round(x0);
+    y0 = Math.round(y0);
+    x1 = Math.round(x1);
+    y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0);
+    const dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1;
+    const sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      ctx.fillRect(x0, y0, 1, 1);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) {
+        err += dy;
+        x0 += sx;
+      }
+      if (e2 <= dx) {
+        err += dx;
+        y0 += sy;
+      }
+    }
+  }
+
+  function drawBolt(ctx, b, view) {
+    const fade = b.life / BOLT_LIFE;
+    const p = b.points;
+    // Lavender glow (offset copies), then a white core.
+    ctx.globalAlpha = fade * 0.6;
+    ctx.fillStyle = '#a48cff';
+    for (const [ox, oy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      for (let i = 0; i < BOLT_POINTS - 1; i++) {
+        line(ctx, p[i * 2] - view.x + ox, p[i * 2 + 1] - view.y + oy, p[i * 2 + 2] - view.x + ox, p[i * 2 + 3] - view.y + oy);
+      }
+    }
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = b.small ? '#d9ceff' : '#ffffff';
+    for (let i = 0; i < BOLT_POINTS - 1; i++) {
+      line(ctx, p[i * 2] - view.x, p[i * 2 + 1] - view.y, p[i * 2 + 2] - view.x, p[i * 2 + 3] - view.y);
+    }
+  }
+
+  function drawRing(ctx, r, view) {
+    const t = 1 - r.life / RING_LIFE;
+    const radius = r.radius * (0.4 + 0.6 * t);
+    ctx.globalAlpha = 1 - t;
+    ctx.fillStyle = r.color;
+    // Squashed circle of pixels (the ground is seen at an angle).
+    const steps = Math.max(12, Math.round(radius * 3));
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      ctx.fillRect(Math.round(r.x + Math.cos(a) * radius - view.x), Math.round(r.y + Math.sin(a) * radius * 0.7 - view.y), 1, 1);
+    }
+  }
+
   function drawNumber(ctx, n, x, y) {
-    const glyphs = digitCanvases[n.style];
-    const text = String(n.value);
-    const w = text.length * 4 + 1; // 3 px digits, 1 px apart, plus outline
+    const glyphs = glyphCanvases[n.style];
+    const w = n.text.length * 4 + 1; // 3 px glyphs, 1 px apart, plus outline
     let cx = Math.round(x - w / 2);
-    for (const ch of text) {
+    for (const ch of n.text) {
       ctx.drawImage(glyphs[ch], cx, Math.round(y));
       cx += 4;
     }
@@ -73,18 +183,49 @@ export function createEffects(settings) {
     /** Turns new game events into effects. */
     consume(events) {
       for (const e of events) {
-        if (e.type === 'hit') {
-          burst(e.x, e.y, 2, SPARK_COLORS, 40, 0.25);
-          if (settings.damageNumbers) addNumber(e.x, e.y - 4, e.value, e.crit ? 'crit' : 'normal');
-        } else if (e.type === 'kill') {
-          burst(e.x, e.y - 6, 9, DEATH_COLORS[e.enemy] ?? DEATH_COLORS.ghoul, 55, 0.5);
-        } else if (e.type === 'hurt') {
-          addNumber(e.x, e.y, e.value, 'hurt');
-        } else if (e.type === 'death') {
-          burst(e.x, e.y - 10, 28, HERO_DEATH_COLORS, 70, 1.1);
+        switch (e.type) {
+          case 'hit':
+            burst(e.x, e.y, 2, SPARK_COLORS, 40, 0.25);
+            if (settings.damageNumbers) addNumber(e.x, e.y - 4, String(e.value), e.crit ? 'crit' : 'normal');
+            break;
+          case 'kill':
+            burst(e.x, e.y - 6, 9, DEATH_COLORS[e.enemy] ?? DEATH_COLORS.ghoul, 55, 0.5);
+            break;
+          case 'hurt':
+            addNumber(e.x, e.y, String(e.value), 'hurt');
+            break;
+          case 'heal':
+            addNumber(e.x, e.y - 4, `+${e.value}`, 'heal');
+            break;
+          case 'death':
+            burst(e.x, e.y - 10, 28, HERO_DEATH_COLORS, 70, 1.1);
+            break;
+          case 'bolt':
+            addBolt(e);
+            break;
+          case 'explosion':
+            addRing(e.x, e.y, e.radius, '#ffd166');
+            burst(e.x, e.y, 14, FIRE_COLORS, 70, 0.45, 0.4);
+            break;
+          case 'splash':
+            addRing(e.x, e.y, e.radius, '#c8e6ff');
+            burst(e.x, e.y - 2, 8, WATER_COLORS, 45, 0.4);
+            break;
+          case 'levelUp':
+            burst(e.x, e.y, 24, LEVEL_COLORS, 60, 0.8, 0.2);
+            addRing(e.x, e.y + 10, 22, '#5ce1e6');
+            break;
         }
       }
     },
+
+    /** A small particle above a burning or frozen enemy (called by the renderer). */
+    status(x, y, kind) {
+      const colors = kind === 'burn' ? EMBER_COLORS : FROST_COLORS;
+      particle(x + (random() - 0.5) * 8, y, (random() - 0.5) * 6, kind === 'burn' ? -22 : 6, 0.45, colors[Math.floor(random() * 2)], 1, 0);
+    },
+
+    random,
 
     update(dt) {
       const list = particles.active;
@@ -95,7 +236,7 @@ export function createEffects(settings) {
           particles.release(p);
           continue;
         }
-        p.vy += settings.gravity * dt;
+        p.vy += settings.gravity * p.gravity * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
       }
@@ -106,9 +247,13 @@ export function createEffects(settings) {
         n.y -= settings.numberRise * dt;
         if (n.life <= 0) numbers.release(n);
       }
+      bolts.releaseWhere((b) => (b.life -= dt) <= 0);
+      rings.releaseWhere((r) => (r.life -= dt) <= 0);
     },
 
     draw(ctx, view) {
+      for (const r of rings.active) drawRing(ctx, r, view);
+      for (const b of bolts.active) drawBolt(ctx, b, view);
       for (const p of particles.active) {
         ctx.globalAlpha = Math.min(1, (p.life / p.maxLife) * 2);
         ctx.fillStyle = p.color;
@@ -124,6 +269,8 @@ export function createEffects(settings) {
     clear() {
       particles.releaseAll();
       numbers.releaseAll();
+      bolts.releaseAll();
+      rings.releaseAll();
     },
   };
 }

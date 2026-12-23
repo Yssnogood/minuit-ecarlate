@@ -3,7 +3,6 @@
 export const COMBAT = {
   // Hero
   invulnerability: 0.5, // s after taking a hit
-  maxWeapons: 4,
 
   // Enemy health grows over time: hp × (1 + hpGrowthPerMinute × minutes)
   hpGrowthPerMinute: 0.12,

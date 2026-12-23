@@ -67,3 +67,29 @@ test('Lys: the anchor sits right under the feet', () => {
     assert.equal(bottom, lys.anchor.y, id);
   }
 });
+
+test('icons are 16 × 16 and exist for every weapon and passive', async () => {
+  const { iconSprite, iconIds } = await import('../../src/sprites/index.js');
+  const { WEAPONS } = await import('../../src/data/weapons.js');
+  const { PASSIVES } = await import('../../src/data/passives.js');
+  for (const id of iconIds()) {
+    const image = iconSprite(id);
+    assert.equal(image.width, 16, id);
+    assert.equal(image.height, 16, id);
+  }
+  for (const def of [...Object.values(WEAPONS), ...Object.values(PASSIVES)]) assert.ok(iconSprite(def.icon), def.id);
+  assert.ok(iconSprite('heal'));
+});
+
+test('projectiles are pre-rotated in 16 directions without new colours', async () => {
+  const { projectileSprite } = await import('../../src/sprites/index.js');
+  const dagger = projectileSprite('frostDagger');
+  assert.equal(dagger.frames.length, 16);
+  const colours = (img) => {
+    const set = new Set();
+    for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3]) set.add(img.data.slice(i, i + 4).join());
+    return set;
+  };
+  const straight = colours(dagger.frames[0][0]);
+  for (const c of colours(dagger.frames[3][0])) assert.ok(straight.has(c));
+});

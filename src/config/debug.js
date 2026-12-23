@@ -9,6 +9,7 @@ export const DEBUG = {
   keys: {
     hitbox: 'KeyH',
     invincible: 'KeyI',
+    levelUp: 'KeyL',
     timeScale: 'KeyT',
     style: 'KeyV',
     panel: 'Backquote', // the ² key on AZERTY

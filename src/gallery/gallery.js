@@ -8,7 +8,17 @@ import { TEXTS } from '../data/texts.js';
 import { context2d, toCanvas, toFlippedCanvas } from '../render/images.js';
 import { createAtmosphere } from '../render/passes/atmosphere.js';
 import { createGroundPass } from '../render/passes/ground.js';
-import { digitSprites, effectSprite, enemySprite, enemySpriteIds, heroSprite, heroStyles } from '../sprites/index.js';
+import {
+  digitSprites,
+  effectSprite,
+  enemySprite,
+  enemySpriteIds,
+  heroSprite,
+  heroStyles,
+  iconIds,
+  iconSprite,
+  projectileSprite,
+} from '../sprites/index.js';
 import { frameIndex } from '../sprites/lib/character.js';
 import { DETAILS, PROPS, SHADOW } from '../sprites/world/props.js';
 
@@ -26,6 +36,8 @@ document.querySelector('[data-text="choose"]').textContent = T.choose;
 document.querySelector('[data-text="background"]').textContent = T.background;
 document.querySelector('[data-text="props"]').textContent = T.props;
 document.querySelector('[data-text="enemies"]').textContent = T.enemies;
+document.querySelector('[data-text="icons"]').textContent = T.icons;
+document.querySelector('[data-text="projectiles"]').textContent = T.projectiles;
 document.querySelector('[data-text="inContext"]').textContent = T.inContext;
 
 /** Canvas enlarged by an integer factor, without smoothing. */
@@ -169,17 +181,49 @@ for (const id of enemySpriteIds()) {
   const orb = effectSprite('lightOrb');
   const c = pixelCanvas(orb.width, orb.height, 8);
   drawScaled(c.ctx, orb, 8);
-  enemies.append(figure(c.canvas, TEXTS.weapons.lightOrbs));
-  for (const style of ['normal', 'crit', 'hurt']) {
+  enemies.append(figure(c.canvas, TEXTS.weapons.lightOrbs.name));
+  for (const style of ['normal', 'crit', 'hurt', 'heal', 'xp']) {
     const digits = digitSprites(style);
-    const text = '1234567890';
+    const text = style === 'xp' ? 'NV 12' : style === 'heal' ? '+30' : '1234567890';
     const c2 = pixelCanvas(text.length * 4 + 1, 7, 5);
     let x = 0;
     for (const ch of text) {
-      c2.ctx.drawImage(toCanvas(digits[ch]), x * 5, 0, digits[ch].width * 5, digits[ch].height * 5);
-      x += 4;
+      if (ch !== ' ') c2.ctx.drawImage(toCanvas(digits[ch]), x * 5, 0, digits[ch].width * 5, digits[ch].height * 5);
+      x += ch === ' ' ? 3 : digits[ch].width - 1;
     }
     enemies.append(figure(c2.canvas, T.digits[style]));
+  }
+}
+
+// ─── Icons, projectiles, gems ───────────────────────────────────────────────
+
+{
+  const names = { ...TEXTS.weapons, ...TEXTS.passives, heal: TEXTS.levelUp.heal };
+  const icons = document.getElementById('icons');
+  for (const id of iconIds()) {
+    const image = iconSprite(id);
+    const c = pixelCanvas(16, 16, 4);
+    drawScaled(c.ctx, image, 4);
+    icons.append(figure(c.canvas, names[id]?.name ?? id));
+  }
+
+  const projectiles = document.getElementById('projectiles');
+  for (const id of ['fireball', 'frostDagger']) {
+    const sprite = projectileSprite(id);
+    const size = sprite.frames[0][0].width;
+    const c = pixelCanvas(size, size, 6);
+    projectiles.append(figure(c.canvas, TEXTS.weapons[id].name));
+    // Turns slowly through the 16 pre-rotated directions.
+    animated.push((t) => {
+      const frames = sprite.frames[Math.floor(t * 2) % sprite.steps];
+      drawScaled(c.ctx, frames[Math.floor(t * 12) % frames.length], 6);
+    });
+  }
+  for (const id of ['gemSmall', 'gemMedium', 'gemLarge']) {
+    const image = effectSprite(id);
+    const c = pixelCanvas(image.width, image.height, 6);
+    drawScaled(c.ctx, image, 6);
+    projectiles.append(figure(c.canvas, T.gems[id]));
   }
 }
 

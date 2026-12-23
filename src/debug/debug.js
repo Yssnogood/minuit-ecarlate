@@ -4,6 +4,8 @@
 
 import { DEBUG } from '../config/debug.js';
 import { clearEnemies, jumpToMinute, spawnAround } from '../game/game.js';
+import { applyChoice } from '../game/progression/upgrades.js';
+import { addXp } from '../game/progression/xp.js';
 import { createDebugPanel } from './panel.js';
 
 /**
@@ -14,11 +16,12 @@ import { createDebugPanel } from './panel.js';
  * @param {object} options.input
  * @param {object} options.texts        data/texts.js
  * @param {string[]} options.enemyIds   enemy types that can be spawned
+ * @param {Array<{kind: string, id: string, name: string}>} options.items weapons and passives to give
  * @param {string[]} options.styles     hero sprite styles
  * @param {string} options.style        current style
  * @param {(style: string) => void} options.onStyleChange persists the choice
  */
-export function installDebug({ root, app, renderer, input, texts, enemyIds, styles, style, onStyleChange }) {
+export function installDebug({ root, app, renderer, input, texts, enemyIds, items, styles, style, onStyleChange }) {
   // Settings that outlive a run: re-applied to each new game after a restart.
   const state = { style, speedMultiplier: 1, invincible: false, spawning: true };
   let panel = null;
@@ -83,6 +86,23 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, styl
       clearEnemies(game());
       app.requestRender();
     },
+    /** Exactly enough XP for the next level: the level-up screen opens. */
+    levelUp() {
+      const g = game();
+      if (g.over) return;
+      addXp(g, (g.progress.next - g.progress.xp) / g.xpMultiplier);
+    },
+    /** Adds a weapon or passive, or raises it one level if already owned. */
+    give(kind, id) {
+      const g = game();
+      const owned = (kind === 'weapon' ? g.powers : g.passives).find((p) => p.def.id === id);
+      const max = kind === 'weapon' ? g.rules.progression.maxWeaponLevel : g.rules.passives[id].maxLevel;
+      const full = kind === 'weapon' ? g.powers.length >= g.rules.progression.maxWeapons : g.passives.length >= g.rules.progression.maxPassives;
+      if ((owned && owned.level >= max) || (!owned && full)) return;
+      g.progress.pending++; // applyChoice consumes one
+      applyChoice(g, { kind, id, level: owned ? owned.level + 1 : 1 });
+      app.requestRender();
+    },
   };
 
   const initialGame = game();
@@ -90,6 +110,7 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, styl
     texts: texts.debug,
     styleNames: Object.fromEntries(styles.map((id) => [id, texts.lysStyles[id]?.name ?? id])),
     enemyNames: Object.fromEntries(enemyIds.map((id) => [id, texts.enemies[id] ?? id])),
+    items,
     spawnCounts: DEBUG.spawnCounts,
     timeScales: DEBUG.timeScales,
     speedMultipliers: DEBUG.speedMultipliers,
@@ -104,6 +125,7 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, styl
   input.keyboard.onPress((code) => {
     if (code === keys.hitbox) actions.setHitbox(!app.renderOptions.hitbox);
     else if (code === keys.invincible) actions.setInvincible(!state.invincible);
+    else if (code === keys.levelUp) actions.levelUp();
     else if (code === keys.timeScale) actions.setTimeScale(cycle(DEBUG.timeScales, app.timeScale));
     else if (code === keys.style) actions.setStyle(cycle(styles, state.style));
     else if (code === keys.panel) panel.toggle();
@@ -128,4 +150,5 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, styl
 
   // Handy from the browser console.
   window.__app = app;
+  window.__debug = actions;
 }

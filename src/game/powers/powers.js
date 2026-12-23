@@ -3,10 +3,20 @@
 // module decides how it moves and hits, its element how hits behave, its
 // modifiers what happens around them. The V2 power creator builds on this.
 
+import { arc } from './shapes/arc.js';
+import { beam } from './shapes/beam.js';
 import { orbit } from './shapes/orbit.js';
+import { projectile } from './shapes/projectile.js';
+import { zone } from './shapes/zone.js';
 
-/** Shape modules by id. Each exposes init(power) and update(power, game, dt). */
-export const SHAPES = { orbit };
+/**
+ * Shape modules by id. Each exposes:
+ *   init(power)                 sets up power.state
+ *   update(power, game, dt)     casts and hits, once per power per step
+ *   step?(game, dt)             once per step for the whole shape (moves the
+ *                               projectiles or zones shared by every power)
+ */
+export const SHAPES = { orbit, arc, projectile, zone, beam };
 
 /** Stats of a weapon at a given level (1 to 1 + levels.length). */
 export function resolveStats(def, level) {
@@ -22,7 +32,7 @@ export function resolveStats(def, level) {
 export function addPower(game, def, level = 1) {
   const shape = SHAPES[def.shape];
   if (!shape) throw new Error(`Unknown power shape "${def.shape}"`);
-  if (game.powers.length >= game.rules.combat.maxWeapons) throw new Error('Too many weapons');
+  if (game.powers.length >= game.rules.progression.maxWeapons) throw new Error('Too many weapons');
   const power = {
     def,
     level,
@@ -35,6 +45,13 @@ export function addPower(game, def, level = 1) {
   return power;
 }
 
+/** Raises a power by one level, keeping its state (cooldown, angle…). */
+export function levelUpPower(power) {
+  power.level = Math.min(power.level + 1, power.def.levels.length + 1);
+  power.stats = resolveStats(power.def, power.level);
+}
+
 export function updatePowers(game, dt) {
   for (const power of game.powers) SHAPES[power.def.shape].update(power, game, dt);
+  for (const id in SHAPES) SHAPES[id].step?.(game, dt);
 }

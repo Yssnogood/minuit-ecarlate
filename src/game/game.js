@@ -4,10 +4,16 @@
 import { createRng } from '../core/rng.js';
 import { createSpatialGrid } from '../core/spatial-grid.js';
 import { updateContacts } from './combat/contact.js';
+import { updateStatus } from './combat/status.js';
 import { createEnemyPool, separateEnemies, spawnEnemy, updateEnemies } from './enemies/enemies.js';
 import { recycleFarEnemies, updateSpawner } from './enemies/spawner.js';
 import { createPlayer, updatePlayer } from './player/player.js';
+import { refreshHeroStats } from './player/stats.js';
+import { createGemPool, updateGems } from './progression/gems.js';
+import { createProgress } from './progression/xp.js';
 import { addPower, updatePowers } from './powers/powers.js';
+import { createProjectilePool } from './powers/shapes/projectile.js';
+import { createZonePool } from './powers/shapes/zone.js';
 
 /**
  * Everything a run needs from data/ and config/, passed in so game/ never
@@ -18,7 +24,9 @@ import { addPower, updatePowers } from './powers/powers.js';
  * @property {object} combat    data/combat.js
  * @property {object} enemies   data/enemies.js
  * @property {object} weapons   data/weapons.js
+ * @property {object} passives  data/passives.js
  * @property {object} elements  data/elements.js
+ * @property {object} progression data/progression.js
  * @property {Array}  waves     data/waves.js
  */
 
@@ -43,9 +51,17 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Enemies spawn just beyond it.
     view: { halfWidth: 240, halfHeight: 135 },
     player: createPlayer(character, 0, 0),
+    trait: character.trait ?? null,
     enemies: createEnemyPool(),
+    nextUid: 0,
     grid: createSpatialGrid(rules.combat.spawn.gridCellSize),
-    powers: [],
+    powers: [], // weapons, in the order they were gained
+    passives: [], // { def, level }
+    projectiles: createProjectilePool(),
+    zones: createZonePool(),
+    gems: createGemPool(),
+    progress: createProgress(rules.progression.xpCurve, rules.progression.rerolls),
+    xpMultiplier: 1, // the Blood Moon doubles it (milestone 4)
     // Things that happened during the last steps, for the renderer and audio.
     // Whoever consumes them clears the array.
     events: [],
@@ -53,6 +69,7 @@ export function createGame({ seed, character, rules, spawning = true }) {
     scratch: { near: [] }, // reusable query buffer
   };
   addPower(game, rules.weapons[character.startWeapon]);
+  refreshHeroStats(game.player, game.passives);
   return game;
 }
 
@@ -74,9 +91,11 @@ export function updateGame(game, direction, dt) {
   rebuildGrid(game);
   separateEnemies(game, dt);
   updatePowers(game, dt);
+  updateStatus(game, dt);
   updateContacts(game);
 
   game.enemies.releaseWhere((e) => e.dead);
+  updateGems(game, dt);
   recycleFarEnemies(game);
 }
 

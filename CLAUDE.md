@@ -28,16 +28,17 @@ src/
     world/            la plaine
     enemies/          ennemis et apparition des vagues
     combat/           dégâts, contacts
-    powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite…)
-                      (puis : progression/, boss/)
+    powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon)
+    progression/      gemmes d'XP, niveaux, choix d'amélioration
+                      (puis : boss/)
   render/             caméra, zoom entier, orchestration du rendu
-    passes/           une couche visuelle par fichier : sol, entités, pouvoirs, effets, atmosphère (puis : HUD)
+    passes/           une couche visuelle par fichier : sol, gemmes, entités, pouvoirs, effets, atmosphère, HUD
   sprites/            pixel art dessiné en code
     lib/              outils : grilles, calques, contours, animations
-    heroes/ enemies/ fx/ world/   les dessins (puis : icons/)
+    heroes/ enemies/ fx/ icons/ world/   les dessins
     index.js          registre : le reste du code demande un sprite par identifiant
   input/              clavier, tactile
-  ui/                 interface HTML : pause, fin de partie, aide (puis : menus, choix d'amélioration)
+  ui/                 interface HTML : pause, choix d'amélioration, fin de partie, aide (puis : menus)
   audio/              sons générés avec Web Audio (à venir)
   debug/              mode debug, chargé seulement avec ?debug=1
   gallery/            script de sprites.html

@@ -9,6 +9,10 @@ export const CONTROLS = {
     right: ['KeyD', 'ArrowRight'],
     pause: ['Escape', 'KeyP'],
     restart: ['Enter', 'NumpadEnter', 'Space'], // on the game over screen
+    // Level-up screen
+    choose: ['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'],
+    confirm: ['Enter', 'NumpadEnter', 'Space'],
+    reroll: ['KeyR'],
   },
 
   touch: {
