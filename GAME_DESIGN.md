@@ -37,11 +37,11 @@ L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
 |---|---|---|---|---|
 | **Lys**, apprentie prêtresse | 100 | 60 | Orbes de lumière | Récupère 1 PV toutes les 12 gemmes ramassées |
 | **Kaen**, épéiste renarde | 80 | 72 | Lame du renard | 15 % de critiques (x2), contre 5 % pour les autres |
-| **Mira**, sorcière maladroite | 90 | 52 | Boule de feu | +20 % de taille de zone |
+| **Mira**, sorcière de minuit | 90 | 52 | Boule de feu | +20 % de taille de zone |
 
 - **Lys :** cheveux blonds pâles, robe blanche et or, bâton trop grand pour elle
 - **Kaen :** renarde blanche, mi-samouraï mi-ninja : cheveux, oreilles et queue blancs (pointe azur), bandeau azur aux longs pans, kimono blanc à col azur, hakama azur, katana à poignée tressée
-- **Mira :** cheveux violets, énorme chapeau qui lui tombe sur les yeux, cape verte
+- **Mira :** sorcière élégante en noir et rouge : longs cheveux noirs, grand chapeau noir à ruban cramoisi et rose rouge, cape cramoisie à col haut, robe noire à ceinture rouge, bottes à talons, baguette noire à gemme rouge. Sûre d'elle, même si ses potions ratent encore
 
 - Les trois persos partagent la même base chibi (tête, pieds, rythme de marche), dans le style « chibi net » retenu au jalon 6.
 - Le bonus de zone de Mira s'applique à toutes les zones d'effet : explosion de la Boule de feu, flaques d'Eau bénite, portée de la Lame du renard, rayon et taille des Orbes.
