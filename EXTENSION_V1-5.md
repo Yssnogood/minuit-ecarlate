@@ -1,0 +1,228 @@
+# Minuit Écarlate : extension V1.5
+
+Complète `GAME_DESIGN.md`. La V1 (jalons 1 à 6) est terminée : la V1.5 couvre les jalons 7 à 12.
+Les chiffres sont des valeurs de départ. Si l'équilibrage de la V1 a changé depuis, adapte-les en gardant les proportions.
+Ceux qui manquent (niveaux 2 à 5 des nouvelles armes, portées, rayons, poison) sont fixés pendant le jalon concerné, puis notés ici.
+
+## 1. Règles des nouvelles armes
+
+- Chaque perso a ses **armes exclusives**, jamais proposées aux autres : 3 nouvelles armes (4 pour Mira).
+- **Pot commun** pour tous : les 6 armes de la V1 (Orbes de lumière, Lame du renard, Boule de feu, Dague de givre, Eau bénite, Éclair). Chaque perso commence avec la sienne, et les armes de départ des deux autres lui restent accessibles.
+- Le poison est réservé à Mira. C'est voulu : tous les persos n'ont pas accès à toutes les réactions.
+- La limite est de 4 armes par partie, avec 5 niveaux chacune. Un **5e emplacement** se débloque en battant le boss de la Lune de sang (section 4).
+- Tant que le joueur n'a aucune arme exclusive, l'un des 3 choix de montée de niveau en propose une (si un emplacement est libre).
+- Une arme peut avoir **plusieurs éléments** (nécessaire pour les bonus des lieux).
+- Les objets passifs s'appliquent aux nouvelles armes comme aux anciennes. Pour Pas de l'ombre, le Sablier réduit la distance entre deux entailles. Le bonus de zone de Mira agrandit toutes les zones, ondes et explosions.
+- Les dégâts des réactions, des flaques et des explosions profitent du Rosaire et du pacte de l'Autel de sang, comme ceux des armes.
+
+### Lys : lumière
+
+| Arme | Forme | Dégâts | Cadence | Effet |
+|---|---|---|---|---|
+| Pluie d'étoiles | Zone | 14 | 2,2 s | 3 étoiles visent les groupes les plus denses |
+| Cloche sacrée | Zone autour d'elle | 10 | 3,0 s | Onde de 70 px, fort recul |
+| Rayon d'aube | Rayon | 5 par touche | 6,0 s | Balaie un demi-tour en 2 s, touche toutes les 0,25 s |
+
+### Kaen : lames
+
+| Arme | Forme | Élément | Dégâts | Cadence | Effet |
+|---|---|---|---|---|---|
+| Kunaïs | Projectile | Physique | 7 | 1,1 s | 5 en éventail, +10 % de critique |
+| Pas de l'ombre | Zone | Physique | 9 | Tous les 40 px parcourus | Entaille au sol pendant 1 s |
+| Feux follets | Projectile | Feu | 8 | 1,8 s | 2 flammes bleues à tête chercheuse |
+
+### Mira : éléments
+
+| Arme | Forme | Élément | Dégâts | Cadence | Effet |
+|---|---|---|---|---|---|
+| Blizzard | Zone, 3 s | Glace | 4 toutes les 0,5 s | 4,5 s | Gèle 1 s après 2 s passées dedans |
+| Nuage grognon | Rayon vertical | Foudre | 16 | 1,4 s | La suit, foudroie un ennemi au hasard à moins de 110 px |
+| Potion ratée | Projectile + explosion | Aléatoire | 18 | 2,0 s | Feu, glace, foudre ou poison, selon la couleur de la fiole |
+| Fiole de poison | Zone, 3 s | Poison | 3 toutes les 0,5 s | 3,2 s | Ajoute 1 charge de poison par touche |
+
+Le gel ne fonctionne pas sur les boss, les élites ni le Coffre mordeur : ils sont seulement ralentis.
+
+## 2. Réactions entre éléments
+
+| Réaction | Déclencheur | Effet |
+|---|---|---|
+| **Choc thermique** | Feu sur un ennemi ralenti ou gelé, ou glace sur un ennemi en feu | Ce coup fait x2, les deux effets disparaissent |
+| **Conduction** | Foudre sur un ennemi ralenti ou gelé | L'éclair saute sur 6 ennemis ralentis ou gelés à moins de 80 px, à 60 % des dégâts |
+| **Explosion toxique** | Feu sur un ennemi empoisonné | Explosion de 40 px, 10 dégâts par charge de poison, le poison disparaît |
+
+- **Seuls les coups directs déclenchent une réaction.** La brûlure, le poison et les coups répétés des zones (Blizzard, Fiole de poison, flaques) posent les états, mais n'en déclenchent pas. Sinon, chaque coup de 4 dégâts du Blizzard effacerait les brûlures en continu, et le duo feu et glace deviendrait mauvais.
+- Délai de 1 s par ennemi entre deux réactions.
+- Une réaction ne peut pas en déclencher une autre, pour éviter les chaînes infinies.
+- Chaque réaction a son effet visuel et son bruitage. Son nom s'affiche la première fois qu'elle se produit dans une partie.
+
+### Sainte colère (bonus de la lumière)
+
+Ce n'est pas une réaction : il n'y a ni déclencheur ni délai. Pendant la Lune de sang, la lumière fait **+30 % de dégâts sur tous les ennemis**. Ce bonus se cumule avec le bonus de la lumière contre les vampires : x1,25 puis x1,3 sur une chauve-souris.
+
+### Lisibilité des états
+
+On doit pouvoir viser une réaction, donc voir l'état de chaque ennemi :
+
+- **Ralenti :** teinte bleu pâle
+- **Gelé :** bleu glacé uni, immobile
+- **En feu :** teinte orange qui scintille
+- **Empoisonné :** teinte verte qui pulse
+- **Réaction :** l'ennemi clignote dans la couleur de la réaction au moment où elle se déclenche
+
+Les teintes sont calculées une fois par sprite, comme le flash blanc, pour ne rien coûter pendant la partie.
+
+## 3. Nouveaux ennemis
+
+| Ennemi | PV | Vitesse | Dégâts | XP | Dès |
+|---|---|---|---|---|---|
+| Gelée de sang | 24 | 26 | 8 | 2 | 1:30 |
+| Gargouille | 60 | 48 | 14 | 4 | 2:00 |
+| Nécromancien | 45 | 24 | 8 | 5 | 3:00 |
+| Coffre mordeur | 120 | 50 | 18 | 10 | 3:00 |
+| Spectre | 18 | 45 | 12 | 3 | 5:00 |
+| Armure hantée | 50 | 20 | 14 | 4 | 6:00 |
+
+- **Gelée de sang :** se divise en 2 petites (10 PV, vitesse 40, 5 dégâts, 1 XP), qui ne se divisent plus.
+- **Gargouille :** ressemble aux statues de gargouille ajoutées au décor, qui, elles, ne bougent jamais. Elle apparaît sur le chemin du joueur et s'anime à 70 px, avec un signal de 0,5 s, ou dès qu'on la frappe.
+- **Nécromancien :** garde ses distances et relève jusqu'à 3 goules mortes toutes les 5 s. Les relevées ne donnent **pas d'XP**. 2 nécromanciens maximum à l'écran.
+- **Coffre mordeur :** faux coffre, 1 par partie. Comme un vrai, il est signalé par une flèche dorée quand il est hors de l'écran : c'est le piège. Un détail le trahit (il cligne des yeux de temps en temps). Avance par bonds et lâche un vrai coffre.
+- **Spectre :** intouchable et transparent, se matérialise 1,2 s pour attaquer. Les armes à visée automatique l'ignorent tant qu'il est intouchable.
+- **Armure hantée :** les projectiles et les arcs qui la frappent de face ne font que **20 % de leurs dégâts**, avec un tintement métallique. Elle tourne lentement : en la contournant, on peut la frapper de dos à plein. Les zones, orbites et rayons passent toujours. Aucun build ne reste ainsi bloqué face à elle, même un Kaen tout en lames.
+
+Ces ennemis **remplacent** une partie des apparitions, ils ne s'ajoutent pas au total prévu par vague.
+
+## 4. Boss de la Lune de sang : Vorgath, la Bête lunaire
+
+Un loup-garou géant enchaîné, présent **uniquement pendant la Lune de sang**. Boss optionnel : on peut l'éviter et finir la partie normalement.
+
+| PV | Vitesse | Dégâts | XP | Taille |
+|---|---|---|---|---|
+| 1 800 (sans multiplicateur de temps) | 48 (sans le bonus de la Lune) | 18 | 40 | 64 x 64 |
+
+### Déroulé
+
+- **5:00 :** hurlement, il arrive avec la Lune de sang. Sa barre de vie s'affiche **en bas de l'écran**, au même endroit que celle de la Comtesse, avec le temps restant. Le haut est déjà pris par la barre d'XP et l'horloge.
+- **Tant qu'il est là :** le nombre d'ennemis visés à l'écran est multiplié par 0,72, soit environ 270 au lieu de 375, pour garder le combat lisible.
+- **6:45 :** ses chaînes brillent et le compte à rebours clignote.
+- **7:00 :** la Lune part, et lui aussi. Il disparaît dans la brume, sans récompense.
+- Il poursuit le joueur sans arrêt et réapparaît près de lui s'il est trop loin. Il ne récupère jamais de PV.
+- Il a son propre thème musical, qui remplace celui de la Lune de sang tant qu'il est là.
+
+### Attaques, toutes annoncées
+
+1. **Bond :** un cercle rouge montre le point de chute pendant 0,8 s, puis onde de choc
+2. **Chaînes :** il les fait tournoyer autour de lui, il faut s'éloigner
+3. **Hurlement :** invoque 4 loups-garous. Seulement sous 50 % de PV, toutes les 20 s au maximum
+
+Après chaque bond, il reste immobile 1,2 s : c'est le moment pour l'attaquer.
+
+### Récompense
+
+- **5e emplacement d'arme** jusqu'à la fin de la partie.
+- Un choix immédiat entre 3 armes que le joueur n'a pas encore, pour en profiter tout de suite.
+- Dans le HUD, le 5e emplacement est visible dès le début, verrouillé par une lune rouge.
+- Une marque « Vorgath vaincu » s'ajoute au record du perso la première fois qu'il le bat.
+
+### Équilibrage
+
+Objectif : le battre environ **une fois sur trois** avec une bonne partie en cours, et rarement lors des premières. S'il meurt trop vite ou jamais, ajuster d'abord ses PV.
+
+## 5. Lieux à explorer
+
+### Fonctionnement
+
+1. Trois lieux par partie, à une distance de 900 à 1 300 px du départ, dans trois directions différentes.
+2. À partir de 1:00, une petite icône au bord de l'écran indique leur direction.
+3. Quatre **chevaliers de pierre** montent la garde autour de chaque lieu, immobiles comme des statues. Entrer dans le cercle lance le **rituel** : les chevaliers s'animent et attaquent. Le rituel se termine quand on a passé 6 s dans le cercle (sortir le met en pause) **et** détruit les 4 chevaliers.
+4. Le jeu se met en pause et affiche le bonus **et** le malus. Le joueur accepte ou refuse.
+5. Chaque lieu ne sert qu'une fois, et son effet dure jusqu'à la fin de la partie.
+
+**Chevalier de pierre :** 80 PV (multipliés par le temps comme les autres ennemis), vitesse 20, 14 dégâts, 5 XP, impossible à repousser. Il lâche des éclats de pierre en mourant. Les vagues normales continuent pendant le rituel.
+
+**Règle des affinités :** chaque perso a un lieu à lui, avec un bonus plus fort et **sans malus**. Les deux autres donnent un bonus avec un malus.
+
+Le malus est toujours affiché avant de choisir. Aucune mauvaise surprise.
+
+### Église en ruine (affinité : Lys)
+
+| Perso | Bonus | Malus |
+|---|---|---|
+| **Lys** | *Grâce* : +2 orbes, soin toutes les 8 gemmes au lieu de 12 | Aucun |
+| **Kaen** | *Lame bénie* : la Lame du renard gagne l'élément lumière | -15 PV max |
+| **Mira** | *Cierges* : les Boules de feu laissent une flaque de lumière pendant 2 s (4 dégâts toutes les 0,5 s) | -8 % de vitesse |
+
+### Forge détruite (affinité : Kaen)
+
+| Perso | Bonus | Malus |
+|---|---|---|
+| **Kaen** | *Double lame* : chaque coup de la Lame du renard frappe deux fois, en croix, et fait +20 % de dégâts | Aucun |
+| **Lys** | *Orbes d'acier* : +40 % de dégâts des orbes, avec un recul | -8 % de vitesse |
+| **Mira** | *Chaudron blindé* : -3 dégâts reçus par coup (minimum 1) | +10 % de temps de recharge |
+
+La Lame du renard frappe déjà derrière elle à partir du niveau 3 : la Double lame apporte donc un second coup au lieu d'une frappe arrière, pour rester utile à tous les niveaux.
+
+### Boutique d'alchimie (affinité : Mira)
+
+| Perso | Bonus | Malus |
+|---|---|---|
+| **Mira** | *Double dose* : chaque Boule de feu en lance une 2e, d'un élément aléatoire | Aucun |
+| **Lys** | *Eau de jouvence* : ressuscite une fois, à 30 % des PV | -10 % de dégâts |
+| **Kaen** | *Huile de flamme* : la Lame du renard gagne l'élément feu | +2 dégâts reçus par coup |
+
+Les bonus de Lys et de Mira touchent les Orbes ou les Boules de feu, même s'ils ont été pris par un autre perso que celui de départ : ils s'appliquent à l'arme si le joueur la possède.
+
+### Autel de sang (lieu secret, tous les persos)
+
+- Apparaît près du joueur **uniquement pendant la Lune de sang**, puis disparaît.
+- Pas de rituel, juste le choix.
+- Prendre le pacte aide à battre Vorgath à temps, mais le combat devient plus dangereux.
+- **Pacte :** +30 % de dégâts jusqu'à l'aube, mais -30 % de PV max, et la Comtesse a +20 % de PV.
+
+### Visuel
+
+- Environ 96 x 96, visibles de loin grâce à une lumière propre : dorée pour l'église, orange pour la forge, verte pour l'alchimie, rouge pour l'autel.
+- Éteints une fois utilisés.
+- Les bonus actifs apparaissent dans le HUD et sur l'écran de fin.
+
+## 6. Interface et son
+
+- **Grimoire :** une page accessible depuis l'écran titre, qui liste les réactions découvertes, avec leur déclencheur et leur effet. Celles qu'on n'a pas encore vues apparaissent en « ??? » avec un indice. Sauvegardé dans le navigateur.
+- **Écran de fin :** en plus des statistiques actuelles, les réactions déclenchées (nombre par réaction), Vorgath vaincu ou non, et les bonus de lieux pris.
+- **Sons :** un bruitage par réaction, le hurlement et le thème de Vorgath, une ambiance pour le rituel, le réveil des gargouilles et des chevaliers, le tintement de l'Armure hantée.
+- **Records :** la marque « Vorgath vaincu » apparaît sur la fiche du perso, à l'écran de choix.
+- **Aide :** le premier lancement explique en plus les réactions, la première fois qu'un ennemi change de teinte.
+
+## 7. Jalons
+
+Le mode debug s'enrichit à chaque jalon : donner une arme, forcer un état ou une réaction, faire apparaître chaque nouvel ennemi ou Vorgath, débloquer le 5e emplacement, se téléporter à un lieu.
+
+### Jalon 7 : réactions
+Armes exclusives et pot commun, armes à plusieurs éléments, gel et poison, les 3 réactions et la Sainte colère, les teintes d'état, les 4 armes de Mira (elle a accès à tous les éléments : c'est le meilleur terrain d'essai).
+**Fini quand :** on comprend quand une réaction se déclenche, et Mira a au moins deux façons de jouer viables.
+
+### Jalon 8 : arsenal
+Les 3 armes de Lys et les 3 de Kaen.
+**Fini quand :** chaque perso a au moins deux façons de jouer viables.
+
+### Jalon 9 : ennemis
+Les 6 nouveaux ennemis intégrés aux vagues, et les statues de gargouille du décor.
+**Fini quand :** chaque ennemi se reconnaît tout de suite et oblige à jouer autrement, toujours à 60 FPS avec 400 ennemis.
+
+### Jalon 10 : Vorgath
+Le boss de la Lune de sang, son thème, le 5e emplacement d'arme. Réutiliser le système de boss de la Comtesse.
+**Fini quand :** Vorgath part bien avec la Lune, et il est battu environ une fois sur trois en simulation avec un bon build.
+
+### Jalon 11 : lieux
+Les 3 lieux, les chevaliers de pierre et les rituels, les 9 bonus et l'Autel de sang.
+**Fini quand :** faire le détour vaut le coup, sans être obligatoire pour gagner.
+
+### Jalon 12 : équilibrage et finitions
+Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin complet, la marque « Vorgath vaincu », l'aide mise à jour.
+**Fini quand :** chaque perso peut gagner, aucun build ne domine nettement, et l'écran reste lisible pendant la Lune de sang.
+
+## 8. À surveiller
+
+- **Jeu devenu trop facile :** après chaque jalon, refaire une partie avec chaque perso.
+- **Écran illisible :** si on ne voit plus les projectiles ennemis, rendre les effets du joueur plus transparents.
+- **Potion ratée et Double dose :** le hasard doit rester amusant, aucun élément ne doit être inutile.
+- **Teintes d'état :** elles ne doivent jamais se confondre avec le rouge vif des projectiles ennemis ni avec le contour doré des élites.
