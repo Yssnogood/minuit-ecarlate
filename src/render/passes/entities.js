@@ -35,7 +35,9 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
     const facing = entity.pose === 'spin' ? (Math.floor(entity.animTime * 10) % 2 ? 1 : -1) : entity.facing;
     const right = facing >= 0;
     const anchorX = right ? sprite.anchor.x : sprite.size - sprite.anchor.x;
+    if (item.alpha < 1) ctx.globalAlpha = item.alpha;
     ctx.drawImage(right ? toCanvas(image) : toFlippedCanvas(image), x - anchorX, y - sprite.anchor.y);
+    ctx.globalAlpha = 1;
   }
 
   return {
@@ -55,11 +57,12 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
      * @param {string} [options.shadow]   'normal', 'small', 'large' or 'none'
      * @param {boolean} [options.hidden]  keep the shadow, skip the sprite (blink)
      * @param {boolean} [options.front]   always drawn over the others (the hero)
+     * @param {number} [options.alpha]    opacity (a spectre drifting out of reach)
      */
     addActor(entity, sprite, x, y, options) {
       const index = actors.length;
       if (!actorItems[index]) {
-        actorItems[index] = { isActor: true, entity: null, sprite: null, x: 0, y: 0, flash: false, shadow: 'normal', hidden: false, front: false };
+        actorItems[index] = { isActor: true, entity: null, sprite: null, x: 0, y: 0, flash: false, shadow: 'normal', hidden: false, front: false, alpha: 1 };
       }
       const item = actorItems[index];
       item.entity = entity;
@@ -70,6 +73,7 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
       item.shadow = options?.shadow ?? 'normal';
       item.hidden = options?.hidden ?? false;
       item.front = options?.front ?? false;
+      item.alpha = options?.alpha ?? 1;
       actors.push(item);
     },
 
