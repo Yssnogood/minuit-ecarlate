@@ -1,5 +1,6 @@
 // Short-lived visual feedback driven by game events: death particles, hit
-// sparks, floating numbers, lightning bolts, explosions, splashes. Pure
+// sparks, floating numbers, lightning bolts, explosions, splashes, charge
+// dust, chests. Pure
 // decoration, owned by the renderer, so it never affects the simulation.
 
 import { createPool } from '../../core/pool.js';
@@ -9,7 +10,12 @@ import { toCanvas } from '../images.js';
 const DEATH_COLORS = {
   bat: ['#54204a', '#7d2f4f', '#2a1430', '#ff8fb0'],
   ghoul: ['#78728f', '#a39db5', '#54204a', '#c6ff5a'],
+  acolyte: ['#4a0d22', '#7a1832', '#eadcef', '#ff4d6a'],
+  werewolf: ['#251c2e', '#463a52', '#6b5c78', '#ffd23f'],
 };
+const ELITE_COLORS = ['#ffd166', '#fff3c4', '#d9a84e', '#ffffff'];
+const DUST_COLORS = ['#5a5470', '#3d3852', '#8a8399'];
+const CHEST_COLORS = ['#ffd166', '#fff3c4', '#d9a84e', '#5ce1e6'];
 const SPARK_COLORS = ['#fff3c4', '#ffd166'];
 const HERO_DEATH_COLORS = ['#fff3c4', '#ffd166', '#b3122f', '#e0405e'];
 const FIRE_COLORS = ['#ff8a3d', '#ffd166', '#c2410c', '#fff3c4'];
@@ -189,7 +195,21 @@ export function createEffects(settings) {
             if (settings.damageNumbers) addNumber(e.x, e.y - 4, String(e.value), e.crit ? 'crit' : 'normal');
             break;
           case 'kill':
-            burst(e.x, e.y - 6, 9, DEATH_COLORS[e.enemy] ?? DEATH_COLORS.ghoul, 55, 0.5);
+            if (e.elite) {
+              burst(e.x, e.y - 16, 30, DEATH_COLORS[e.enemy] ?? DEATH_COLORS.ghoul, 90, 0.8);
+              burst(e.x, e.y - 16, 20, ELITE_COLORS, 70, 0.9, 0.3);
+              addRing(e.x, e.y - 8, 34, '#ffd166');
+            } else burst(e.x, e.y - 6, 9, DEATH_COLORS[e.enemy] ?? DEATH_COLORS.ghoul, 55, 0.5);
+            break;
+          case 'charge':
+            burst(e.x, e.y, 10, DUST_COLORS, 45, 0.45, 0.2);
+            break;
+          case 'chestDrop':
+            addRing(e.x, e.y - 4, 14, '#ffd166');
+            break;
+          case 'chestOpen':
+            burst(e.x, e.y - 6, 26, CHEST_COLORS, 75, 0.9, 0.3);
+            addRing(e.x, e.y - 4, 24, '#ffd166');
             break;
           case 'hurt':
             addNumber(e.x, e.y, String(e.value), 'hurt');

@@ -1,8 +1,9 @@
-// HUD drawn in the pixel buffer: XP bar along the top, level, and the
-// weapons and passive items owned, with their level as pips.
-// (The night clock comes with milestone 4; HP sits under the hero.)
+// HUD drawn in the pixel buffer: XP bar along the top, level, the weapons
+// and passive items owned with their level as pips, and the night clock
+// centred under the bar (the top right corner is the pause button's on
+// touch screens). HP sits under the hero.
 
-import { digitSprites, iconSprite } from '../../sprites/index.js';
+import { digitSprites, effectSprite, iconSprite } from '../../sprites/index.js';
 import { toCanvas } from '../images.js';
 
 const MARGIN = 4;
@@ -11,17 +12,27 @@ const ICON = 16;
 const ICON_GAP = 2;
 const PIP = 2; // px, level pip size
 
-export function createHud() {
-  const glyphs = Object.fromEntries(Object.entries(digitSprites('xp')).map(([k, v]) => [k, toCanvas(v)]));
+const glyphSet = (style) => Object.fromEntries(Object.entries(digitSprites(style)).map(([k, v]) => [k, toCanvas(v)]));
 
-  function text(ctx, string, x, y) {
+export function createHud() {
+  const glyphs = glyphSet('xp');
+  const bloodGlyphs = glyphSet('blood');
+  const clockIcons = { moon: toCanvas(effectSprite('moon')), bloodMoon: toCanvas(effectSprite('bloodMoon')), sun: toCanvas(effectSprite('sun')) };
+
+  function textWidth(string, set = glyphs) {
+    let w = 0;
+    for (const ch of string) w += ch === ' ' ? 3 : set[ch].width - 1;
+    return w + 1;
+  }
+
+  function text(ctx, string, x, y, set = glyphs) {
     for (const ch of string) {
       if (ch === ' ') {
         x += 3;
         continue;
       }
-      ctx.drawImage(glyphs[ch], x, y);
-      x += glyphs[ch].width - 1; // outlines overlap by 1 px
+      ctx.drawImage(set[ch], x, y);
+      x += set[ch].width - 1; // outlines overlap by 1 px
     }
     return x;
   }
@@ -41,6 +52,19 @@ export function createHud() {
     }
   }
 
+  /** Night clock "03:00" with a moon (red during the Blood Moon, sun at dawn). */
+  function clock(ctx, night, centre, top) {
+    const { hours, minutes, progress } = night.clock;
+    const red = night.phase === 'active' || night.phase === 'warning';
+    const set = red ? bloodGlyphs : glyphs;
+    const label = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+    const icon = progress >= 1 ? clockIcons.sun : red ? clockIcons.bloodMoon : clockIcons.moon;
+    const width = textWidth(label, set);
+    const left = Math.round(centre - (width + icon.width + 1) / 2);
+    ctx.drawImage(icon, left, top);
+    text(ctx, label, left + icon.width + 1, top + 2, set);
+  }
+
   return {
     draw(ctx, game, view) {
       const { progress } = game;
@@ -58,8 +82,9 @@ export function createHud() {
       ctx.fillStyle = '#c8fbff';
       ctx.fillRect(MARGIN, MARGIN, filled, 1);
 
-      // Level, right under the bar
+      // Level, right under the bar; the clock on the other side
       text(ctx, `NV ${progress.level}`, MARGIN - 1, MARGIN + BAR_HEIGHT + 2);
+      clock(ctx, game.night, view.width / 2, MARGIN + BAR_HEIGHT + 1);
 
       // Weapons, then passive items on a second row
       const top = MARGIN + BAR_HEIGHT + 11;

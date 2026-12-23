@@ -1,11 +1,14 @@
 // Everything that stands on the ground (decor, hero, enemies), drawn back to
-// front: what is lower on screen is drawn in front.
+// front: what is lower on screen is drawn in front. The hero is the
+// exception: she is always drawn last, so a crowd or a giant elite never
+// hides her.
 
 import { frameIndex } from '../../sprites/lib/character.js';
+import { scale } from '../../sprites/lib/pixelart.js';
 import { SHADOW, SHADOW_SMALL } from '../../sprites/world/props.js';
 import { toCanvas, toFlippedCanvas } from '../images.js';
 
-const byDepth = (a, b) => a.y - b.y || a.x - b.x;
+const byDepth = (a, b) => (a.front ? 1 : 0) - (b.front ? 1 : 0) || a.y - b.y || a.x - b.x;
 
 /**
  * @param {object} options
@@ -14,7 +17,7 @@ const byDepth = (a, b) => a.y - b.y || a.x - b.x;
  * @param {number} options.shadowOffsetY
  */
 export function createEntityPass({ ground, feel, shadowOffsetY }) {
-  const shadows = { normal: toCanvas(SHADOW), small: toCanvas(SHADOW_SMALL) };
+  const shadows = { normal: toCanvas(SHADOW), small: toCanvas(SHADOW_SMALL), large: toCanvas(scale(SHADOW, 2)) };
   const drawList = []; // reused every frame
   const actors = [];
   const actorItems = [];
@@ -23,8 +26,10 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
     const { sprite, entity } = item;
     const moving = entity.moving;
     const set = item.flash && sprite.flashAnimations ? sprite.flashAnimations : sprite.animations;
-    const animation = moving ? set.walk : set.idle;
-    const fps = moving ? feel.animation.walkFps : feel.animation.idleFps;
+    // A special pose (wind-up, charge, cast) wins over walking.
+    const posed = entity.pose ? set[entity.pose] : null;
+    const animation = posed ?? (moving ? set.walk : set.idle);
+    const fps = posed || moving ? feel.animation.walkFps : feel.animation.idleFps;
     const image = animation[frameIndex(animation, entity.animTime, fps)];
     const right = entity.facing >= 0;
     const anchorX = right ? sprite.anchor.x : sprite.size - sprite.anchor.x;
@@ -45,13 +50,14 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
      * @param {number} y
      * @param {object} [options]
      * @param {boolean} [options.flash]   draw the white hit-flash frames
-     * @param {string} [options.shadow]   'normal', 'small' or 'none'
+     * @param {string} [options.shadow]   'normal', 'small', 'large' or 'none'
      * @param {boolean} [options.hidden]  keep the shadow, skip the sprite (blink)
+     * @param {boolean} [options.front]   always drawn over the others (the hero)
      */
     addActor(entity, sprite, x, y, options) {
       const index = actors.length;
       if (!actorItems[index]) {
-        actorItems[index] = { isActor: true, entity: null, sprite: null, x: 0, y: 0, flash: false, shadow: 'normal', hidden: false };
+        actorItems[index] = { isActor: true, entity: null, sprite: null, x: 0, y: 0, flash: false, shadow: 'normal', hidden: false, front: false };
       }
       const item = actorItems[index];
       item.entity = entity;
@@ -61,6 +67,7 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
       item.flash = options?.flash ?? false;
       item.shadow = options?.shadow ?? 'normal';
       item.hidden = options?.hidden ?? false;
+      item.front = options?.front ?? false;
       actors.push(item);
     },
 
