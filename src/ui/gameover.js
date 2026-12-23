@@ -1,5 +1,5 @@
-// End of run screen, for a defeat or a victory at sunrise: run summary and a
-// one-click restart.
+// End of run screen, for a defeat or a victory at sunrise: run summary, a
+// new record if there is one, a one-click restart or a change of hero.
 
 const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
@@ -15,22 +15,29 @@ export function createGameOverScreen(root, texts) {
   const screen = root.querySelector('#gameover');
   const summary = screen.querySelector('.summary');
   const button = screen.querySelector('#restart');
+  const change = screen.querySelector('#change-hero');
+  const record = screen.querySelector('.record');
   const t = texts.gameOver;
 
   const title = screen.querySelector('h2');
   const subtitle = screen.querySelector('.subtitle');
   screen.querySelector('.help').textContent = t.help;
   button.textContent = t.restart;
+  change.textContent = t.change;
+  record.textContent = t.record;
 
-  let onRestart = null;
+  let handlers = null;
   // Enter on the focused button fires both the key handler and a click:
   // whichever comes first wins, the other finds nothing to do.
-  function restart() {
-    const callback = onRestart;
-    onRestart = null;
+  function answer(name) {
+    const callback = handlers?.[name];
+    handlers = null;
     callback?.();
   }
+  const restart = () => answer('onRestart');
+  const changeHero = () => answer('onChange');
   button.addEventListener('click', restart);
+  change.addEventListener('click', changeHero);
 
   function row(label, value) {
     const dt = document.createElement('dt');
@@ -45,18 +52,24 @@ export function createGameOverScreen(root, texts) {
       return !screen.hidden;
     },
 
-    /** Restarts if the screen is showing (keyboard shortcut). */
-    restart,
+    /** Keyboard shortcuts while the screen is showing. */
+    restart() {
+      if (document.activeElement === change) changeHero();
+      else restart();
+    },
+    changeHero,
 
     /**
-     * @param {object} result { won, bossTime, time, clock: {hours, minutes}, level, kills, damageByPower }
-     * @param {() => void} restart
+     * @param {object} result { heroName, won, bossTime, time, clock: {hours, minutes}, level, kills,
+     *                          damageByPower, newRecord }
+     * @param {{onRestart: () => void, onChange: () => void}} events
      */
-    show(result, restart) {
-      onRestart = restart;
+    show(result, events) {
+      handlers = events;
       const v = texts.victory;
       title.textContent = result.won ? v.title : t.title;
-      subtitle.textContent = result.won ? v.subtitle : t.subtitle;
+      subtitle.textContent = (result.won ? v.subtitle : t.subtitle).replace('{name}', result.heroName);
+      record.hidden = !result.newRecord;
       screen.classList.toggle('victory', !!result.won);
       summary.replaceChildren();
       row(t.time, formatTime(result.time));
@@ -79,7 +92,7 @@ export function createGameOverScreen(root, texts) {
     },
 
     hide() {
-      onRestart = null;
+      handlers = null;
       screen.classList.remove('visible');
       screen.hidden = true;
     },

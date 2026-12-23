@@ -1,9 +1,10 @@
 // The in-game scene: one run on the plain, from the first step to the hero's
 // death. When the hero levels up, the run freezes on the level-up screen
 // until a card is picked (one screen per level gained). It also turns night
-// events into banners, shows the Countess's health bar, and freezes for a
-// blink when an elite or the Countess dies. The run ends on the hero's death
-// or on the victory at sunrise.
+// events into banners and sounds, keeps the music in step with the night,
+// shows the Countess's health bar, and freezes for a blink when an elite or
+// the Countess dies. On a first run it shows a few hints, one at a time. The
+// run ends on the hero's death or on the victory at sunrise.
 
 import { createGame, updateGame } from '../../game/game.js';
 import { applyChoice, rerollChoices, rollChoices } from '../../game/progression/upgrades.js';
@@ -24,17 +25,22 @@ import { buildCards } from '../upgrade-cards.js';
  * @param {object} options.banner    ui/banner.js
  * @param {object} options.bossBar   ui/bossbar.js
  * @param {object} options.ambience  config/ambience.js (hit-stop length)
+ * @param {object} options.audio     src/audio/audio.js
+ * @param {object} options.sounds    app/sounds.js
  * @param {() => boolean} options.isTouch  whether to show touch help
- * @param {string} [options.hint]    start-up help text (first run only)
+ * @param {boolean} options.tutorial first run: show the hints
+ * @param {() => void} options.onTutorialDone the hints have all been shown
  * @param {(game: object) => void} options.onGameOver called once, a moment after death or victory
  */
 export function createPlayScene(options) {
-  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, banner, bossBar, ambience, isTouch, hint, onGameOver } =
+  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, banner, bossBar, ambience, audio, sounds, isTouch } =
     options;
+  const { tutorial, onTutorialDone, onGameOver } = options;
   const game = createGame({ seed, character, rules });
   const camera = createCamera();
   snapCamera(camera, game.player.x, game.player.y);
-  let hasMoved = false;
+  // First-run hints: moving, then what the weapons do, then the gems.
+  const hints = tutorial ? createHints() : null;
   let sinceDeath = 0;
   let reported = false;
   let choices = null; // cards on screen, or null while playing
@@ -50,6 +56,7 @@ export function createPlayScene(options) {
 
   const handlers = {
     onPick(index) {
+      audio.play('pick');
       applyChoice(game, choices[index]);
       flushEvents();
       if (game.progress.pending > 0) {
@@ -72,7 +79,48 @@ export function createPlayScene(options) {
   function openLevelUp() {
     choices = rollChoices(game);
     overlay.hideHintIn(0);
+    hints?.leveledUp();
     levelUp.show(view(), handlers);
+  }
+
+  function createHints() {
+    const t = texts.hint;
+    let step = 'move';
+    let wait = 0;
+    let leveled = false; // no need to explain gems after a level-up
+    const next = (name, seconds) => {
+      step = name;
+      wait = seconds;
+    };
+    return {
+      start() {
+        overlay.showHint(isTouch() ? t.touch : t.keyboard, feel.hint.duration);
+      },
+      update(dt) {
+        wait -= dt;
+        if (step === 'move' && game.player.moving) {
+          overlay.hideHintIn(feel.hint.fadeAfterMove);
+          next('weapons', feel.hint.fadeAfterMove + feel.hint.gap);
+        } else if (step === 'weapons' && wait <= 0) {
+          overlay.showHint(t.weapons, feel.hint.step);
+          next('gems', feel.hint.step + feel.hint.gap);
+        } else if (step === 'gems' && wait <= 0) {
+          if (leveled) next('done', 0);
+          else {
+            overlay.showHint(t.gems, feel.hint.step);
+            next('done', feel.hint.step);
+          }
+        } else if (step === 'done' && wait <= 0) this.finish();
+      },
+      leveledUp() {
+        leveled = true;
+      },
+      finish() {
+        if (step === 'finished') return;
+        step = 'finished';
+        onTutorialDone();
+      },
+    };
   }
 
   const BANNER_SECONDS = 2.6;
@@ -129,10 +177,11 @@ export function createPlayScene(options) {
     }
   }
 
-  // Events of the last step go to the effects and banners, then are dropped.
+  // Events of the last step go to the effects, sounds and banners, then are dropped.
   function flushEvents() {
     if (game.events.length) {
       renderer.consume(game.events);
+      sounds.consume(game.events);
       announce(game.events);
       game.events.length = 0;
     }
@@ -147,13 +196,18 @@ export function createPlayScene(options) {
     },
 
     enter() {
-      if (hint) overlay.showHint(hint, feel.hint.duration);
+      overlay.setPauseButtonAllowed(true);
+      banner.show(texts.start, 'gold', BANNER_SECONDS);
+      if (hints) hints.start();
+      sounds.updateMusic(game);
     },
 
     exit() {
       levelUp.hide();
       banner.hide();
       bossBar.update(null);
+      overlay.hideHintIn(0);
+      overlay.setPauseButtonAllowed(false);
     },
 
     update(dt) {
@@ -169,13 +223,10 @@ export function createPlayScene(options) {
       updateGame(game, input.direction(), dt);
       updateCamera(camera, game.player.x, game.player.y, feel.camera.followRate, dt);
       flushEvents();
+      sounds.updateMusic(game);
       const boss = game.boss;
       bossBar.update(boss ? Math.max(0, boss.hp / boss.maxHp) : null, boss?.enraged);
-
-      if (hint && !hasMoved && game.player.moving) {
-        hasMoved = true;
-        overlay.hideHintIn(feel.hint.fadeAfterMove);
-      }
+      hints?.update(dt);
       if (game.progress.pending > 0 && !game.over) openLevelUp();
       if (game.over && !reported) {
         sinceDeath += dt;

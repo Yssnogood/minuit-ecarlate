@@ -1,15 +1,29 @@
 // Entry point: reads the URL, wires the modules together and starts the app.
+//
+// Screens: title → character select → run → end screen → run again, or back
+// to the character select. Options open over the title or the pause screen.
 
 import { createApp } from './app/app.js';
+import { buildHeroCards } from './app/hero-cards.js';
+import { updateRecord } from './app/records.js';
 import { RULES } from './app/rules.js';
 import { createPlayScene } from './app/scenes/play.js';
+import { createSelectScene } from './app/scenes/select.js';
+import { createTitleScene } from './app/scenes/title.js';
+import { createSoundDirector } from './app/sounds.js';
+import { loadSave, writeSave } from './app/storage.js';
+import { createAudio } from './audio/audio.js';
 import { AMBIENCE } from './config/ambience.js';
+import { AUDIO } from './config/audio.js';
 import { CONTROLS } from './config/controls.js';
 import { ENGINE } from './config/engine.js';
 import { FEEL } from './config/feel.js';
+import { OPTIONS } from './config/options.js';
 import { seedFromString } from './core/rng.js';
 import { CHARACTERS, DEFAULT_CHARACTER } from './data/characters.js';
 import { ENEMIES } from './data/enemies.js';
+import { MUSIC } from './data/music.js';
+import { SOUNDS } from './data/sounds.js';
 import { TERRAIN } from './data/terrain.js';
 import { TEXTS } from './data/texts.js';
 import { createInput } from './input/input.js';
@@ -18,7 +32,10 @@ import { createBanner } from './ui/banner.js';
 import { createBossBar } from './ui/bossbar.js';
 import { createGameOverScreen } from './ui/gameover.js';
 import { createLevelUpScreen } from './ui/levelup.js';
+import { createOptionsScreen } from './ui/options.js';
 import { createOverlay } from './ui/overlay.js';
+import { createSelectScreen } from './ui/select.js';
+import { createTitleScreen } from './ui/title.js';
 
 const params = new URLSearchParams(window.location.search);
 const debug = params.get('debug') === '1';
@@ -26,10 +43,15 @@ const debug = params.get('debug') === '1';
 // With ?seed=…, every run (restarts included) replays the same night.
 const fixedSeed = params.has('seed') ? seedFromString(params.get('seed')) : null;
 const newSeed = () => fixedSeed ?? Math.floor(Math.random() * 2 ** 32) >>> 0;
-const seed = newSeed();
 
-// ?hero=kaen lets sprites.html open the game with a given hero.
-const character = CHARACTERS[params.get('hero')] ?? CHARACTERS[DEFAULT_CHARACTER];
+const save = loadSave(ENGINE.storage, OPTIONS.defaults);
+const settings = save.settings;
+const persist = () => writeSave(ENGINE.storage, save);
+if (!CHARACTERS[settings.lastCharacter]) settings.lastCharacter = DEFAULT_CHARACTER;
+// ?hero=kaen (from sprites.html) or ?debug=1 go straight into a run;
+// ?debug=1&menu=1 starts on the title screen.
+const directHero =
+  CHARACTERS[params.get('hero')] ?? (debug && params.get('menu') !== '1' ? CHARACTERS[settings.lastCharacter] : null);
 
 const root = document.getElementById('game');
 const canvas = document.getElementById('screen');
@@ -41,7 +63,7 @@ const renderer = createRenderer(canvas, {
   ambience: AMBIENCE,
   terrain: TERRAIN,
   gemTiers: RULES.progression.gems.tiers,
-  seed,
+  seed: newSeed(),
 });
 const input = createInput({ element: root, controls: CONTROLS, allowMouseJoystick: debug });
 const overlay = createOverlay(root, TEXTS);
@@ -49,70 +71,177 @@ const gameOver = createGameOverScreen(root, TEXTS);
 const banner = createBanner(root);
 const bossBar = createBossBar(root, TEXTS);
 const { keys } = CONTROLS;
-const levelUp = createLevelUpScreen(root, TEXTS, {
-  choose: keys.choose,
-  left: keys.left,
-  right: keys.right,
-  confirm: keys.confirm,
-  reroll: keys.reroll,
-});
-const app = createApp({ engine: ENGINE, renderer, input, overlay, pauseKeys: CONTROLS.keys.pause });
+const levelUp = createLevelUpScreen(root, TEXTS, keys);
+const titleScreen = createTitleScreen(root, TEXTS, keys);
+const selectScreen = createSelectScreen(root, TEXTS, keys);
+const optionsScreen = createOptionsScreen(root, TEXTS, keys, OPTIONS.volumeStep);
+const app = createApp({ engine: ENGINE, renderer, input, overlay, pauseKeys: keys.pause });
 
-// Touch devices get the on-screen pause button and touch-specific help.
-const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
-let touchMode = coarsePointer;
-if (coarsePointer) overlay.enableTouchControls();
-input.joystick.onTouch(() => {
-  touchMode = true;
-  overlay.enableTouchControls();
-  overlay.setHintText(TEXTS.hint.touch);
-});
+// ─── Sound ───────────────────────────────────────────────────────────────────
 
-function playScene(runSeed, hint) {
-  return createPlayScene({
-    seed: runSeed,
-    character,
-    rules: RULES,
-    feel: FEEL,
-    texts: TEXTS,
-    input,
-    renderer,
-    overlay,
-    levelUp,
-    banner,
-    bossBar,
-    ambience: AMBIENCE,
-    isTouch: () => touchMode,
-    hint,
-    onGameOver(game) {
-      gameOver.show(
-        {
-          won: game.won,
-          bossTime: game.stats.bossTime,
-          time: game.time,
-          clock: game.night.clock,
-          level: game.progress.level,
-          kills: game.stats.kills,
-          damageByPower: game.stats.damageByPower,
-        },
-        restart,
-      );
+const audio = createAudio({ sounds: SOUNDS, music: MUSIC, mix: AUDIO });
+const sounds = createSoundDirector(audio);
+// Browsers only allow sound after a gesture: the first click, tap or key.
+const unlock = () => audio.unlock();
+window.addEventListener('pointerdown', unlock, { passive: true });
+window.addEventListener('keydown', unlock);
+app.onPauseChange((paused) => audio.setPaused(paused));
+document.addEventListener('visibilitychange', () => audio.setPaused(document.hidden || app.paused));
+
+// ─── Options ─────────────────────────────────────────────────────────────────
+
+function applySettings() {
+  audio.setVolumes({ music: settings.musicVolume, sfx: settings.sfxVolume });
+  renderer.setOptions({ shake: settings.shake, damageNumbers: settings.damageNumbers });
+}
+applySettings();
+
+/** Opens the options over `screen` (title or pause), which ignores input meanwhile. */
+function openOptions(screen) {
+  screen.setActive(false);
+  optionsScreen.show(settings, {
+    onChange(key, value) {
+      settings[key] = value;
+      applySettings();
+      persist();
+      if (key === 'sfxVolume') audio.play('uiMove');
+    },
+    onClose() {
+      audio.play('uiBack');
+      screen.setActive(true);
     },
   });
 }
 
-/** New run with a new night, in one click or key press. */
-function restart() {
-  gameOver.hide();
-  const runSeed = newSeed();
-  renderer.setSeed(runSeed);
-  app.setScene(playScene(runSeed));
-}
-input.onKeys(CONTROLS.keys.restart, () => {
-  if (gameOver.visible) gameOver.restart();
+// ─── Touch ───────────────────────────────────────────────────────────────────
+
+// Touch devices get the on-screen pause button and touch-specific help.
+const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches;
+let touchMode = coarsePointer;
+const isTouch = () => touchMode;
+if (coarsePointer) overlay.enableTouchControls();
+input.joystick.onTouch(() => {
+  touchMode = true;
+  overlay.enableTouchControls();
+  if (overlay.hintVisible) overlay.setHintText(TEXTS.hint.touch);
 });
 
-app.start(playScene(seed, coarsePointer ? TEXTS.hint.touch : TEXTS.hint.keyboard));
+// ─── Scenes ──────────────────────────────────────────────────────────────────
+
+const backdrop = { time: 0 }; // shared by title and select, so the sky does not jump
+
+function showTitle() {
+  app.setScene(
+    createTitleScene({
+      renderer,
+      screen: titleScreen,
+      audio,
+      backdrop,
+      isTouch,
+      onPlay() {
+        audio.play('uiConfirm');
+        showSelect();
+      },
+      onOptions() {
+        audio.play('uiConfirm');
+        openOptions(titleScreen);
+      },
+    }),
+  );
+}
+
+function showSelect() {
+  const ids = Object.keys(CHARACTERS);
+  app.setScene(
+    createSelectScene({
+      renderer,
+      screen: selectScreen,
+      audio,
+      heroes: buildHeroCards(CHARACTERS, RULES, TEXTS, save.records),
+      selected: Math.max(0, ids.indexOf(settings.lastCharacter)),
+      backdrop,
+      animation: FEEL.animation,
+      isTouch,
+      onStart: (id) => startRun(CHARACTERS[id]),
+      onBack: showTitle,
+    }),
+  );
+}
+
+/** A new run with a new night. */
+function startRun(character) {
+  gameOver.hide();
+  settings.lastCharacter = character.id; // picked first on the next character select
+  persist();
+  const runSeed = newSeed();
+  renderer.setSeed(runSeed);
+  app.setScene(
+    createPlayScene({
+      seed: runSeed,
+      character,
+      rules: RULES,
+      feel: FEEL,
+      texts: TEXTS,
+      input,
+      renderer,
+      overlay,
+      levelUp,
+      banner,
+      bossBar,
+      ambience: AMBIENCE,
+      audio,
+      sounds,
+      isTouch,
+      tutorial: !settings.tutorialDone,
+      onTutorialDone() {
+        settings.tutorialDone = true;
+        persist();
+      },
+      onGameOver(game) {
+        const run = { won: game.won, time: game.time, bossTime: game.stats.bossTime };
+        const { record, isNew } = updateRecord(save.records[character.id], run);
+        save.records[character.id] = record;
+        persist();
+        gameOver.show(
+          {
+            heroName: TEXTS.characters[character.id].name,
+            ...run,
+            clock: game.night.clock,
+            level: game.progress.level,
+            kills: game.stats.kills,
+            damageByPower: game.stats.damageByPower,
+            newRecord: isNew,
+          },
+          {
+            onRestart: () => startRun(character),
+            onChange() {
+              gameOver.hide();
+              showSelect();
+            },
+          },
+        );
+      },
+    }),
+  );
+}
+
+input.onKeys(keys.restart, () => {
+  if (gameOver.visible) gameOver.restart();
+});
+input.onKeys(keys.back, () => {
+  if (gameOver.visible) gameOver.changeHero();
+});
+
+// Pause screen: options, or back to the title.
+overlay.onOptions(() => openOptions(overlay));
+overlay.onQuit(() => {
+  app.setPaused(false);
+  showTitle();
+});
+
+app.start();
+if (directHero) startRun(directHero);
+else showTitle();
 
 if (debug) {
   const { installDebug } = await import('./debug/debug.js');
@@ -121,6 +250,7 @@ if (debug) {
     app,
     renderer,
     input,
+    audio,
     texts: TEXTS,
     enemyIds: Object.keys(ENEMIES),
     items: [

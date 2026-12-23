@@ -29,6 +29,7 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
   // (drives purely visual effects that live outside the simulation).
   const renderOptions = { hitbox: false, joystick: input.joystick.state, frameTime: 0 };
   const frameListeners = [];
+  const pauseListeners = [];
   let scene = null;
   let paused = false;
   let timeScale = 1;
@@ -43,6 +44,7 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
     input.reset();
     loop.reset();
     dirty = true;
+    for (const listener of pauseListeners) listener(value);
   }
 
   // A scene can refuse the pause (e.g. once the run is over).
@@ -96,10 +98,10 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
       dirty = true;
     },
 
-    /** Starts the browser frame loop with a first scene. */
+    /** Starts the browser frame loop, with a first scene if given. */
     start(firstScene) {
       resize();
-      app.setScene(firstScene);
+      if (firstScene) app.setScene(firstScene);
       requestAnimationFrame((now) => {
         last = now;
         frame(now);
@@ -130,6 +132,11 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
     /** Calls `listener(frameTime)` after every browser frame. */
     onFrame(listener) {
       frameListeners.push(listener);
+    },
+
+    /** Calls `listener(paused)` whenever the game pauses or resumes. */
+    onPauseChange(listener) {
+      pauseListeners.push(listener);
     },
   };
   return app;

@@ -9,21 +9,65 @@ export const TEXTS = {
     mira: { name: 'Mira', title: 'sorcière maladroite', trait: '+20 % de taille pour toutes les zones d’effet' },
   },
 
+  // First run only, one after the other.
   hint: {
     keyboard: 'ZQSD, WASD ou flèches pour bouger · Échap pour la pause',
-    touch: 'Glissez le doigt pour bouger',
+    touch: 'Glisse le doigt pour bouger',
+    weapons: 'Tes armes frappent toutes seules : concentre-toi sur l’esquive',
+    gems: 'Ramasse les gemmes bleues pour monter de niveau',
   },
+
+  menu: {
+    tagline: 'Une nuit, une plaine, une horde de vampires.',
+    goal: 'Tiens de minuit jusqu’à l’aube.',
+    play: 'Jouer',
+    options: 'Options',
+    help: 'Entrée pour jouer',
+    helpTouch: 'Touche Jouer pour commencer',
+    steps: ['Bouge et esquive', 'Tes armes frappent seules', 'Ramasse les gemmes', 'Tiens jusqu’à 6 h'],
+  },
+
+  select: {
+    title: 'Choisis ton héros',
+    hp: 'PV',
+    speed: 'Vitesse',
+    weapon: 'Arme de départ',
+    record: 'Record',
+    noRecord: 'Pas encore de record',
+    recordTime: 'Tenu jusqu’à {clock}',
+    recordWin: 'Aube atteinte · Comtesse vaincue en {time}',
+    start: 'Commencer',
+    back: 'Retour',
+    help: '← → ou 1, 2, 3 pour choisir · Entrée pour commencer · Échap pour revenir',
+    helpTouch: 'Touche un héros pour le choisir',
+  },
+
+  options: {
+    title: 'Options',
+    music: 'Musique',
+    sfx: 'Effets sonores',
+    shake: 'Tremblement de l’écran',
+    damageNumbers: 'Chiffres de dégâts',
+    on: 'Oui',
+    off: 'Non',
+    close: 'Fermer',
+    help: '↑ ↓ pour choisir · ← → pour régler · Échap pour fermer',
+  },
+
+  start: { title: 'Minuit', subtitle: 'Tiens jusqu’à l’aube' },
 
   pause: {
     title: 'Pause',
     resume: 'Reprendre',
+    options: 'Options',
+    quit: 'Quitter la partie',
     help: 'Échap ou P pour reprendre',
     button: 'Pause',
   },
 
   victory: {
     title: "L'aube s'est levée",
-    subtitle: 'Lys a tenu jusqu’au matin.',
+    subtitle: '{name} a tenu jusqu’au matin.',
     boss: 'Comtesse vaincue en',
   },
 
@@ -38,14 +82,16 @@ export const TEXTS = {
 
   gameOver: {
     title: "L'aube attendra",
-    subtitle: 'La nuit a eu raison de Lys.',
+    subtitle: 'La nuit a eu raison de {name}.',
     time: 'Temps tenu',
     clock: 'Heure atteinte',
     level: 'Niveau atteint',
     kills: 'Ennemis vaincus',
     damage: 'Dégâts par arme',
     restart: 'Rejouer',
-    help: 'Entrée ou Espace pour rejouer',
+    change: 'Changer de héros',
+    record: 'Nouveau record !',
+    help: 'Entrée pour rejouer · Échap pour changer de héros',
   },
 
   // `count` names what the weapon's count stat counts, for upgrade cards.
@@ -150,7 +196,7 @@ export const TEXTS = {
     timeScale: 'Vitesse du temps',
     jump: 'Aller à la minute',
     go: 'Aller',
-    speed: 'Vitesse de Lys',
+    speed: 'Vitesse du héros',
     hitbox: 'Hitbox',
     invincible: 'Invincible',
     hp: 'PV',
@@ -178,6 +224,7 @@ export const TEXTS = {
     idle: 'Repos',
     walk: 'Marche',
     props: 'Décor',
+    world: { castle: 'Château (écran titre)', moon: 'Lune (écran titre)' },
     enemies: 'Ennemis et effets',
     hit: 'Touché',
     elite: 'Élite',

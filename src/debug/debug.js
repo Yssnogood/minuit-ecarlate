@@ -18,8 +18,9 @@ import { createDebugPanel } from './panel.js';
  * @param {object} options.texts        data/texts.js
  * @param {string[]} options.enemyIds   enemy types that can be spawned
  * @param {Array<{kind: string, id: string, name: string}>} options.items weapons and passives to give
+ * @param {object} options.audio      src/audio/audio.js (exposed as window.__audio)
  */
-export function installDebug({ root, app, renderer, input, texts, enemyIds, items }) {
+export function installDebug({ root, app, renderer, input, audio, texts, enemyIds, items }) {
   // Settings that outlive a run: re-applied to each new game after a restart.
   const state = { speedMultiplier: 1, invincible: false, spawning: true };
   let panel = null;
@@ -159,5 +160,6 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
 
   // Handy from the browser console.
   window.__app = app;
+  window.__audio = audio;
   window.__debug = actions;
 }

@@ -20,6 +20,7 @@ import {
   iconIds,
   iconSprite,
   projectileSprite,
+  worldSprite,
 } from '../sprites/index.js';
 import { frameIndex } from '../sprites/lib/character.js';
 import { DETAILS, PROPS, SHADOW } from '../sprites/world/props.js';
@@ -284,6 +285,13 @@ for (const [name, def] of [...Object.entries(PROPS), ...Object.entries(DETAILS).
   const c = pixelCanvas(def.image.width, def.image.height, 4);
   drawScaled(c.ctx, def.image, 4);
   props.append(figure(c.canvas, name));
+}
+// The title screen: the Countess's castle and the moon.
+for (const id of ['castle', 'moon']) {
+  const image = worldSprite(id);
+  const c = pixelCanvas(image.width, image.height, 3);
+  drawScaled(c.ctx, image, 3);
+  props.append(figure(c.canvas, T.world[id]));
 }
 
 // ─── Background ─────────────────────────────────────────────────────────────

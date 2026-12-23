@@ -289,6 +289,125 @@
       .upgrade ul { margin-top: 8px; }
     }
 
+
+    .button.secondary { border-color: rgba(255, 209, 102, 0.45); background: rgba(13, 11, 31, 0.45); font-weight: 500; }
+    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    /* ─── Title: the castle stays visible, no dim backdrop ─── */
+    #title {
+      background: linear-gradient(180deg, rgba(13, 11, 31, 0.55), transparent 38%, transparent 62%, rgba(13, 11, 31, 0.7));
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      align-items: start;
+    }
+    #title .card { padding-top: max(7vh, calc(env(safe-area-inset-top) + 24px)); display: flex; flex-direction: column; align-items: center; min-height: 100%; }
+    #title h1 {
+      margin: 0;
+      font: 400 clamp(38px, 9vw, 84px)/1 var(--serif);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-shadow: 0 0 32px rgba(255, 46, 76, 0.6), 0 3px 0 var(--night-0);
+    }
+    #title h1 em { display: block; font-style: normal; color: #ff4d6a; text-shadow: 0 0 28px rgba(255, 46, 76, 0.8), 0 3px 0 var(--night-0); }
+    #title .tagline { margin: 14px 0 2px; font: italic 17px var(--serif); opacity: 0.85; }
+    #title .goal { margin: 0; font: 600 13px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+    #title .spacer { flex: 1; min-height: 24px; }
+    #title .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+    #title .steps li {
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 243, 196, 0.18);
+      border-radius: 999px;
+      background: rgba(13, 11, 31, 0.7);
+      font-size: 13px;
+    }
+    #title .steps b { margin-right: 6px; color: var(--gold); font-family: var(--mono); }
+    #title .help { margin-bottom: max(10px, env(safe-area-inset-bottom)); }
+
+    /* ─── Character select ─── */
+    #select { overflow-y: auto; }
+    #select h2 { font-size: clamp(28px, 5.5vw, 46px); }
+    #select .heroes { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 22px; }
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 230px;
+      padding: 14px 16px 16px;
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(46, 53, 102, 0.92), rgba(27, 26, 58, 0.95));
+      color: var(--cream);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .hero-card canvas { width: 128px; height: 128px; image-rendering: pixelated; }
+    .hero-card h3 { margin: 2px 0 0; font: 400 24px var(--serif); letter-spacing: 0.06em; }
+    .hero-card .role { margin: 0 0 10px; font: italic 14px var(--serif); opacity: 0.75; }
+    .hero-card dl { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 10px; width: 100%; margin: 0 0 10px; font-size: 12px; text-align: left; }
+    .hero-card dt { opacity: 0.65; letter-spacing: 0.06em; }
+    .hero-card dd { margin: 0; display: flex; align-items: center; gap: 6px; }
+    .hero-card .bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(13, 11, 31, 0.8); overflow: hidden; }
+    .hero-card .bar i { display: block; height: 100%; background: linear-gradient(90deg, #b3122f, #ff5c78); }
+    .hero-card .bar.speed i { background: linear-gradient(90deg, #2e8f9a, #5ce1e6); }
+    .hero-card .weapon canvas { width: 24px; height: 24px; }
+    .hero-card .trait { margin: 0 0 10px; min-height: 3em; font-size: 13px; line-height: 1.4; opacity: 0.9; }
+    .hero-card .record { margin: auto 0 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); opacity: 0.85; }
+    .hero-card .record.none { color: inherit; opacity: 0.4; }
+    .hero-card.selected, .hero-card:focus-visible {
+      outline: none;
+      border-color: var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 209, 102, 0.35), 0 0 24px rgba(255, 209, 102, 0.18);
+    }
+    #select .details { display: none; max-width: 340px; margin: 0 auto 16px; font-size: 13px; line-height: 1.45; }
+    #select .details strong { color: var(--gold); font-weight: 600; }
+    @media (max-width: 760px) {
+      #select .card { padding: 18px 8px; }
+      #select .heroes { gap: 8px; }
+      .hero-card { width: min(29vw, 200px); padding: 8px 4px 10px; }
+      .hero-card canvas { width: 64px; height: 64px; }
+      .hero-card h3 { font-size: 18px; }
+      .hero-card .role { font-size: 12px; margin-bottom: 6px; }
+      .hero-card dl, .hero-card .trait, .hero-card .record { display: none; }
+      #select .details { display: block; }
+    }
+
+    /* ─── Options ─── */
+    #options { z-index: 2; }
+    #options .rows { display: grid; gap: 10px; min-width: min(380px, 86vw); margin: 0 auto 24px; text-align: left; }
+    #options .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 209, 102, 0.18);
+      border-radius: 6px;
+      background: rgba(27, 26, 58, 0.7);
+      font-size: 15px;
+    }
+    #options .row.selected { border-color: var(--gold); }
+    #options input[type='range'] { width: 150px; accent-color: var(--gold); }
+    #options .toggle {
+      min-width: 74px;
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 209, 102, 0.5);
+      border-radius: 4px;
+      background: rgba(13, 11, 31, 0.6);
+      color: var(--cream);
+      font: 600 13px var(--sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    #options .toggle[aria-pressed='true'] { background: rgba(255, 209, 102, 0.22); color: var(--gold); }
+
+    /* Game over: record line */
+    #gameover .record { margin: -10px 0 22px; font: 600 14px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 14px rgba(255, 209, 102, 0.5); }
+    #gameover .record[hidden] { display: none; }
+
     /* ─── Debug panel ─── */
     .debug {
       position: absolute;
@@ -343,11 +462,42 @@
     <div id="banner" role="status" aria-live="polite"><p class="title"></p><p class="subtitle"></p></div>
     <div id="bossbar" aria-hidden="true"><p class="name"></p><div class="track"><div class="fill"></div></div></div>
     <button id="pause-button" type="button" hidden></button>
+    <section id="title" class="screen" hidden data-no-joystick>
+      <div class="card">
+        <h1></h1>
+        <p class="tagline"></p>
+        <p class="goal"></p>
+        <div class="spacer"></div>
+        <ol class="steps"></ol>
+        <div class="buttons">
+          <button id="play" class="button" type="button"></button>
+          <button id="title-options" class="button secondary" type="button"></button>
+        </div>
+        <p class="help"></p>
+      </div>
+    </section>
+    <section id="select" class="screen" hidden data-no-joystick>
+      <div class="card">
+        <h2></h2>
+        <div class="ornament"></div>
+        <div class="heroes"></div>
+        <p class="details"></p>
+        <div class="buttons">
+          <button id="start" class="button" type="button"></button>
+          <button id="back" class="button secondary" type="button"></button>
+        </div>
+        <p class="help"></p>
+      </div>
+    </section>
     <section id="pause" class="screen" hidden data-no-joystick>
       <div class="card">
         <h2></h2>
         <div class="ornament"></div>
-        <button id="resume" class="button" type="button"></button>
+        <div class="buttons">
+          <button id="resume" class="button" type="button"></button>
+          <button id="pause-options" class="button secondary" type="button"></button>
+          <button id="quit" class="button secondary" type="button"></button>
+        </div>
         <p class="help"></p>
       </div>
     </section>
@@ -366,8 +516,21 @@
         <h2></h2>
         <p class="subtitle"></p>
         <div class="ornament"></div>
+        <p class="record" hidden></p>
         <dl class="summary"></dl>
-        <button id="restart" class="button" type="button"></button>
+        <div class="buttons">
+          <button id="restart" class="button" type="button"></button>
+          <button id="change-hero" class="button secondary" type="button"></button>
+        </div>
+        <p class="help"></p>
+      </div>
+    </section>
+    <section id="options" class="screen" hidden data-no-joystick>
+      <div class="card">
+        <h2></h2>
+        <div class="ornament"></div>
+        <div class="rows"></div>
+        <button id="options-close" class="button" type="button"></button>
         <p class="help"></p>
       </div>
     </section>
