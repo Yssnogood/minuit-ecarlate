@@ -1,0 +1,55 @@
+// Arc shape: a slash on the side the hero faces (and behind her from
+// count 2), hitting everything inside a half-ellipse, once per swing.
+
+import { damageEnemy } from '../../combat/damage.js';
+import { runModifiers } from '../modifiers.js';
+import { cooldownOf } from './common.js';
+
+const QUERY_MARGIN = 16;
+const SWING_TIME = 0.2; // s the slash stays visible (pure display)
+const near = [];
+
+/** Reach of the slash, with the hero's area bonus. */
+export function arcReach(power, player) {
+  const area = player.areaMultiplier;
+  return { range: power.stats.range * area, height: power.stats.height * area };
+}
+
+export const arc = {
+  init(power) {
+    power.state.timer = 0; // first swing right away
+    power.state.swing = 0; // s of display left
+    power.state.side = 1;
+  },
+
+  update(power, game, dt) {
+    const { state, stats } = power;
+    const { player } = game;
+    if (state.swing > 0) state.swing -= dt;
+    state.timer -= dt;
+    if (state.timer > 0) return;
+    state.timer += cooldownOf(power, player);
+    state.swing = SWING_TIME;
+    state.side = player.facing;
+
+    const cx = player.x;
+    const cy = player.y + player.hitbox.offsetY;
+    const { range, height } = arcReach(power, player);
+    game.grid.query(cx, cy, Math.max(range, height) + QUERY_MARGIN, near);
+
+    for (const e of near) {
+      if (e.dead) continue;
+      const dx = e.x - cx;
+      const dy = e.y - e.radius - cy;
+      // In front means |dx| on the facing side, with a little overlap behind.
+      const front = dx * state.side >= -4;
+      if (!front && stats.count < 2) continue;
+      const rx = range + e.radius;
+      const ry = height + e.radius;
+      if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) > 1) continue;
+      const pushSide = front ? state.side : -state.side;
+      damageEnemy(game, e, power, pushSide, 0);
+      runModifiers('onImpact', game, power, e, e.x, e.y - e.radius);
+    }
+  },
+};

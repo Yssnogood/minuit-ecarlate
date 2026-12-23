@@ -1,5 +1,6 @@
 // Orbit shape: objects circling the hero, hitting whatever they touch.
 // Each enemy can only be hit by this power once per `hitInterval`.
+// The Hourglass makes the orbit turn faster, the area bonus makes it wider.
 
 import { damageEnemy } from '../../combat/damage.js';
 import { runModifiers } from '../modifiers.js';
@@ -13,7 +14,13 @@ export function orbitCentre(player, out) {
   return out;
 }
 
+/** Orbit radius and orb size, with the hero's area bonus. */
+export function orbitRadius(power, player) {
+  return power.stats.radius * player.areaMultiplier;
+}
+
 const centre = { x: 0, y: 0 };
+const near = [];
 
 export const orbit = {
   init(power) {
@@ -23,30 +30,32 @@ export const orbit = {
 
   update(power, game, dt) {
     const { stats, state, slot } = power;
+    const { player } = game;
     state.prevAngle = state.angle;
-    state.angle = (state.angle + stats.angularSpeed * dt) % (Math.PI * 2);
-    orbitCentre(game.player, centre);
+    state.angle = (state.angle + (stats.angularSpeed / player.cooldownMultiplier) * dt) % (Math.PI * 2);
+    orbitCentre(player, centre);
+    const radius = orbitRadius(power, player);
+    const hitRadius = stats.hitRadius * player.areaMultiplier;
 
-    const near = game.scratch.near;
     for (let i = 0; i < stats.count; i++) {
       const a = state.angle + (i / stats.count) * Math.PI * 2;
-      const ox = centre.x + Math.cos(a) * stats.radius;
-      const oy = centre.y + Math.sin(a) * stats.radius;
-      game.grid.query(ox, oy, stats.hitRadius + QUERY_MARGIN, near);
+      const ox = centre.x + Math.cos(a) * radius;
+      const oy = centre.y + Math.sin(a) * radius;
+      game.grid.query(ox, oy, hitRadius + QUERY_MARGIN, near);
 
       for (const e of near) {
         if (e.dead || e.hitCooldowns[slot] > 0) continue;
         const dx = e.x - ox;
         const dy = e.y - e.radius - oy;
-        const reach = stats.hitRadius + e.radius;
+        const reach = hitRadius + e.radius;
         if (dx * dx + dy * dy >= reach * reach) continue;
         // Push the enemy away from the hero.
-        const px = e.x - game.player.x;
-        const py = e.y - game.player.y;
+        const px = e.x - player.x;
+        const py = e.y - player.y;
         const length = Math.hypot(px, py) || 1;
         damageEnemy(game, e, power, px / length, py / length);
         e.hitCooldowns[slot] = stats.hitInterval;
-        runModifiers('onHit', game, power, e);
+        runModifiers('onImpact', game, power, e, ox, oy);
       }
     }
   },

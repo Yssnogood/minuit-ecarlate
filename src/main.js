@@ -1,6 +1,7 @@
 // Entry point: reads the URL, wires the modules together and starts the app.
 
 import { createApp } from './app/app.js';
+import { RULES } from './app/rules.js';
 import { createPlayScene } from './app/scenes/play.js';
 import { loadSettings, saveSettings } from './app/storage.js';
 import { AMBIENCE } from './config/ambience.js';
@@ -9,13 +10,9 @@ import { ENGINE } from './config/engine.js';
 import { FEEL } from './config/feel.js';
 import { seedFromString } from './core/rng.js';
 import { CHARACTERS, DEFAULT_CHARACTER } from './data/characters.js';
-import { COMBAT } from './data/combat.js';
-import { ELEMENTS } from './data/elements.js';
 import { ENEMIES } from './data/enemies.js';
 import { TERRAIN } from './data/terrain.js';
 import { TEXTS } from './data/texts.js';
-import { WAVES } from './data/waves.js';
-import { WEAPONS } from './data/weapons.js';
 import { createInput } from './input/input.js';
 import { createRenderer } from './render/renderer.js';
 import { heroStyles } from './sprites/index.js';
@@ -29,9 +26,6 @@ const debug = params.get('debug') === '1';
 const fixedSeed = params.has('seed') ? seedFromString(params.get('seed')) : null;
 const newSeed = () => fixedSeed ?? Math.floor(Math.random() * 2 ** 32) >>> 0;
 const seed = newSeed();
-
-// Everything the pure game code needs to know, gathered in one place.
-const RULES = { feel: FEEL, combat: COMBAT, enemies: ENEMIES, weapons: WEAPONS, elements: ELEMENTS, waves: WAVES };
 
 const character = CHARACTERS[DEFAULT_CHARACTER];
 const styles = heroStyles(character.sprite);

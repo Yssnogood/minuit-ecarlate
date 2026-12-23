@@ -11,15 +11,24 @@ export function createPlayer(character, x = 0, y = 0) {
     vx: 0,
     vy: 0,
     baseSpeed: character.speed,
-    speedMultiplier: 1,
+    baseMaxHp: character.maxHp,
+    speedMultiplier: 1, // debug only; passives use moveMultiplier
     maxHp: character.maxHp,
     hp: character.maxHp,
     alive: true,
     hurtTimer: 0, // s of invulnerability left after a hit
     invincible: false, // debug only
-    armor: 0, // damage removed from each hit (Thick Cape, milestone 3)
+    // Derived from passives by game/player/stats.js
+    armor: 0, // damage removed from each hit (min 1 taken)
     damageMultiplier: 1,
+    cooldownMultiplier: 1,
+    moveMultiplier: 1,
+    areaMultiplier: character.areaMultiplier ?? 1,
+    pickupMultiplier: 1,
     critChance: character.critChance,
+    // Last direction the hero moved in (aim of movement-aimed weapons)
+    aimX: 1,
+    aimY: 0,
     hitbox: { ...character.hitbox },
     facing: 1, // 1 = right, -1 = left
     moving: false,
@@ -39,7 +48,7 @@ export function updatePlayer(player, direction, dt, feel) {
   player.prevX = player.x;
   player.prevY = player.y;
 
-  const speed = player.baseSpeed * player.speedMultiplier;
+  const speed = player.baseSpeed * player.speedMultiplier * player.moveMultiplier;
   player.vx = direction.x * speed;
   player.vy = direction.y * speed;
   player.x += player.vx * dt;
@@ -52,6 +61,12 @@ export function updatePlayer(player, direction, dt, feel) {
   player.distance += Math.hypot(player.vx, player.vy) * dt;
 
   if (player.hurtTimer > 0) player.hurtTimer -= dt;
+
+  if (player.moving) {
+    const length = Math.hypot(direction.x, direction.y);
+    player.aimX = direction.x / length;
+    player.aimY = direction.y / length;
+  }
 
   if (direction.x > feel.facingThreshold) player.facing = 1;
   else if (direction.x < -feel.facingThreshold) player.facing = -1;

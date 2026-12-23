@@ -8,6 +8,7 @@ function createEnemy() {
   return {
     poolIndex: -1,
     gridStamp: 0,
+    uid: 0, // unique per spawn (pooled objects are reused)
     def: null,
     x: 0,
     y: 0,
@@ -27,6 +28,14 @@ function createEnemy() {
     weavePhase: 0,
     weaveFrequency: 0,
     dead: false,
+    // Status effects (combat/status.js)
+    burnTimer: 0,
+    burnTick: 0,
+    burnInterval: 0.5,
+    burnDamage: 0,
+    burnSource: '',
+    slowTimer: 0,
+    slowAmount: 0,
     // Per weapon slot: seconds before that weapon may hit this enemy again.
     hitCooldowns: new Float32Array(MAX_WEAPON_SLOTS),
   };
@@ -39,6 +48,8 @@ function resetEnemy(enemy) {
   enemy.flash = 0;
   enemy.animTime = 0;
   enemy.dead = false;
+  enemy.burnTimer = 0;
+  enemy.slowTimer = 0;
   enemy.hitCooldowns.fill(0);
 }
 
@@ -57,6 +68,7 @@ export function scaledHp(def, minutes, growthPerMinute) {
  */
 export function spawnEnemy(game, def, x, y) {
   const enemy = game.enemies.acquire();
+  enemy.uid = ++game.nextUid;
   enemy.def = def;
   enemy.x = enemy.prevX = x;
   enemy.y = enemy.prevY = y;
@@ -103,8 +115,9 @@ export function updateEnemies(game, dt) {
     // Ease to a halt just inside contact range, back off if pushed closer.
     const stop = (player.hitbox.radius + e.radius) * separation.heroSpace;
     const approach = Math.max(-0.5, Math.min(1, (distance - stop) / separation.heroSpaceEase));
-    e.vx = mx * e.def.speed * approach;
-    e.vy = my * e.def.speed * approach;
+    const speed = e.def.speed * (e.slowTimer > 0 ? 1 - e.slowAmount : 1) * approach;
+    e.vx = mx * speed;
+    e.vy = my * speed;
     e.x += (e.vx + e.kbx) * dt;
     e.y += (e.vy + e.kby) * dt;
     e.kbx *= decay;
