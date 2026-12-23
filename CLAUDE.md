@@ -21,20 +21,23 @@ src/
   main.js             point d'entrée : lit l'URL, branche les modules, lance l'app
   app/                coquille navigateur : boucle, pause, focus, redimensionnement, sauvegarde
     scenes/           une scène par écran : partie (puis titre, choix du perso, fin…)
-  core/               outils purs et génériques : hasard, boucle à pas fixe, directions
-                      (puis : pools d'objets, grille spatiale)
+  core/               outils purs et génériques : hasard, boucle à pas fixe, directions,
+                      pools d'objets, grille spatiale
   game/               règles du jeu, pures : état de la partie, ordre de mise à jour
     player/           le perso joué
     world/            la plaine
-                      (puis : enemies/, powers/{shapes,elements,modifiers}/, progression/, waves/, boss/)
+    enemies/          ennemis et apparition des vagues
+    combat/           dégâts, contacts
+    powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite…)
+                      (puis : progression/, boss/)
   render/             caméra, zoom entier, orchestration du rendu
-    passes/           une couche visuelle par fichier : sol, entités, atmosphère (puis : effets, HUD)
+    passes/           une couche visuelle par fichier : sol, entités, pouvoirs, effets, atmosphère (puis : HUD)
   sprites/            pixel art dessiné en code
     lib/              outils : grilles, calques, contours, animations
-    heroes/  world/   les dessins (puis : enemies/, fx/, icons/)
+    heroes/ enemies/ fx/ world/   les dessins (puis : icons/)
     index.js          registre : le reste du code demande un sprite par identifiant
   input/              clavier, tactile
-  ui/                 interface HTML : pause, aide (puis : HUD, menus, choix d'amélioration)
+  ui/                 interface HTML : pause, fin de partie, aide (puis : menus, choix d'amélioration)
   audio/              sons générés avec Web Audio (à venir)
   debug/              mode debug, chargé seulement avec ?debug=1
   gallery/            script de sprites.html
