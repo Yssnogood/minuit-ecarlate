@@ -14,7 +14,29 @@ const EXPLOSION_SOUNDS = { ice: 'shatter', lightning: 'shatter', poison: 'poison
 const QUIET_EXPLOSIONS = { light: 'starImpact' };
 
 // Events that map one to one onto a sound of the same name.
-const SAME_NAME = new Set(['hurt', 'death', 'gem', 'heal', 'levelUp', 'chestOpen', 'eliteSpawn', 'charge', 'bossSpawn', 'bossAttack', 'bossDefeated', 'sunrise', 'freeze']);
+const SAME_NAME = new Set([
+  'hurt',
+  'death',
+  'gem',
+  'heal',
+  'levelUp',
+  'chestOpen',
+  'eliteSpawn',
+  'charge',
+  'bossSpawn',
+  'bossAttack',
+  'bossDefeated',
+  'sunrise',
+  'freeze',
+  // Version 1.5 enemies
+  'split',
+  'gargoyleWake',
+  'raise',
+  'necroCast',
+  'mimicWake',
+  'spectreStrike',
+  'clang',
+]);
 
 /** @param {object} audio src/audio/audio.js */
 export function createSoundDirector(audio) {

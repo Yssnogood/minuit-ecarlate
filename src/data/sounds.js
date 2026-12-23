@@ -231,6 +231,68 @@ export const SOUNDS = {
     ],
   },
 
+  // ─── Version 1.5 enemies ───
+  split: {
+    gap: 0.06,
+    pitchSpread: 0.15,
+    voices: [
+      { wave: 'noise', time: 0.12, gain: 0.1, filter: { type: 'lowpass', freq: [900, 250] } },
+      { wave: 'sine', freq: [320, 120], time: 0.12, gain: 0.08 },
+    ],
+  },
+  // Stone grinding, then a low growl.
+  gargoyleWake: {
+    gap: 0.2,
+    voices: [
+      { wave: 'noise', time: 0.35, gain: 0.1, filter: { type: 'bandpass', freq: [300, 900], q: 2 } },
+      { wave: 'sawtooth', freq: [90, 140], time: 0.4, gain: 0.05, delay: 0.1, filter: { type: 'lowpass', freq: 500 } },
+    ],
+  },
+  raise: {
+    gap: 0.12,
+    pitchSpread: 0.1,
+    voices: [
+      { wave: 'sine', freq: [180, 360], time: 0.5, gain: 0.06, attack: 0.15 },
+      { wave: 'noise', time: 0.4, gain: 0.05, attack: 0.1, filter: { type: 'lowpass', freq: [200, 800] } },
+    ],
+  },
+  necroCast: {
+    gap: 0.3,
+    voices: [
+      { wave: 'triangle', freq: 220, time: 0.6, gain: 0.05, attack: 0.1 },
+      { wave: 'triangle', freq: 233, time: 0.6, gain: 0.05, attack: 0.1 },
+      { wave: 'sine', freq: [440, 330], time: 0.5, gain: 0.03, delay: 0.1 },
+    ],
+  },
+  // The trap springs: a wooden creak and a snap of teeth.
+  mimicWake: {
+    gap: 0.3,
+    voices: [
+      { wave: 'sawtooth', freq: [120, 70], time: 0.25, gain: 0.06, filter: { type: 'lowpass', freq: 700 } },
+      { wave: 'noise', time: 0.06, gain: 0.14, delay: 0.22, filter: { type: 'highpass', freq: 1800 } },
+      { wave: 'noise', time: 0.06, gain: 0.12, delay: 0.32, filter: { type: 'highpass', freq: 1800 } },
+    ],
+  },
+  spectreStrike: {
+    gap: 0.2,
+    pitchSpread: 0.08,
+    voices: [
+      { wave: 'sine', freq: [700, 1100], time: 0.4, gain: 0.04, attack: 0.1 },
+      { wave: 'sine', freq: [705, 1080], time: 0.4, gain: 0.04, attack: 0.1 },
+      { wave: 'noise', time: 0.35, gain: 0.03, attack: 0.1, filter: { type: 'highpass', freq: 2500 } },
+    ],
+  },
+  // A blade glancing off plate.
+  clang: {
+    gap: 0.07,
+    pitchSpread: 0.06,
+    voices: [
+      { wave: 'triangle', freq: 1560, time: 0.25, gain: 0.05, attack: 0.002 },
+      { wave: 'triangle', freq: 2340, time: 0.18, gain: 0.04, attack: 0.002 },
+      { wave: 'noise', time: 0.04, gain: 0.08, filter: { type: 'highpass', freq: 4000 } },
+    ],
+  },
+
   // ─── Progression ───
   gem: {
     gap: 0.03,
