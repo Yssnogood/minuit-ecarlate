@@ -31,6 +31,7 @@ export const arc = {
     state.timer += cooldownOf(power, player);
     state.swing = SWING_TIME;
     state.side = player.facing;
+    game.events.push({ type: 'attack', power: power.def.id });
 
     const cx = player.x;
     const cy = player.y + player.hitbox.offsetY;
