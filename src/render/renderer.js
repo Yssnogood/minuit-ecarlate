@@ -26,9 +26,8 @@ import { computeViewport } from './viewport.js';
  * @param {object} options.terrain  data/terrain.js
  * @param {Array}  options.gemTiers data/progression.js → gems.tiers
  * @param {number} options.seed
- * @param {string} options.heroStyle sprite style of the hero
  */
-export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, seed, heroStyle }) {
+export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, seed }) {
   const display = context2d(canvas, { alpha: false });
   const effects = createEffects(ambience.effects);
   const powers = createPowerPass(ambience.orbGlow);
@@ -59,7 +58,6 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   let viewport = { zoom: 1, width: 1, height: 1 };
   let dpr = 1;
   let rect = { left: 0, top: 0, width: 1, height: 1 };
-  let style = heroStyle;
 
   const origin = { x: 0, y: 0, playerX: 0, playerY: 0 };
   const view = { x: 0, y: 0, width: 0, height: 0 };
@@ -214,10 +212,6 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       }
     },
 
-    setHeroStyle(value) {
-      style = value;
-    },
-
     get viewport() {
       return viewport;
     },
@@ -256,7 +250,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
 
       effects.update(frameTime);
 
-      const sprite = heroSprite(player.spriteId, style);
+      const sprite = heroSprite(player.spriteId);
       entities.begin();
       // While invulnerable after a hit, the hero blinks.
       actorOptions.flash = false;

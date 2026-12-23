@@ -20,12 +20,16 @@ import {
   POINTER,
   BOSS_POINTER,
 } from './fx/effects.js';
-import { buildLys, DEFAULT_LYS_STYLE, LYS_STYLE_IDS } from './heroes/lys.js';
+import { buildKaen } from './heroes/kaen.js';
+import { buildLys } from './heroes/lys.js';
+import { buildMira } from './heroes/mira.js';
 import { ICONS } from './icons/icons.js';
 import { outline, rotate, scale, silhouette } from './lib/pixelart.js';
 
 const HEROES = {
-  lys: { build: buildLys, styles: LYS_STYLE_IDS, defaultStyle: DEFAULT_LYS_STYLE },
+  lys: buildLys,
+  kaen: buildKaen,
+  mira: buildMira,
 };
 
 const ENEMIES = {
@@ -65,25 +69,15 @@ const PROJECTILES = {
 const ROTATION_STEPS = 16;
 const rotated = new Map();
 
-function hero(id) {
-  const entry = HEROES[id];
-  if (!entry) throw new Error(`Unknown hero sprite "${id}"`);
-  return entry;
-}
-
 /** Animation frames of a hero (built once, then cached by the hero module). */
-export function heroSprite(id, style) {
-  const entry = hero(id);
-  return entry.build(entry.styles.includes(style) ? style : entry.defaultStyle);
+export function heroSprite(id) {
+  const build = HEROES[id];
+  if (!build) throw new Error(`Unknown hero sprite "${id}"`);
+  return build();
 }
 
-/** Style variants available for a hero (e.g. ['A', 'B', 'C']). */
-export function heroStyles(id) {
-  return hero(id).styles;
-}
-
-export function defaultHeroStyle(id) {
-  return hero(id).defaultStyle;
+export function heroSpriteIds() {
+  return Object.keys(HEROES);
 }
 
 /** Animation frames of an enemy, including white flash frames. */

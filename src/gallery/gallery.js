@@ -16,7 +16,7 @@ import {
   enemySprite,
   enemySpriteIds,
   heroSprite,
-  heroStyles,
+  heroSpriteIds,
   iconIds,
   iconSprite,
   projectileSprite,
@@ -24,8 +24,7 @@ import {
 import { frameIndex } from '../sprites/lib/character.js';
 import { DETAILS, PROPS, SHADOW } from '../sprites/world/props.js';
 
-const LYS_STYLE_IDS = heroStyles('lys');
-const buildLys = (style) => heroSprite('lys', style);
+const HERO_IDS = heroSpriteIds();
 
 const T = TEXTS.gallery;
 const { walkFps, idleFps } = FEEL.animation;
@@ -34,7 +33,6 @@ const animated = []; // called every frame with the elapsed time
 document.title = `${T.title} · ${TEXTS.title}`;
 document.querySelector('[data-text="title"]').textContent = T.title;
 document.querySelector('[data-text="intro"]').textContent = T.intro;
-document.querySelector('[data-text="choose"]').textContent = T.choose;
 document.querySelector('[data-text="background"]').textContent = T.background;
 document.querySelector('[data-text="props"]').textContent = T.props;
 document.querySelector('[data-text="enemies"]').textContent = T.enemies;
@@ -67,42 +65,42 @@ function figure(canvas, caption) {
   return el;
 }
 
-// ─── The three Lys styles ───────────────────────────────────────────────────
+// ─── The heroes ──────────────────────────────────────────────────────────────
 
 const styles = document.getElementById('styles');
-for (const id of LYS_STYLE_IDS) {
-  const lys = buildLys(id);
-  const { name, description } = TEXTS.lysStyles[id];
+for (const id of HERO_IDS) {
+  const hero = heroSprite(id);
+  const { name, title: description } = TEXTS.characters[id];
   const card = document.createElement('article');
   card.className = 'card';
   card.innerHTML = `
     <header>
-      <span class="badge">${id}</span>
+      <span class="badge">${name[0]}</span>
       <div><h2>${name}</h2><p>${description}</p></div>
     </header>
     <div class="hero"></div>
     <div class="strip"></div>
     <div class="sizes"></div>
-    <a class="button" href="./index.html?debug=1&amp;lys=${id}">${T.tryInGame}</a>
+    <a class="button" href="./index.html?debug=1&amp;hero=${id}">${T.tryInGame}</a>
   `;
   styles.append(card);
 
   // Large preview: alternates walking (turning around) and idling.
-  const hero = pixelCanvas(32, 32, 8);
-  card.querySelector('.hero').append(hero.canvas);
+  const preview = pixelCanvas(32, 32, 8);
+  card.querySelector('.hero').append(preview.canvas);
   animated.push((t) => {
     const cycle = t % 6;
     const walking = cycle < 4;
-    const anim = walking ? lys.animations.walk : lys.animations.idle;
+    const anim = walking ? hero.animations.walk : hero.animations.idle;
     const frame = anim[frameIndex(anim, t, walking ? walkFps : idleFps)];
-    drawScaled(hero.ctx, frame, 8, walking && cycle >= 2);
+    drawScaled(preview.ctx, frame, 8, walking && cycle >= 2);
   });
 
   // Every frame, ×4
   const strip = card.querySelector('.strip');
   const frames = [
-    ...lys.animations.idle.map((f, i) => [f, `${T.idle} ${i + 1}`]),
-    ...lys.animations.walk.map((f, i) => [f, `${T.walk} ${i + 1}`]),
+    ...hero.animations.idle.map((f, i) => [f, `${T.idle} ${i + 1}`]),
+    ...hero.animations.walk.map((f, i) => [f, `${T.walk} ${i + 1}`]),
   ];
   for (const [frame, label] of frames) {
     const c = pixelCanvas(32, 32, 4);
@@ -116,13 +114,13 @@ for (const id of LYS_STYLE_IDS) {
     const c = pixelCanvas(32, 32, scale);
     sizes.append(figure(c.canvas, `×${scale}`));
     animated.push((t) => {
-      const frame = lys.animations.walk[frameIndex(lys.animations.walk, t, walkFps)];
+      const frame = hero.animations.walk[frameIndex(hero.animations.walk, t, walkFps)];
       drawScaled(c.ctx, frame, scale);
     });
   }
 }
 
-// ─── In context: all three on the actual plain ──────────────────────────────
+// ─── In context: the three heroes on the actual plain ──────────────────────
 
 {
   const width = 200;
@@ -139,8 +137,8 @@ for (const id of LYS_STYLE_IDS) {
   lighting.resize(width, height);
   const view = { x: 300, y: 120, width, height };
   const shadow = toCanvas(SHADOW);
-  const actors = LYS_STYLE_IDS.map((id, i) => ({ lys: buildLys(id), x: 40 + i * 60, y: 54 + (i % 2) * 22, phase: i * 1.3 }));
-  document.getElementById('scene').append(figure(scene.canvas, LYS_STYLE_IDS.join(' · ')));
+  const actors = HERO_IDS.map((id, i) => ({ hero: heroSprite(id), x: 40 + i * 60, y: 54 + (i % 2) * 22, phase: i * 1.3 }));
+  document.getElementById('scene').append(figure(scene.canvas, HERO_IDS.map((id) => TEXTS.characters[id].name).join(' · ')));
 
   animated.push((t) => {
     terrain.drawGround(bctx, view);
@@ -148,14 +146,16 @@ for (const id of LYS_STYLE_IDS) {
       const offset = Math.sin(t * 0.8 + a.phase) * 18;
       const vx = Math.cos(t * 0.8 + a.phase);
       const walking = Math.abs(vx) > 0.15;
-      const anim = walking ? a.lys.animations.walk : a.lys.animations.idle;
+      const anim = walking ? a.hero.animations.walk : a.hero.animations.idle;
       const frame = anim[frameIndex(anim, t + a.phase, walking ? walkFps : idleFps)];
       const flip = vx < 0;
       const x = Math.round(a.x + offset);
       bctx.drawImage(shadow, x - (shadow.width >> 1), a.y - 2);
-      bctx.drawImage(flip ? toFlippedCanvas(frame) : toCanvas(frame), x - 16, a.y - a.lys.anchor.y);
-      const lx = a.lys.light.x - a.lys.anchor.x;
-      lighting.drawGlow(bctx, x + (flip ? -lx : lx), a.y + a.lys.light.y - a.lys.anchor.y);
+      bctx.drawImage(flip ? toFlippedCanvas(frame) : toCanvas(frame), x - 16, a.y - a.hero.anchor.y);
+      if (a.hero.light) {
+        const lx = a.hero.light.x - a.hero.anchor.x;
+        lighting.drawGlow(bctx, x + (flip ? -lx : lx), a.y + a.hero.light.y - a.hero.anchor.y);
+      }
     }
     lighting.drawVignette(bctx);
     scene.ctx.drawImage(buffer, 0, 0, width * scale, height * scale);

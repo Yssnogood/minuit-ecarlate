@@ -1,9 +1,7 @@
 // Versioned local save. A full, disabled (private browsing) or corrupted
 // localStorage must never prevent the game from starting.
 
-const DEFAULT_SETTINGS = {
-  lysStyle: 'A',
-};
+const DEFAULT_SETTINGS = {};
 
 export function loadSettings({ key, version }) {
   try {

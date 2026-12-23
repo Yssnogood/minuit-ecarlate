@@ -11,7 +11,6 @@ export const DEBUG = {
     invincible: 'KeyI',
     levelUp: 'KeyL',
     timeScale: 'KeyT',
-    style: 'KeyV',
     panel: 'Backquote', // the ² key on AZERTY
   },
 };

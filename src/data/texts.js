@@ -4,25 +4,9 @@ export const TEXTS = {
   title: 'Minuit Écarlate',
 
   characters: {
-    lys: { name: 'Lys', title: 'apprentie prêtresse' },
-  },
-
-  lysStyles: {
-    A: {
-      name: 'Chibi net',
-      description:
-        'Contour sombre coloré, trois tons par couleur, grands yeux. Le plus lisible au milieu de la horde.',
-    },
-    B: {
-      name: 'Doux et lumineux',
-      description:
-        "Contour seulement là où l'ombre tombe, couleurs pastel, reflets et halo doré autour de l'orbe.",
-    },
-    C: {
-      name: 'Rétro compact',
-      description:
-        'Silhouette plus petite et ramassée, palette réduite, contour uniforme violet-noir. Esprit 16 bits.',
-    },
+    lys: { name: 'Lys', title: 'apprentie prêtresse', trait: 'Récupère 1 PV toutes les 12 gemmes ramassées' },
+    kaen: { name: 'Kaen', title: 'épéiste renard', trait: '15 % de coups critiques, contre 5 % pour les autres' },
+    mira: { name: 'Mira', title: 'sorcière maladroite', trait: '+20 % de taille pour toutes les zones d’effet' },
   },
 
   hint: {
@@ -167,7 +151,6 @@ export const TEXTS = {
     jump: 'Aller à la minute',
     go: 'Aller',
     speed: 'Vitesse de Lys',
-    variant: 'Sprite de Lys',
     hitbox: 'Hitbox',
     invincible: 'Invincible',
     hp: 'PV',
@@ -184,7 +167,7 @@ export const TEXTS = {
     giveButton: 'OK',
     killAll: 'Tout tuer',
     waves: 'Vagues',
-    shortcuts: 'H hitbox · I invincible · L niveau · T temps · V sprite · ² panneau',
+    shortcuts: 'H hitbox · I invincible · L niveau · T temps · ² panneau',
   },
 
   gallery: {
@@ -215,6 +198,5 @@ export const TEXTS = {
     projectiles: 'Projectiles, gemmes et nuit',
     gems: { gemSmall: 'Gemme (1-2 XP)', gemMedium: 'Gemme (3-9 XP)', gemLarge: 'Gemme (10+ XP)' },
     background: 'Fond',
-    choose: 'Choisis le style de Lys avant la suite.',
   },
 };

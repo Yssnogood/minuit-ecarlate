@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compose, flipHorizontal, parseColor, rasterize } from '../../src/sprites/lib/pixelart.js';
-import { buildLys, LYS_STYLE_IDS, LYS_STYLES } from '../../src/sprites/heroes/lys.js';
+import { heroSprite, heroSpriteIds } from '../../src/sprites/index.js';
+import { CHARACTERS } from '../../src/data/characters.js';
 
 test('parseColor handles short, long and alpha forms', () => {
   assert.deepEqual(parseColor('#fff'), [255, 255, 255, 255]);
@@ -33,13 +34,16 @@ test('flipHorizontal mirrors pixels', () => {
   assert.equal(flipped.data[7], 255);
 });
 
-test('Lys: three styles, 2 idle frames and 4 walk frames, all 32×32', () => {
-  assert.deepEqual(LYS_STYLE_IDS, ['A', 'B', 'C']);
-  for (const id of LYS_STYLE_IDS) {
-    const lys = buildLys(id);
-    assert.equal(lys.animations.idle.length, 2, id);
-    assert.equal(lys.animations.walk.length, 4, id);
-    for (const frame of [...lys.animations.idle, ...lys.animations.walk]) {
+test('every playable character has a registered sprite', () => {
+  for (const character of Object.values(CHARACTERS)) assert.ok(heroSpriteIds().includes(character.sprite), character.id);
+});
+
+test('heroes: 2 idle frames and 4 walk frames, all 32×32', () => {
+  for (const id of heroSpriteIds()) {
+    const hero = heroSprite(id);
+    assert.equal(hero.animations.idle.length, 2, id);
+    assert.equal(hero.animations.walk.length, 4, id);
+    for (const frame of [...hero.animations.idle, ...hero.animations.walk]) {
       assert.equal(frame.width, 32);
       assert.equal(frame.height, 32);
       assert.equal(frame.data.length, 32 * 32 * 4);
@@ -47,25 +51,32 @@ test('Lys: three styles, 2 idle frames and 4 walk frames, all 32×32', () => {
   }
 });
 
-test('Lys: frames of an animation actually differ', () => {
-  for (const id of LYS_STYLE_IDS) {
-    const { idle, walk } = buildLys(id).animations;
+test('heroes: frames of an animation actually differ', () => {
+  for (const id of heroSpriteIds()) {
+    const { idle, walk } = heroSprite(id).animations;
     assert.notDeepEqual(idle[0].data, idle[1].data, `${id} idle`);
     assert.notDeepEqual(walk[0].data, walk[1].data, `${id} walk`);
   }
 });
 
-test('Lys: the anchor sits right under the feet', () => {
-  for (const id of LYS_STYLE_IDS) {
-    const lys = buildLys(id);
-    const frame = lys.animations.idle[0];
+test('heroes: the anchor sits right under the feet', () => {
+  for (const id of heroSpriteIds()) {
+    const hero = heroSprite(id);
+    const frame = hero.animations.idle[0];
     let bottom = -1;
     for (let y = 0; y < 32; y++) {
       for (let x = 0; x < 32; x++) if (frame.data[(y * 32 + x) * 4 + 3] > 0) bottom = y;
     }
     // Last opaque row = outline under the boots, on the anchor row.
-    assert.equal(bottom, lys.anchor.y, id);
+    assert.equal(bottom, hero.anchor.y, id);
   }
+});
+
+test('heroes: three distinct silhouettes', () => {
+  const [a, b, c] = heroSpriteIds().map((id) => heroSprite(id).animations.idle[0].data);
+  assert.notDeepEqual(a, b);
+  assert.notDeepEqual(b, c);
+  assert.notDeepEqual(a, c);
 });
 
 test('icons are 16 × 16 and exist for every weapon and passive', async () => {
