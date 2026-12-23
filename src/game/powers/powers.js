@@ -1,6 +1,6 @@
-// Powers = shape + element + modifiers (GAME_DESIGN.md §4).
+// Powers = shape + elements + modifiers (GAME_DESIGN.md §4).
 // A weapon from data/weapons.js becomes a power instance here; its shape
-// module decides how it moves and hits, its element how hits behave, its
+// module decides how it moves and hits, its elements how hits behave, its
 // modifiers what happens around them. The V2 power creator builds on this.
 
 import { arc } from './shapes/arc.js';
@@ -35,6 +35,11 @@ export function addPower(game, def, level = 1) {
   if (game.powers.length >= game.rules.progression.maxWeapons) throw new Error('Too many weapons');
   const power = {
     def,
+    // Elements of this power: a copy, so a shrine can add one during a run.
+    elements: [...def.elements],
+    // A botched potion draws one of these on every throw (one array each,
+    // made once, so a throw allocates nothing).
+    randomElements: def.randomElements?.map((id) => [id]) ?? null,
     level,
     slot: game.powers.length, // index into each enemy's hit cooldowns
     stats: resolveStats(def, level),

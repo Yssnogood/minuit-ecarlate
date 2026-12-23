@@ -4,11 +4,12 @@
 import { FEEL } from '../config/feel.js';
 import { COUNTESS, SUNRISE } from '../data/boss.js';
 import { COMBAT } from '../data/combat.js';
-import { ELEMENTS } from '../data/elements.js';
+import { ELEMENTS, FREEZE } from '../data/elements.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PASSIVES } from '../data/passives.js';
 import { PROGRESSION } from '../data/progression.js';
 import { NIGHT } from '../data/night.js';
+import { REACTION_ORDER, REACTIONS } from '../data/reactions.js';
 import { ELITES, WAVE_RAMP_SECONDS, WAVES } from '../data/waves.js';
 import { WEAPONS } from '../data/weapons.js';
 
@@ -19,6 +20,9 @@ export const RULES = {
   weapons: WEAPONS,
   passives: PASSIVES,
   elements: ELEMENTS,
+  freeze: FREEZE,
+  reactions: REACTIONS,
+  reactionOrder: REACTION_ORDER,
   progression: PROGRESSION,
   waves: WAVES,
   waveRamp: WAVE_RAMP_SECONDS,

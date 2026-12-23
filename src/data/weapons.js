@@ -1,7 +1,9 @@
-// Weapons. A weapon is a power: shape + element + modifiers (GAME_DESIGN.md §4).
+// Weapons. A weapon is a power: shape + elements + modifiers (GAME_DESIGN.md §4).
 // `base` holds level 1 stats; each entry of `levels` lists what changes when
 // reaching levels 2 to 5. The level-up screen describes an upgrade by
 // comparing the stats before and after, so no text needs to be kept in sync.
+//
+// `look` picks how a zone is drawn.
 //
 // Shared stat names:
 //   damage       per hit, before multipliers
@@ -13,7 +15,7 @@ export const WEAPONS = {
   lightOrbs: {
     id: 'lightOrbs',
     shape: 'orbit',
-    element: 'light',
+    elements: ['light'],
     modifiers: [],
     base: {
       damage: 6,
@@ -31,7 +33,7 @@ export const WEAPONS = {
   foxBlade: {
     id: 'foxBlade',
     shape: 'arc',
-    element: 'physical',
+    elements: ['physical'],
     modifiers: [],
     base: {
       damage: 12,
@@ -47,7 +49,7 @@ export const WEAPONS = {
   fireball: {
     id: 'fireball',
     shape: 'projectile',
-    element: 'fire',
+    elements: ['fire'],
     modifiers: ['explosion'],
     base: {
       damage: 15,
@@ -68,7 +70,7 @@ export const WEAPONS = {
   frostDagger: {
     id: 'frostDagger',
     shape: 'projectile',
-    element: 'ice',
+    elements: ['ice'],
     modifiers: ['pierce'],
     base: {
       damage: 8,
@@ -89,7 +91,7 @@ export const WEAPONS = {
   holyWater: {
     id: 'holyWater',
     shape: 'zone',
-    element: 'light',
+    elements: ['light'],
     modifiers: [],
     base: {
       damage: 5, // per tick
@@ -102,12 +104,13 @@ export const WEAPONS = {
     },
     levels: [{ damage: 7 }, { count: 2 }, { radius: 26, duration: 3.5 }, { count: 3, damage: 9 }],
     icon: 'holyWater',
+    look: 'holy',
   },
 
   lightning: {
     id: 'lightning',
     shape: 'beam',
-    element: 'lightning',
+    elements: ['lightning'],
     modifiers: ['chain'],
     base: {
       damage: 14,
