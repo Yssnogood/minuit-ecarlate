@@ -1,6 +1,6 @@
-// Formes en pixels francs (sans anticrénelage), pour rester dans le style pixel art.
+// Hard-pixel shapes (no anti-aliasing), to stay true to the pixel-art style.
 
-/** Cercle vide, algorithme du point milieu. */
+/** Circle outline, midpoint algorithm. */
 export function strokeCircle(ctx, cx, cy, radius) {
   cx = Math.round(cx);
   cy = Math.round(cy);
@@ -26,7 +26,7 @@ export function strokeCircle(ctx, cx, cy, radius) {
   }
 }
 
-/** Disque plein, ligne par ligne. */
+/** Filled disc, row by row. */
 export function fillCircle(ctx, cx, cy, radius) {
   cx = Math.round(cx);
   cy = Math.round(cy);

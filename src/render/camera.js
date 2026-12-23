@@ -1,10 +1,10 @@
-// Caméra qui suit le joueur avec un léger amorti. Pure, testable sans navigateur.
+// Camera following the hero with slight smoothing. Pure, testable without a browser.
 
 export function createCamera(x = 0, y = 0) {
   return { x, y, prevX: x, prevY: y };
 }
 
-/** Avance la caméra d'un pas de logique vers la cible (rattrapage exponentiel). */
+/** Moves the camera one simulation step towards its target (exponential follow). */
 export function updateCamera(camera, targetX, targetY, followRate, dt) {
   camera.prevX = camera.x;
   camera.prevY = camera.y;
@@ -19,13 +19,13 @@ export function snapCamera(camera, x, y) {
 }
 
 /**
- * Coin haut-gauche de la vue, en pixels entiers, pour le rendu.
+ * Top-left corner of the view, in whole pixels, for rendering.
  *
- * Le joueur et la caméra sont arrondis ensemble : on arrondit la position du
- * joueur, puis l'écart caméra-joueur. À vitesse constante l'écart ne bouge pas,
- * donc le sprite du joueur ne tremble pas d'un pixel à l'autre.
+ * Hero and camera are rounded together: the hero position is rounded, then the
+ * camera-to-hero offset. At constant speed that offset does not change, so the
+ * hero sprite never jitters back and forth by one pixel.
  *
- * @param {number} alpha facteur d'interpolation entre les deux derniers pas
+ * @param {number} alpha interpolation factor between the last two steps
  */
 export function cameraOrigin(camera, player, alpha, viewWidth, viewHeight, out = { x: 0, y: 0 }) {
   const px = player.prevX + (player.x - player.prevX) * alpha;

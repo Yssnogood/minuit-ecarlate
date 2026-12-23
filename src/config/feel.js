@@ -1,0 +1,21 @@
+// Game feel: camera, animation pacing, on-screen help timing.
+
+export const FEEL = {
+  camera: {
+    followRate: 9, // 1/s: higher means the camera sticks closer to the hero
+  },
+
+  animation: {
+    walkFps: 8,
+    idleFps: 2,
+  },
+
+  // Horizontal input below this does not flip the sprite (avoids flicker
+  // when walking almost straight up or down).
+  facingThreshold: 0.2,
+
+  hint: {
+    duration: 6, // s the start-up hint stays on screen
+    fadeAfterMove: 2.5, // s after the first move
+  },
+};

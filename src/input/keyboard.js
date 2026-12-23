@@ -1,12 +1,12 @@
-// Clavier : on lit la touche physique (event.code), donc ZQSD sur AZERTY
-// et WASD sur QWERTY tombent au même endroit sans réglage.
+// Keyboard: keys are read by physical position (event.code), so ZQSD on AZERTY
+// and WASD on QWERTY land on the same keys with no setting.
 
 const isTyping = (target) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName));
 
 /**
- * @param {string[]} capturedCodes touches dont on bloque l'action par défaut (défilement…)
+ * @param {string[]} capturedCodes keys whose default action (scrolling…) is blocked
  */
 export function createKeyboard(capturedCodes) {
   const down = new Set();
@@ -20,7 +20,7 @@ export function createKeyboard(capturedCodes) {
     down.add(event.code);
   });
   window.addEventListener('keyup', (event) => down.delete(event.code));
-  // Touche relâchée hors de la fenêtre : on oublie tout pour éviter un perso qui file seul.
+  // A key released outside the window: forget everything so the hero does not run off alone.
   window.addEventListener('blur', () => down.clear());
 
   return {
@@ -29,7 +29,7 @@ export function createKeyboard(capturedCodes) {
     get active() {
       return down.size > 0;
     },
-    /** Appelle `listener(code, event)` à chaque nouvel appui. */
+    /** Calls `listener(code, event)` on every new key press. */
     onPress(listener) {
       listeners.push(listener);
     },

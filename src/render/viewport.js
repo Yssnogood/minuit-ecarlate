@@ -1,20 +1,20 @@
-// Calcul du zoom entier et de la zone visible. Fonction pure, testable sans navigateur.
+// Integer zoom and visible area. Pure function, testable without a browser.
 
 /**
- * Choisit un zoom entier pour que le petit côté de l'écran montre environ
- * `targetShortSide` pixels de jeu. Pas de bandes noires : la zone visible
- * s'adapte à la forme de l'écran.
+ * Picks an integer zoom so the screen's short side shows about
+ * `targetShortSide` game pixels. No letterboxing: the visible area adapts to
+ * the shape of the screen.
  *
- * @param {number} deviceWidth  largeur de l'écran en pixels physiques
- * @param {number} deviceHeight hauteur de l'écran en pixels physiques
+ * @param {number} deviceWidth  screen width in physical pixels
+ * @param {number} deviceHeight screen height in physical pixels
  * @param {{targetShortSide: number, minShortSide: number, maxZoom: number}} view
- * @returns {{zoom: number, width: number, height: number}} zoom et taille du tampon de jeu
+ * @returns {{zoom: number, width: number, height: number}} zoom and size of the game buffer
  */
 export function computeViewport(deviceWidth, deviceHeight, view) {
   const shortSide = Math.max(1, Math.min(deviceWidth, deviceHeight));
   let zoom = Math.round(shortSide / view.targetShortSide);
   zoom = Math.min(Math.max(zoom, 1), view.maxZoom);
-  // Si l'arrondi montre trop peu de jeu, on dézoome d'un cran.
+  // If rounding shows too little of the game, zoom out one step.
   while (zoom > 1 && shortSide / zoom < view.minShortSide) zoom--;
 
   return {
