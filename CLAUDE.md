@@ -81,7 +81,20 @@ Avec `?debug=1` dans l'URL : invincibilité, accélération du temps, saut à un
 - Avant de dire qu'un jalon est fini : lance les tests, vérifie que le jeu se charge sans erreur dans la console et passe en revue chaque critère.
 - Termine chaque jalon par un résumé court : ce qui marche, ce que je dois tester à la main, ce qui reste bancal.
 - Si une idée du document pose problème, dis-le et propose autre chose avant de coder.
-- Si tu changes une règle ou un chiffre important, mets `GAME_DESIGN.md` à jour.
+- Si tu changes une règle ou un chiffre important, mets `GAME_DESIGN.md` à jour (ou `EXTENSION_V1-5.md` pour la V1.5).
 - Persos, noms et sprites originaux : ne reprends rien de Castlevania ni de Vampire Survivors.
 - Commentaires du code en anglais. Textes du jeu en français, dans `src/data/texts.js`.
-- Git : jamais de commit direct sur `main`. Une branche par sujet (`feat/…`, `fix/…`, `refactor/…`), puis une PR. Commits (Conventional Commits), branches, issues et PR en anglais. Fusion seulement après mon accord.
+- Git : jamais de commit direct sur `main`. Une branche par sujet (`feat/…`, `fix/…`, `refactor/…`, `docs/…`), puis une PR. Commits (Conventional Commits), branches, issues et PR en anglais. Fusion seulement après mon accord.
+
+## Habitudes de travail
+
+- **Avant de coder un jalon :** relis sa partie du document et pose-moi tes questions sur ce qui est flou ou contradictoire (avec une option recommandée), puis code avec mes réponses.
+- **Commits :** plusieurs commits logiques par jalon (dessin, logique et tests, rendu, interface et son, docs), chacun avec les tests qui passent. Messages soignés, avec un corps qui explique le pourquoi.
+- **PR :** un résumé, les chiffres d'équilibrage s'il y en a, et un plan de test en cases à cocher (ce qui est vérifié, ce qui reste à tester à la main).
+- **Chiffres d'équilibrage :** ne les fixe pas au jugé. Simule des parties complètes avec un bot (plusieurs persos, builds et graines), compare avec les jalons précédents, et note les résultats dans le document du jalon (section « À surveiller » si besoin).
+- **Vérification visuelle :** regarde chaque nouveau sprite agrandi et en jeu (captures avec un Chrome sans interface et `?debug=1`), et vérifie la galerie.
+- **Après une fusion :** mets `main` à jour en local, supprime la branche et attends la fin du déploiement GitHub Pages avant de donner le lien du jeu.
+- **Mes messages :**
+  - Écris-moi en français.
+  - Commence chaque fin de jalon par l'état de la PR (fusionnée ou non) et son lien.
+  - Termine en me demandant si tu dois fusionner, dans un paragraphe à part.
