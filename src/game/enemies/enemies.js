@@ -54,6 +54,7 @@ function createEnemy() {
     originY: 0,
     phase: 1, // boss phase
     enraged: false,
+    glowing: false, // Vorgath's chains, near the end of the moon
     lastAttack: '',
     summon: 0, // bats the boss asks for this step
     dead: false,
@@ -94,6 +95,7 @@ function resetEnemy(enemy) {
   enemy.raised = false;
   enemy.phase = 1;
   enemy.enraged = false;
+  enemy.glowing = false;
   enemy.lastAttack = '';
   enemy.summon = 0;
   enemy.kbx = enemy.kby = 0;
@@ -200,7 +202,8 @@ export function updateEnemies(game, dt) {
       const stop = (player.hitbox.radius + e.radius) * separation.heroSpace;
       approach = Math.max(-0.5, Math.min(1, (distance - stop) / separation.heroSpaceEase));
     }
-    const speed = e.def.speed * move.speed * nightSpeed * (e.slowTimer > 0 ? 1 - e.slowAmount : 1) * approach;
+    const night = e.def.ignoresNightSpeed ? 1 : nightSpeed;
+    const speed = e.def.speed * move.speed * night * (e.slowTimer > 0 ? 1 - e.slowAmount : 1) * approach;
     e.vx = move.x * speed;
     e.vy = move.y * speed;
     e.x += (e.vx + e.kbx) * dt;
