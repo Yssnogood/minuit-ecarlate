@@ -105,7 +105,7 @@ Les teintes sont calculées une fois par sprite, comme le flash blanc, pour ne r
 | Ennemi | PV | Vitesse | Dégâts | XP | Dès |
 |---|---|---|---|---|---|
 | Gelée de sang | 24 | 26 | 8 | 2 | 1:30 |
-| Gargouille | 60 | 48 | 14 | 4 | 2:00 |
+| Gargouille | 60 | 42 | 14 | 4 | 2:00 |
 | Nécromancien | 45 | 24 | 8 | 5 | 3:00 |
 | Coffre mordeur | 120 | 50 | 18 | 10 | 3:00 |
 | Spectre | 18 | 45 | 12 | 3 | 5:00 |
@@ -119,6 +119,16 @@ Les teintes sont calculées une fois par sprite, comme le flash blanc, pour ne r
 - **Armure hantée :** les projectiles et les arcs qui la frappent de face ne font que **20 % de leurs dégâts**, avec un tintement métallique. Elle tourne lentement : en la contournant, on peut la frapper de dos à plein. Les zones, orbites et rayons passent toujours. Aucun build ne reste ainsi bloqué face à elle, même un Kaen tout en lames.
 
 Ces ennemis **remplacent** une partie des apparitions, ils ne s'ajoutent pas au total prévu par vague.
+
+**Détail (jalon 9, les chiffres sont dans `src/data/enemies.js` et `src/data/waves.js`) :**
+
+- **Gelée de sang :** avance par petits bonds. Les deux petites apparaissent de part et d'autre de la grosse.
+- **Gargouille :** sa vitesse passe de 48 à 42 pour qu'on puisse la semer, même avec Mira (52). En pierre, elle ne blesse pas, ne recule pas et n'a pas d'ombre, exactement comme les statues du décor (environ une prop isolée sur dix). Réveillée, elle vole en ondulant, comme une chauve-souris lourde.
+- **Nécromancien :** reste entre 110 et 160 px du héros et relève les goules tombées à moins de 180 px de lui. Une tombe est oubliée au bout de 30 s. Une goule relevée peut être relevée à nouveau, toujours sans XP.
+- **Coffre mordeur :** arrive une fois par partie entre 3:00 et 4:30, devant le héros. Il se réveille à 45 px ou dès qu'on le frappe, puis bondit : 0,35 s de saut à 3 fois sa vitesse, 0,45 s de pause. Il ne gèle pas.
+- **Spectre :** se matérialise à 40 px du héros. Pendant 0,25 s il est visible et peut être frappé, mais il ne blesse pas encore (point d'exclamation). Il fonce ensuite à 1,1 fois sa vitesse jusqu'à la fin des 1,2 s, puis redevient intouchable 2 s. Il traverse la foule.
+- **Armure hantée :** tourne de 0,7 rad/s vers le héros et marche toujours devant elle. Son bouclier montre de quel côté elle se protège. Elle est gelable.
+- **Arrivée dans les vagues :** gelées dès 1:30, gargouilles dès 2:00, nécromanciens dès 3:00, spectres pendant la Lune de sang (5:00), armures dès 6:00. Le calme autour de la Comtesse ne change pas.
 
 ## 4. Boss de la Lune de sang : Vorgath, la Bête lunaire
 
@@ -233,7 +243,7 @@ Armes exclusives et pot commun, armes à plusieurs éléments, gel et poison, le
 Les 3 armes de Lys et les 3 de Kaen.
 **Fini quand :** chaque perso a au moins deux façons de jouer viables.
 
-### Jalon 9 : ennemis
+### Jalon 9 : ennemis ✅
 Les 6 nouveaux ennemis intégrés aux vagues, et les statues de gargouille du décor.
 **Fini quand :** chaque ennemi se reconnaît tout de suite et oblige à jouer autrement, toujours à 60 FPS avec 400 ennemis.
 
@@ -258,4 +268,5 @@ Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin
 - **Builds de Lys et de Kaen (simulés au jalon 8, héros invincible qui va chercher les gemmes) :** tous gagnent.
   - Lys, tout en lumière : c'est elle qui tue le plus d'ennemis avant 9:00, mais elle met 64 à 77 s à battre la Comtesse, contre 33 à 59 s pour ses autres builds.
   - Kaen, kunaïs : 18 à 36 s contre la Comtesse, la plus rapide de tous, car la salve entière touche une grande cible. Leur progression a déjà été allégée. À surveiller en jouant.
+- **Difficulté après le jalon 9 :** à build égal, le héros simulé (invincible, qui fonce chercher les gemmes sans regarder les alertes) subit environ 20 % de dégâts en plus avec Kaen et 40 à 60 % avec Lys et Mira. Les nouveaux ennemis frappent plus fort que les chauves-souris qu'ils remplacent. Les loups-garous restent la première source de dégâts, devant les gargouilles et les spectres. À reprendre au jalon 12, après des parties jouées.
 - **Teintes d'état :** elles ne doivent jamais se confondre avec le rouge vif des projectiles ennemis ni avec le contour doré des élites.
