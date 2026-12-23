@@ -8,6 +8,7 @@ export const CONTROLS = {
     left: ['KeyA', 'ArrowLeft'],
     right: ['KeyD', 'ArrowRight'],
     pause: ['Escape', 'KeyP'],
+    restart: ['Enter', 'NumpadEnter', 'Space'], // on the game over screen
   },
 
   touch: {

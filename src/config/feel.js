@@ -14,6 +14,9 @@ export const FEEL = {
   // when walking almost straight up or down).
   facingThreshold: 0.2,
 
+  // s between the hero's death and the game over screen, to watch her fall
+  gameOverDelay: 1.2,
+
   hint: {
     duration: 6, // s the start-up hint stays on screen
     fadeAfterMove: 2.5, // s after the first move

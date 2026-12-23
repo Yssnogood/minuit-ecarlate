@@ -148,6 +148,9 @@ export const SHADOW = sprite(
   { S: '#0d0b1f73' },
 );
 
+/** Smaller shadow for small or flying enemies. */
+export const SHADOW_SMALL = sprite(['.SSSS.', 'SSSSSS', '.SSSS.'], { S: '#0d0b1f59' });
+
 /** For visual checks: one row per family. */
 export function PROP_SPRITES_FOR_SHEET() {
   return [Object.values(PROPS).map((p) => p.image), [...Object.values(DETAILS), SHADOW]];

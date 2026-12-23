@@ -3,6 +3,7 @@
 // share one interface and never deal with the browser frame loop themselves.
 //
 // Scene interface:
+//   canPause?                 false to ignore pause requests (default true)
 //   enter?()                  called when the scene becomes current
 //   exit?()                   called when it is replaced
 //   update(dt)                one fixed simulation step
@@ -24,7 +25,9 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
     maxFrameTime: engine.maxFrameTime,
     maxTicks: engine.maxTicksPerFrame,
   });
-  const renderOptions = { hitbox: false, joystick: input.joystick.state };
+  // frameTime: real seconds since the last frame, scaled, 0 while paused
+  // (drives purely visual effects that live outside the simulation).
+  const renderOptions = { hitbox: false, joystick: input.joystick.state, frameTime: 0 };
   const frameListeners = [];
   let scene = null;
   let paused = false;
@@ -42,14 +45,18 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
     dirty = true;
   }
 
-  input.onKeys(pauseKeys, () => setPaused(!paused));
-  overlay.onPauseButton(() => setPaused(true));
+  // A scene can refuse the pause (e.g. once the run is over).
+  const canPause = () => scene?.canPause !== false;
+  input.onKeys(pauseKeys, () => {
+    if (paused || canPause()) setPaused(!paused);
+  });
+  overlay.onPauseButton(() => canPause() && setPaused(true));
   overlay.onResume(() => setPaused(false));
   // Auto-pause as soon as the player looks elsewhere.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) setPaused(true);
+    if (document.hidden && canPause()) setPaused(true);
   });
-  window.addEventListener('blur', () => setPaused(true));
+  window.addEventListener('blur', () => canPause() && setPaused(true));
 
   function resize() {
     renderer.resize();
@@ -64,6 +71,7 @@ export function createApp({ engine, renderer, input, overlay, pauseKeys }) {
     const frameTime = (now - last) / 1000;
     last = now;
 
+    renderOptions.frameTime = paused ? 0 : Math.min(frameTime, engine.maxFrameTime) * timeScale;
     if (scene && !paused) {
       alpha = loop.advance(frameTime, step, timeScale);
       dirty = true;

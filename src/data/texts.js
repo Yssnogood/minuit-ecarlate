@@ -37,6 +37,25 @@ export const TEXTS = {
     button: 'Pause',
   },
 
+  gameOver: {
+    title: "L'aube attendra",
+    subtitle: 'La nuit a eu raison de Lys.',
+    time: 'Temps tenu',
+    kills: 'Ennemis vaincus',
+    damage: 'Dégâts par arme',
+    restart: 'Rejouer',
+    help: 'Entrée ou Espace pour rejouer',
+  },
+
+  weapons: {
+    lightOrbs: 'Orbes de lumière',
+  },
+
+  enemies: {
+    bat: 'Chauve-souris',
+    ghoul: 'Goule',
+  },
+
   debug: {
     title: 'Debug',
     fps: 'FPS',
@@ -50,7 +69,16 @@ export const TEXTS = {
     speed: 'Vitesse de Lys',
     variant: 'Sprite de Lys',
     hitbox: 'Hitbox',
-    shortcuts: 'H hitbox · T temps · V sprite · ² panneau',
+    invincible: 'Invincible',
+    hp: 'PV',
+    enemies: 'Ennemis',
+    kills: 'Tués',
+    spawn: 'Faire apparaître',
+    spawnButton: 'Go',
+    stress: '{n} ennemis',
+    killAll: 'Tout tuer',
+    waves: 'Vagues',
+    shortcuts: 'H hitbox · I invincible · T temps · V sprite · ² panneau',
   },
 
   gallery: {
@@ -61,6 +89,9 @@ export const TEXTS = {
     idle: 'Repos',
     walk: 'Marche',
     props: 'Décor',
+    enemies: 'Ennemis et effets',
+    hit: 'Touché',
+    digits: { normal: 'Dégâts', crit: 'Critique', hurt: 'Dégâts reçus' },
     background: 'Fond',
     choose: 'Choisis le style de Lys avant la suite.',
   },

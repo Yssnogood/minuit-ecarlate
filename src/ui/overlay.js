@@ -7,7 +7,7 @@ export function createOverlay(root, texts) {
   const hint = root.querySelector('#hint');
 
   pauseScreen.querySelector('h2').textContent = texts.pause.title;
-  pauseScreen.querySelector('p').textContent = texts.pause.help;
+  pauseScreen.querySelector('.help').textContent = texts.pause.help;
   resumeButton.textContent = texts.pause.resume;
   pauseButton.setAttribute('aria-label', texts.pause.button);
   pauseButton.title = texts.pause.button;

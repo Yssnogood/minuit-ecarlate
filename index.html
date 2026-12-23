@@ -95,8 +95,8 @@
     #pause-button::before { left: 15px; }
     #pause-button::after { right: 15px; }
 
-    /* ─── Pause screen ─── */
-    #pause {
+    /* ─── Full-screen cards: pause, game over ─── */
+    .screen {
       position: absolute;
       inset: 0;
       display: grid;
@@ -105,9 +105,9 @@
       backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
     }
-    #pause[hidden] { display: none; }
-    #pause .card { text-align: center; padding: 32px; }
-    #pause h2 {
+    .screen[hidden] { display: none; }
+    .screen .card { text-align: center; padding: 32px; }
+    .screen h2 {
       margin: 0 0 6px;
       font-family: var(--serif);
       font-size: clamp(36px, 8vw, 64px);
@@ -117,13 +117,34 @@
       color: var(--cream);
       text-shadow: 0 0 24px rgba(255, 46, 76, 0.45), 0 2px 0 var(--night-0);
     }
-    #pause .ornament {
+    .screen .ornament {
       width: 140px;
       height: 2px;
       margin: 0 auto 26px;
       background: linear-gradient(90deg, transparent, var(--blood), transparent);
     }
-    #pause p { margin: 18px 0 0; font-size: 13px; opacity: 0.65; }
+    .screen .help { margin: 18px 0 0; font-size: 13px; opacity: 0.65; }
+
+    /* Game over: slower fade, blood-tinted backdrop, run summary */
+    #gameover {
+      background: radial-gradient(ellipse at center, rgba(58, 10, 24, 0.7), rgba(13, 11, 31, 0.95));
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    #gameover.visible { opacity: 1; }
+    #gameover h2 { font-size: clamp(30px, 7vw, 56px); letter-spacing: 0.1em; }
+    #gameover .subtitle { margin: 0 0 18px; font-family: var(--serif); font-style: italic; opacity: 0.75; }
+    #gameover .summary {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: center;
+      gap: 6px 28px;
+      margin: 0 0 28px;
+      font-size: 15px;
+    }
+    #gameover dt { text-align: left; opacity: 0.65; }
+    #gameover dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--gold); }
+    #gameover .weapons { grid-column: 1 / -1; margin-top: 8px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.5; }
 
     .button {
       padding: 12px 34px;
@@ -179,8 +200,12 @@
       color: inherit;
       font: inherit;
     }
+    .debug .row > * { flex: 1 1 0; width: 0; }
     .debug button { cursor: pointer; }
     .debug button.active { border-color: #5ce1e6; color: #5ce1e6; }
+    .debug .actions { margin-bottom: 7px; }
+    .debug .checks { flex-wrap: wrap; gap: 2px 10px; margin-bottom: 6px; }
+    .debug .checks label { margin: 0; }
     .debug small { display: block; opacity: 0.5; }
 
     noscript { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
@@ -191,12 +216,22 @@
     <canvas id="screen" aria-label="Minuit Écarlate"></canvas>
     <div id="hint" role="status"></div>
     <button id="pause-button" type="button" hidden></button>
-    <section id="pause" hidden data-no-joystick>
+    <section id="pause" class="screen" hidden data-no-joystick>
       <div class="card">
         <h2></h2>
         <div class="ornament"></div>
         <button id="resume" class="button" type="button"></button>
-        <p></p>
+        <p class="help"></p>
+      </div>
+    </section>
+    <section id="gameover" class="screen" hidden data-no-joystick>
+      <div class="card">
+        <h2></h2>
+        <p class="subtitle"></p>
+        <div class="ornament"></div>
+        <dl class="summary"></dl>
+        <button id="restart" class="button" type="button"></button>
+        <p class="help"></p>
       </div>
     </section>
   </main>

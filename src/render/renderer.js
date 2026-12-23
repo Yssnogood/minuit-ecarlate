@@ -2,12 +2,14 @@
 // then upscaled onto the page canvas by an integer factor, without smoothing.
 // Each visual layer lives in its own pass under render/passes/.
 
-import { heroSprite } from '../sprites/index.js';
+import { enemySprite, heroSprite } from '../sprites/index.js';
 import { cameraOrigin } from './camera.js';
 import { context2d, createCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
+import { createEffects } from './passes/effects.js';
 import { createEntityPass } from './passes/entities.js';
 import { createGroundPass } from './passes/ground.js';
+import { createPowerPass } from './passes/powers.js';
 import { fillCircle, strokeCircle } from './shapes.js';
 import { computeViewport } from './viewport.js';
 
@@ -23,14 +25,24 @@ import { computeViewport } from './viewport.js';
  */
 export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, heroStyle }) {
   const display = context2d(canvas, { alpha: false });
-  const ground = createGroundPass({
-    seed,
-    terrain,
-    chunkSize: engine.world.chunkSize,
-    cacheSize: engine.world.chunkCacheSize,
-  });
-  const entities = createEntityPass({ ground, feel, shadowOffsetY: ambience.shadowOffsetY });
-  const atmosphere = createAtmosphere(seed, ambience);
+  const effects = createEffects(ambience.effects);
+  const powers = createPowerPass(ambience.orbGlow);
+  // Seed-dependent passes, rebuilt for each new run by setSeed().
+  let ground = null;
+  let entities = null;
+  let atmosphere = null;
+
+  function build(runSeed) {
+    ground = createGroundPass({
+      seed: runSeed,
+      terrain,
+      chunkSize: engine.world.chunkSize,
+      cacheSize: engine.world.chunkCacheSize,
+    });
+    entities = createEntityPass({ ground, feel, shadowOffsetY: ambience.shadowOffsetY });
+    atmosphere = createAtmosphere(runSeed, ambience);
+  }
+  build(seed);
 
   let buffer = null;
   let ctx = null;
@@ -42,6 +54,9 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
   const origin = { x: 0, y: 0, playerX: 0, playerY: 0 };
   const view = { x: 0, y: 0, width: 0, height: 0 };
   const lightPoint = { x: 0, y: 0 };
+  const actorOptions = { flash: false, shadow: 'normal', hidden: false };
+  // Enemies are drawn if their feet are within the view plus this margin.
+  const CULL_MARGIN = 40;
 
   function clientToBuffer(clientX, clientY) {
     return {
@@ -61,6 +76,50 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
     lightPoint.x = x + (player.facing >= 0 ? dx : -dx);
     lightPoint.y = y + sprite.light.y - sprite.anchor.y;
     return lightPoint;
+  }
+
+  function queueEnemies(game, alpha) {
+    const left = view.x - CULL_MARGIN;
+    const right = view.x + view.width + CULL_MARGIN;
+    const top = view.y - CULL_MARGIN;
+    const bottom = view.y + view.height + CULL_MARGIN;
+    for (const e of game.enemies.active) {
+      const x = Math.round(e.prevX + (e.x - e.prevX) * alpha);
+      const y = Math.round(e.prevY + (e.y - e.prevY) * alpha);
+      if (x < left || x > right || y < top || y > bottom) continue;
+      actorOptions.flash = e.flash > 0;
+      actorOptions.shadow = e.def.tags.includes('flying') ? 'small' : 'normal';
+      actorOptions.hidden = false;
+      entities.addActor(e, enemySprite(e.def.sprite), x, y, actorOptions);
+    }
+  }
+
+  /** Small health bar under the hero's feet. */
+  function drawHealthBar(player, x, y) {
+    const bar = ambience.healthBar;
+    const ratio = Math.max(0, player.hp / player.maxHp);
+    const left = x - (bar.width >> 1);
+    const top = y + bar.offsetY;
+    ctx.fillStyle = bar.back;
+    ctx.fillRect(left - 1, top - 1, bar.width + 2, 4);
+    ctx.fillStyle = ratio <= bar.lowThreshold ? bar.low : bar.fill;
+    ctx.fillRect(left, top, Math.ceil(bar.width * ratio), 2);
+  }
+
+  function drawHitboxes(game, alpha) {
+    ctx.fillStyle = '#ff6b8a';
+    for (const e of game.enemies.active) {
+      const x = Math.round(e.prevX + (e.x - e.prevX) * alpha) - view.x;
+      const y = Math.round(e.prevY + (e.y - e.prevY) * alpha) - view.y;
+      if (x < -CULL_MARGIN || x > view.width + CULL_MARGIN || y < -CULL_MARGIN || y > view.height + CULL_MARGIN) continue;
+      strokeCircle(ctx, x, y - e.radius, e.radius);
+    }
+    ctx.fillStyle = '#5ce1e6';
+    const player = game.player;
+    const px = origin.playerX - view.x;
+    const py = origin.playerY - view.y;
+    strokeCircle(ctx, px, py + player.hitbox.offsetY, player.hitbox.radius);
+    ctx.fillRect(px, py, 1, 1);
   }
 
   function drawJoystick(stick) {
@@ -102,6 +161,18 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
       atmosphere.resize(viewport.width, viewport.height);
     },
 
+    /** New run: new plain, new fog, no leftover effects. */
+    setSeed(runSeed) {
+      build(runSeed);
+      atmosphere.resize(viewport.width, viewport.height);
+      effects.clear();
+    },
+
+    /** Feeds game events (hits, kills…) to the visual effects. */
+    consume(events) {
+      effects.consume(events);
+    },
+
     setHeroStyle(value) {
       style = value;
     },
@@ -117,7 +188,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
      * @param {object} game
      * @param {object} camera
      * @param {number} alpha interpolation between the last two steps
-     * @param {object} [overlay] { joystick, hitbox }
+     * @param {object} [overlay] { joystick, hitbox, frameTime }
      */
     render(game, camera, alpha, overlay = {}) {
       const player = game.player;
@@ -131,23 +202,32 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, seed, 
       ctx.fillRect(0, 0, view.width, view.height);
       ground.drawGround(ctx, view);
 
+      effects.update(overlay.frameTime ?? 0);
+
       const sprite = heroSprite(player.spriteId, style);
       entities.begin();
-      entities.addActor(player, sprite, origin.playerX, origin.playerY);
+      // While invulnerable after a hit, the hero blinks.
+      actorOptions.flash = false;
+      actorOptions.shadow = player.alive ? 'normal' : 'none';
+      actorOptions.hidden = !player.alive || (player.hurtTimer > 0 && Math.floor(player.hurtTimer * 15) % 2 === 1);
+      entities.addActor(player, sprite, origin.playerX, origin.playerY, actorOptions);
+      queueEnemies(game, alpha);
       entities.draw(ctx, view);
 
       const px = origin.playerX - view.x;
       const py = origin.playerY - view.y;
       atmosphere.drawFog(ctx, view.x, view.y, view.width, view.height, game.time);
-      const light = heroLight(player, sprite, px, py);
-      if (light) atmosphere.drawGlow(ctx, light.x, light.y);
-      atmosphere.drawVignette(ctx);
-
-      if (overlay.hitbox) {
-        ctx.fillStyle = '#5ce1e6';
-        strokeCircle(ctx, px, py + player.hitbox.offsetY, player.hitbox.radius);
-        ctx.fillRect(px, py, 1, 1);
+      if (player.alive) {
+        const light = heroLight(player, sprite, px, py);
+        if (light) atmosphere.drawGlow(ctx, light.x, light.y);
+        powers.draw(ctx, game, origin.playerX, origin.playerY, view, alpha);
       }
+      effects.draw(ctx, view);
+      atmosphere.drawVignette(ctx);
+      atmosphere.drawHurt(ctx, player.alive ? player.hurtTimer / game.rules.combat.invulnerability : 1);
+      if (player.alive) drawHealthBar(player, px, py);
+
+      if (overlay.hitbox) drawHitboxes(game, alpha);
       if (overlay.joystick?.active) drawJoystick(overlay.joystick);
 
       display.drawImage(buffer, 0, 0, canvas.width, canvas.height);
