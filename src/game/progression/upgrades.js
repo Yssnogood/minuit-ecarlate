@@ -35,28 +35,40 @@ export function upgradeCandidates(game) {
   return list;
 }
 
-/**
- * Draws the cards for one level-up: distinct, random, at most `choices`.
- * When nothing can be upgraded any more, a single healing card.
- * @returns {Choice[]}
- */
-export function rollChoices(game) {
-  const candidates = upgradeCandidates(game);
-  if (candidates.length === 0) return [{ kind: 'heal', id: 'heal', level: 0 }];
-  const count = Math.min(game.rules.progression.choices, candidates.length);
-  // Partial Fisher-Yates shuffle with the run's seeded generator.
-  for (let i = 0; i < count; i++) {
-    const j = game.rng.int(i, candidates.length - 1);
-    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+function shuffle(rng, list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [list[i], list[j]] = [list[j], list[i]];
   }
-  return candidates.slice(0, count);
+  return list;
 }
 
-/** Uses the run's free reroll. @returns {Choice[]|null} new cards, or null if none left */
-export function rerollChoices(game) {
+const sameCard = (a, b) => a.kind === b.kind && a.id === b.id;
+
+/**
+ * Draws the cards for one level-up: distinct, random, at most `choices`.
+ * Cards listed in `avoid` only come back if there are not enough others.
+ * When nothing can be upgraded any more, a single healing card.
+ * @param {Choice[]} [avoid]
+ * @returns {Choice[]}
+ */
+export function rollChoices(game, avoid = []) {
+  const candidates = upgradeCandidates(game);
+  if (candidates.length === 0) return [{ kind: 'heal', id: 'heal', level: 0 }];
+  const fresh = candidates.filter((c) => !avoid.some((a) => sameCard(a, c)));
+  const stale = candidates.filter((c) => avoid.some((a) => sameCard(a, c)));
+  const ordered = [...shuffle(game.rng, fresh), ...shuffle(game.rng, stale)];
+  return ordered.slice(0, Math.min(game.rules.progression.choices, candidates.length));
+}
+
+/**
+ * Uses the run's free reroll: new cards, different from `current` when possible.
+ * @returns {Choice[]|null} the new cards, or null if no reroll is left
+ */
+export function rerollChoices(game, current = []) {
   if (game.progress.rerolls <= 0) return null;
   game.progress.rerolls--;
-  return rollChoices(game);
+  return rollChoices(game, current);
 }
 
 /** Applies a picked card and consumes one pending level-up. */

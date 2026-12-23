@@ -109,10 +109,13 @@ test('once everything owned is maxed, the only card is a heal', () => {
   assert.equal(game.player.hp, 40);
 });
 
-test('one free reroll per run', () => {
+test('one free reroll per run, with new cards when possible', () => {
   const game = newGame({ spawning: false });
-  assert.ok(rerollChoices(game));
-  assert.equal(rerollChoices(game), null);
+  const first = rollChoices(game);
+  const second = rerollChoices(game, first);
+  assert.ok(second);
+  for (const card of second) assert.ok(!first.some((c) => c.kind === card.kind && c.id === card.id));
+  assert.equal(rerollChoices(game, second), null);
 });
 
 test('passives change the hero stats', () => {
