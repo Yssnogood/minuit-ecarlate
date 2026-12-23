@@ -1,7 +1,8 @@
 // Decor of the plain. Large props (graves, trees, fences) are depth-sorted with
 // the characters; small details are painted into the ground.
 
-import { outlinedSprite, sprite } from '../lib/pixelart.js';
+import { gargoyleStatue } from '../enemies/gargoyle.js';
+import { crop, outlinedSprite, sprite } from '../lib/pixelart.js';
 
 const STONE = {
   L: '#9a94ab', M: '#6c6782', D: '#45405c', K: '#2e2a42',
@@ -130,7 +131,16 @@ export const PROPS = {
   treeSmall: { image: outlinedSprite(TREE_SMALL, WOOD, OUTLINE) },
   fence: { image: outlinedSprite(FENCE_SEGMENT, FENCE, OUTLINE), anchor: 'left' },
   fencePost: { image: outlinedSprite(FENCE_POST, FENCE, OUTLINE), anchor: 'left' },
+  // The sleeping gargoyle itself, cut down to its feet so it stands exactly
+  // where a real one would (EXTENSION_V1-5.md §3).
+  gargoyleStatue: { image: statue() },
 };
+
+function statue() {
+  const image = gargoyleStatue();
+  const feet = 29; // the gargoyle's anchor row (enemies/gargoyle.js)
+  return crop(image, 0, 0, image.width, feet + 1);
+}
 
 export const DETAILS = {
   tuftA: sprite(TUFT_A, GRASS),

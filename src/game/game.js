@@ -1,13 +1,14 @@
 // State of one run and the order in which a simulation step updates it.
 // No DOM access: everything here runs under node --test.
 
-import { createRng } from '../core/rng.js';
+import { createRng, hash2Float } from '../core/rng.js';
 import { createSpatialGrid } from '../core/spatial-grid.js';
 import { spawnCountess, updateBoss } from './boss/countess.js';
 import { updateEnding } from './boss/ending.js';
 import { updateContacts } from './combat/contact.js';
 import { updateStatus } from './combat/status.js';
 import { createEnemyPool, separateEnemies, spawnEnemy, updateEnemies } from './enemies/enemies.js';
+import './enemies/necromancer.js'; // registers its behaviour
 import { createShotPool, updateShots } from './enemies/shots.js';
 import { nextEliteIndex, recycleFarEnemies, updateSpawner } from './enemies/spawner.js';
 import { createNightState, updateNight } from './night/night.js';
@@ -39,6 +40,7 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {Array}  waves     data/waves.js → WAVES
  * @property {number} waveRamp  data/waves.js → WAVE_RAMP_SECONDS
  * @property {object} elites    data/waves.js → ELITES
+ * @property {Array}  ambushes  data/waves.js → AMBUSHES
  * @property {object} night     data/night.js
  * @property {object} boss      data/boss.js → COUNTESS
  * @property {object} sunrise   data/boss.js → SUNRISE
@@ -65,6 +67,14 @@ export function createGame({ seed, character, rules, spawning = true }) {
     spawnBudget: 0,
     swarmTimer: 10, // s before the next big bat swarm (when the wave has some)
     nextElite: 0, // index in rules.elites.schedule
+    // Once-per-run enemies, each at its own time (drawn from the seed
+    // without touching the main random sequence).
+    ambushes: (rules.ambushes ?? []).map((a, i) => ({
+      enemy: a.enemy,
+      at: a.at[0] + (a.at[1] - a.at[0]) * hash2Float(seed, 7, i),
+      done: false,
+    })),
+    graves: [], // where ghouls fell, for necromancers
     boss: null, // the Countess while she is alive
     bossSpawned: false,
     bossSpawnTime: 0,
@@ -151,6 +161,7 @@ export function jumpToMinute(game, minute) {
   game.time = Math.max(0, minute) * 60;
   // Elites whose time has passed are skipped, not all spawned at once.
   game.nextElite = nextEliteIndex(game.rules.elites.schedule, minute);
+  for (const ambush of game.ambushes) if (ambush.at < minute) ambush.done = true;
   updateNight(game);
 }
 

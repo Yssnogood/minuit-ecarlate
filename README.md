@@ -30,7 +30,7 @@ Next up is **version 1.5** ([extension design, FR](./EXTENSION_V1-5.md)): exclus
 |---|---|---|
 | 7 | Reactions: exclusive weapons, multi-element weapons, freeze and poison, elemental reactions, Mira's 4 new weapons | ✅ |
 | 8 | Arsenal: Lys's and Kaen's new weapons | ✅ |
-| 9 | Enemies: blood slimes, gargoyles, necromancers, biting chests, spectres, haunted armour | ⏳ |
+| 9 | Enemies: blood slimes, gargoyles, necromancers, biting chests, spectres, haunted armour | ✅ |
 | 10 | Vorgath, the Blood Moon boss, and the 5th weapon slot | ⏳ |
 | 11 | Shrines: stone-knight rituals, nine boons, the Blood Altar | ⏳ |
 | 12 | Balance and polish: grimoire, richer end screen | ⏳ |

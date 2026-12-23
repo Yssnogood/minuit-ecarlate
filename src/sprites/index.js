@@ -3,9 +3,15 @@
 // its own file and registering it here.
 
 import { buildAcolyte } from './enemies/acolyte.js';
+import { buildArmor } from './enemies/armor.js';
 import { buildBat } from './enemies/bat.js';
 import { buildCountess } from './enemies/countess.js';
+import { buildGargoyle } from './enemies/gargoyle.js';
 import { buildGhoul } from './enemies/ghoul.js';
+import { buildMimic } from './enemies/mimic.js';
+import { buildNecromancer } from './enemies/necromancer.js';
+import { buildSlime, buildSlimeSmall } from './enemies/slime.js';
+import { buildSpectre } from './enemies/spectre.js';
 import { buildWerewolf } from './enemies/werewolf.js';
 import {
   BELL_FRAMES,
@@ -45,6 +51,13 @@ const ENEMIES = {
   ghoul: buildGhoul,
   acolyte: buildAcolyte,
   werewolf: buildWerewolf,
+  slime: buildSlime,
+  slimeSmall: buildSlimeSmall,
+  gargoyle: buildGargoyle,
+  necromancer: buildNecromancer,
+  mimic: buildMimic,
+  spectre: buildSpectre,
+  armor: buildArmor,
   countess: buildCountess,
 };
 

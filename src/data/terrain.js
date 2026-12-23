@@ -28,6 +28,7 @@ export const TERRAIN = {
       ['cross', 3],
       ['tree', 2],
       ['treeSmall', 3],
+      ['gargoyleStatue', 1.2], // the same as a sleeping gargoyle (V1.5)
     ],
   },
 

@@ -65,7 +65,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const origin = { x: 0, y: 0, playerX: 0, playerY: 0 };
   const view = { x: 0, y: 0, width: 0, height: 0 };
   const lightPoint = { x: 0, y: 0 };
-  const actorOptions = { flash: false, shadow: 'normal', hidden: false, front: false };
+  const actorOptions = { flash: false, shadow: 'normal', hidden: false, front: false, alpha: 1 };
   // Werewolves winding up this frame, for the red "!" drawn over everything.
   const warnings = [];
   // Screen shake: strength in px, fading out (render only, never the game).
@@ -127,10 +127,12 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       const x = Math.round(e.prevX + (e.x - e.prevX) * alpha);
       const y = Math.round(e.prevY + (e.y - e.prevY) * alpha);
       if (x < left || x > right || y < top || y > bottom) continue;
-      if (e.intangible) continue; // drawn as a swarm by the boss pass
+      if (e.intangible && e.boss) continue; // drawn as a swarm by the boss pass
       actorOptions.flash = e.flash > 0;
-      actorOptions.shadow = e.elite || e.boss ? 'large' : e.flying ? 'small' : 'normal';
+      actorOptions.shadow = e.elite || e.boss ? 'large' : e.flying ? 'small' : e.pose === 'stone' ? 'none' : 'normal';
       actorOptions.hidden = false;
+      // A spectre out of reach is only half seen.
+      actorOptions.alpha = e.intangible ? ambience.ghostAlpha.drift : e.harmless && e.def.spectre ? ambience.ghostAlpha.forming : 1;
       const base = e.elite ? eliteSprite(e.def.sprite) : enemySprite(e.def.sprite);
       entities.addActor(e, statusSprite(e, base, game.time), x, y, actorOptions);
       if (e.warning && e.freezeTimer <= 0) warnings.push(x, y - (e.boss ? 58 : e.radius * 4));
@@ -297,6 +299,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       actorOptions.shadow = player.alive ? 'normal' : 'none';
       actorOptions.hidden = !player.alive || (player.hurtTimer > 0 && Math.floor(player.hurtTimer * 15) % 2 === 1);
       actorOptions.front = true;
+      actorOptions.alpha = 1;
       entities.addActor(player, sprite, origin.playerX, origin.playerY, actorOptions);
       actorOptions.front = false;
       queueEnemies(game, alpha, frameTime);

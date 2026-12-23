@@ -12,7 +12,17 @@ const DEATH_COLORS = {
   ghoul: ['#78728f', '#a39db5', '#54204a', '#c6ff5a'],
   acolyte: ['#4a0d22', '#7a1832', '#eadcef', '#ff4d6a'],
   werewolf: ['#251c2e', '#463a52', '#6b5c78', '#ffd23f'],
+  slime: ['#4a0a1c', '#8a1430', '#d0405a', '#ffc2cc'],
+  slimeSmall: ['#4a0a1c', '#8a1430', '#d0405a'],
+  gargoyle: ['#9a94ab', '#6c6782', '#45405c', '#ff4d6a'],
+  necromancer: ['#231c30', '#433a58', '#e8e0d0', '#c08cff'],
+  mimic: ['#d9a84e', '#8a4a2e', '#5a2e22', '#fff3c4'],
+  spectre: ['#e4ecff', '#a8b8e0', '#9ff0ff'],
+  armor: ['#d4d6ea', '#8e92ad', '#5a5f7e', '#7ad8ff'],
 };
+const STEEL_COLORS = ['#ffffff', '#d4d6ea', '#7ad8ff'];
+const RAISE_COLORS = ['#c08cff', '#d6b8ff', '#433a58', '#e8e0d0'];
+const GHOST_COLORS = ['#e4ecff', '#9ff0ff', '#a8b8e0'];
 const ELITE_COLORS = ['#ffd166', '#fff3c4', '#d9a84e', '#ffffff'];
 const DUST_COLORS = ['#5a5470', '#3d3852', '#8a8399'];
 const CHEST_COLORS = ['#ffd166', '#fff3c4', '#d9a84e', '#5ce1e6'];
@@ -260,6 +270,29 @@ export function createEffects(settings) {
             break;
           case 'charge':
             burst(e.x, e.y, 10, DUST_COLORS, 45, 0.45, 0.2);
+            break;
+          // Version 1.5 enemies
+          case 'split':
+            burst(e.x, e.y - 4, 12, DEATH_COLORS.slime, 60, 0.5);
+            break;
+          case 'gargoyleWake':
+            burst(e.x, e.y - 8, 14, DUST_COLORS, 50, 0.6, 0.3);
+            break;
+          case 'raise':
+            burst(e.x, e.y - 2, 14, RAISE_COLORS, 40, 0.8, -0.4);
+            addRing(e.x, e.y - 2, 10, '#c08cff');
+            break;
+          case 'necroCast':
+            addRing(e.x, e.y - 20, 12, '#c08cff');
+            break;
+          case 'mimicWake':
+            burst(e.x, e.y - 6, 12, CHEST_COLORS, 60, 0.5, 0.4);
+            break;
+          case 'spectreStrike':
+            burst(e.x, e.y - 12, 10, GHOST_COLORS, 35, 0.5, -0.2);
+            break;
+          case 'clang':
+            burst(e.x, e.y, 6, STEEL_COLORS, 70, 0.25, 0.6);
             break;
           case 'chestDrop':
             addRing(e.x, e.y - 4, 14, '#ffd166');

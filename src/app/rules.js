@@ -10,7 +10,7 @@ import { PASSIVES } from '../data/passives.js';
 import { PROGRESSION } from '../data/progression.js';
 import { NIGHT } from '../data/night.js';
 import { REACTION_ORDER, REACTIONS } from '../data/reactions.js';
-import { ELITES, WAVE_RAMP_SECONDS, WAVES } from '../data/waves.js';
+import { AMBUSHES, ELITES, WAVE_RAMP_SECONDS, WAVES } from '../data/waves.js';
 import { WEAPONS } from '../data/weapons.js';
 
 export const RULES = {
@@ -27,6 +27,7 @@ export const RULES = {
   waves: WAVES,
   waveRamp: WAVE_RAMP_SECONDS,
   elites: ELITES,
+  ambushes: AMBUSHES,
   night: NIGHT,
   boss: COUNTESS,
   sunrise: SUNRISE,

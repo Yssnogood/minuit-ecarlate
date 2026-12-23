@@ -80,6 +80,8 @@ export function createHazardPass() {
       const cx = playerX - view.x;
       const cy = playerY - view.y;
       for (const chest of game.chests.active) pointTo(ctx, view, cx, cy, chest.x, chest.y, 'pointer');
+      // The biting chest gets the same arrow as a real one: that is the trap.
+      for (const e of game.enemies.active) if (e.def.pointer && !e.dead) pointTo(ctx, view, cx, cy, e.x, e.y, 'pointer');
       if (game.boss) pointTo(ctx, view, cx, cy, game.boss.x, game.boss.y - 20, 'bossPointer');
     },
   };

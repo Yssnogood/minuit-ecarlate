@@ -82,6 +82,9 @@ export const AMBIENCE = {
   // (its front edge, then the morning light it leaves behind).
   sunrise: { color: '255, 214, 150', edge: '255, 243, 196', morning: 0.32, edgeWidth: 18 },
 
+  // Spectres: see-through while out of reach, then while taking shape
+  ghostAlpha: { drift: 0.35, forming: 0.7 },
+
   // Red "!" above a werewolf about to charge
   warning: { offsetY: 6, blink: 8 },
 
