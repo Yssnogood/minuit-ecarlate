@@ -10,8 +10,9 @@
 // - animations  for each animation, a list of frames { bob, feet }
 // - anchor      sprite point placed on the character's position (under the feet)
 // - light       point the character's light comes from (optional)
+// - flash       also build white copies of the frames, for hit flashes
 
-import { compose, rasterize } from './pixelart.js';
+import { compose, rasterize, silhouette } from './pixelart.js';
 
 export function buildCharacter(spec) {
   const animations = {};
@@ -32,12 +33,17 @@ export function buildCharacter(spec) {
       return rasterize(grid, spec.palette, spec.outline);
     });
   }
+  // White copies of every frame, for the hit flash (`flash: true` in the spec).
+  const flashAnimations = spec.flash
+    ? Object.fromEntries(Object.entries(animations).map(([name, frames]) => [name, frames.map((f) => silhouette(f))]))
+    : null;
   return {
     id: spec.id,
     size: spec.size,
     anchor: spec.anchor,
     light: spec.light ?? null,
     animations,
+    flashAnimations,
   };
 }
 

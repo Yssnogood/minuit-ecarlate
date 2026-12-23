@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFixedStep } from '../../src/core/loop.js';
 import { createPlayer, updatePlayer } from '../../src/game/player/player.js';
-import { createGame, jumpToMinute, updateGame } from '../../src/game/game.js';
+import { jumpToMinute, updateGame } from '../../src/game/game.js';
+import { newGame } from '../helpers.js';
 import { CHARACTERS } from '../../src/data/characters.js';
 import { FEEL } from '../../src/config/feel.js';
 
@@ -47,7 +48,7 @@ test('speed multiplier (debug) scales movement', () => {
 });
 
 test('a game step advances time, ticks and the hero', () => {
-  const game = createGame({ seed: 1, character: CHARACTERS.lys, feel: FEEL });
+  const game = newGame({ spawning: false });
   for (let i = 0; i < 120; i++) updateGame(game, { x: 0, y: 1 }, 1 / 60);
   assert.equal(game.tick, 120);
   assert.ok(close(game.time, 2));
@@ -55,7 +56,7 @@ test('a game step advances time, ticks and the hero', () => {
 });
 
 test('jumpToMinute sets the clock and never goes negative', () => {
-  const game = createGame({ seed: 1, character: CHARACTERS.lys, feel: FEEL });
+  const game = newGame({ spawning: false });
   jumpToMinute(game, 4.5);
   assert.equal(game.time, 270);
   jumpToMinute(game, -3);

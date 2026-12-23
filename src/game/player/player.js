@@ -14,6 +14,12 @@ export function createPlayer(character, x = 0, y = 0) {
     speedMultiplier: 1,
     maxHp: character.maxHp,
     hp: character.maxHp,
+    alive: true,
+    hurtTimer: 0, // s of invulnerability left after a hit
+    invincible: false, // debug only
+    armor: 0, // damage removed from each hit (Thick Cape, milestone 3)
+    damageMultiplier: 1,
+    critChance: character.critChance,
     hitbox: { ...character.hitbox },
     facing: 1, // 1 = right, -1 = left
     moving: false,
@@ -44,6 +50,8 @@ export function updatePlayer(player, direction, dt, feel) {
   if (player.moving !== wasMoving) player.animTime = 0;
   player.animTime += dt;
   player.distance += Math.hypot(player.vx, player.vy) * dt;
+
+  if (player.hurtTimer > 0) player.hurtTimer -= dt;
 
   if (direction.x > feel.facingThreshold) player.facing = 1;
   else if (direction.x < -feel.facingThreshold) player.facing = -1;
