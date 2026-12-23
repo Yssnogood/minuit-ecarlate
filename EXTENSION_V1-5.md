@@ -136,7 +136,9 @@ Un loup-garou géant enchaîné, présent **uniquement pendant la Lune de sang**
 
 | PV | Vitesse | Dégâts | XP | Taille |
 |---|---|---|---|---|
-| 1 800 (sans multiplicateur de temps) | 48 (sans le bonus de la Lune) | 18 | 40 | 64 x 64 |
+| 3 500 (sans multiplicateur de temps) | 48 (sans le bonus de la Lune) | 18 | 40 | 64 x 64 |
+
+Les 1 800 PV prévus au départ tombaient en 15 à 30 s : il colle au héros, donc il prend bien plus de coups que la Comtesse, qui garde ses distances. Voir « Équilibrage » plus bas.
 
 ### Déroulé
 
@@ -144,27 +146,39 @@ Un loup-garou géant enchaîné, présent **uniquement pendant la Lune de sang**
 - **Tant qu'il est là :** le nombre d'ennemis visés à l'écran est multiplié par 0,72, soit environ 270 au lieu de 375, pour garder le combat lisible.
 - **6:45 :** ses chaînes brillent et le compte à rebours clignote.
 - **7:00 :** la Lune part, et lui aussi. Il disparaît dans la brume, sans récompense.
-- Il poursuit le joueur sans arrêt et réapparaît près de lui s'il est trop loin. Il ne récupère jamais de PV.
+- Il poursuit le joueur sans arrêt. S'il se retrouve à plus de 90 px du bord de l'écran, il réapparaît juste hors de vue. Il ne récupère jamais de PV.
 - Il a son propre thème musical, qui remplace celui de la Lune de sang tant qu'il est là.
 
 ### Attaques, toutes annoncées
 
-1. **Bond :** un cercle rouge montre le point de chute pendant 0,8 s, puis onde de choc
-2. **Chaînes :** il les fait tournoyer autour de lui, il faut s'éloigner
-3. **Hurlement :** invoque 4 loups-garous. Seulement sous 50 % de PV, toutes les 20 s au maximum
+1. **Bond :** quand le héros est entre 50 et 230 px. Il s'accroupit 0,5 s, puis saute 0,3 s : un cercle rouge marque le point de chute pendant ces 0,8 s et se remplit jusqu'à l'impact. L'onde de choc fait 20 dégâts dans un rayon de 40 px. Pendant le saut, il passe au-dessus de la horde et ne blesse pas au contact.
+2. **Chaînes :** quand le héros est à moins de 140 px. Un anneau et un « ! » l'annoncent 0,7 s, puis il fait tournoyer ses chaînes 2,4 s en avançant lentement : 14 dégâts par coup dans un rayon de 50 px. Il faut s'éloigner.
+3. **Hurlement :** invoque 4 loups-garous. Seulement sous 50 % de PV, toutes les 20 s au maximum, annoncé par 0,9 s de hurlement.
 
-Après chaque bond, il reste immobile 1,2 s : c'est le moment pour l'attaquer.
+Après chaque bond, il reste immobile 1,2 s : c'est le moment pour l'attaquer. Entre deux attaques, il poursuit le héros pendant 1,3 à 2,1 s.
 
 ### Récompense
 
 - **5e emplacement d'arme** jusqu'à la fin de la partie.
 - Un choix immédiat entre 3 armes que le joueur n'a pas encore, pour en profiter tout de suite.
 - Dans le HUD, le 5e emplacement est visible dès le début, verrouillé par une lune rouge.
-- Une marque « Vorgath vaincu » s'ajoute au record du perso la première fois qu'il le bat.
+- Une marque « Vorgath vaincu » s'ajoute au record du perso la première fois qu'il le bat (au jalon 12 ; la partie retient déjà s'il a été battu ou s'il est parti).
+- S'il part avec la Lune, l'emplacement reste verrouillé, et sa lune rouge pâlit.
 
 ### Équilibrage
 
 Objectif : le battre environ **une fois sur trois** avec une bonne partie en cours, et rarement lors des premières. S'il meurt trop vite ou jamais, ajuster d'abord ses PV.
+
+Simulé au jalon 10 sur 36 parties (3 persos, 2 builds chacun, 6 graines). Le héros simulé ramasse les gemmes et reste invincible jusqu'à 5:00, puis repart avec tous ses PV et doit survivre en esquivant le bond et les chaînes :
+
+| PV de Vorgath | Battu |
+|---|---|
+| 1 800 | 17 fois sur 24 |
+| 3 000 | 16 fois sur 36 |
+| **3 500** | **11 fois sur 36** |
+| 4 000 | 6 fois sur 24 |
+
+À 3 500 PV, un héros invincible le bat en 16 à 66 s (26 s en médiane), donc la difficulté vient surtout de survivre à côté de lui. Il inflige au héros simulé plus de dégâts que toute la horde, surtout au contact et avec ses chaînes. Kaen ne le bat qu'une fois sur 12 : sa lame frappe devant elle alors que le bot fuit, ce qui la désavantage. À vérifier en jouant.
 
 ## 5. Lieux à explorer
 
@@ -247,7 +261,7 @@ Les 3 armes de Lys et les 3 de Kaen.
 Les 6 nouveaux ennemis intégrés aux vagues, et les statues de gargouille du décor.
 **Fini quand :** chaque ennemi se reconnaît tout de suite et oblige à jouer autrement, toujours à 60 FPS avec 400 ennemis.
 
-### Jalon 10 : Vorgath
+### Jalon 10 : Vorgath ✅
 Le boss de la Lune de sang, son thème, le 5e emplacement d'arme. Réutiliser le système de boss de la Comtesse.
 **Fini quand :** Vorgath part bien avec la Lune, et il est battu environ une fois sur trois en simulation avec un bon build.
 
