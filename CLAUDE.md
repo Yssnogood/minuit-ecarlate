@@ -16,22 +16,39 @@ Le contenu du jeu (persos, ennemis, chiffres, jalons) est dans `GAME_DESIGN.md`.
 
 ```
 index.html
-sprites.html        galerie de tous les sprites, pour les juger hors du jeu
+sprites.html          galerie de tous les sprites, pour les juger hors du jeu
 src/
-  main.js           démarrage et boucle
-  game/             logique pure : joueur, ennemis, armes, XP, vagues, collisions
-  render/           caméra, décor, sprites, particules, éclairage
-  ui/               menus, HUD, choix d'amélioration
-  input/            clavier, tactile
-  audio/            sons générés avec Web Audio
-  data/             persos, armes, ennemis, vagues, textes
-  sprites/          sprites dessinés en code
-tests/
+  main.js             point d'entrée : lit l'URL, branche les modules, lance l'app
+  app/                coquille navigateur : boucle, pause, focus, redimensionnement, sauvegarde
+    scenes/           une scène par écran : partie (puis titre, choix du perso, fin…)
+  core/               outils purs et génériques : hasard, boucle à pas fixe, directions
+                      (puis : pools d'objets, grille spatiale)
+  game/               règles du jeu, pures : état de la partie, ordre de mise à jour
+    player/           le perso joué
+    world/            la plaine
+                      (puis : enemies/, powers/{shapes,elements,modifiers}/, progression/, waves/, boss/)
+  render/             caméra, zoom entier, orchestration du rendu
+    passes/           une couche visuelle par fichier : sol, entités, atmosphère (puis : effets, HUD)
+  sprites/            pixel art dessiné en code
+    lib/              outils : grilles, calques, contours, animations
+    heroes/  world/   les dessins (puis : enemies/, fx/, icons/)
+    index.js          registre : le reste du code demande un sprite par identifiant
+  input/              clavier, tactile
+  ui/                 interface HTML : pause, aide (puis : HUD, menus, choix d'amélioration)
+  audio/              sons générés avec Web Audio (à venir)
+  debug/              mode debug, chargé seulement avec ?debug=1
+  gallery/            script de sprites.html
+  data/               contenu et équilibrage : persos, armes, ennemis, vagues, décor, textes
+  config/             réglages techniques et de ressenti : moteur, commandes, caméra, ambiance, debug
+tests/                même arborescence que src/, plus architecture.test.js
 ```
 
-- `game/` n'accède jamais au DOM ni au canvas, pour pouvoir être testé avec `node --test`.
-- Tout l'équilibrage est dans `data/`. Aucun chiffre de gameplay en dur ailleurs.
-- Ajouter un perso, une arme ou un ennemi doit se faire surtout en ajoutant des données.
+- Dépendances à sens unique, vérifiées par `tests/architecture.test.js` :
+  `core` ← `game` ← `render` ; `sprites` ne dépend de rien ; `app`, `debug` et `main.js` assemblent le tout.
+- `core/`, `game/`, `sprites/`, `data/` et `config/` n'accèdent jamais au DOM ni au canvas, pour être testés avec `node --test`.
+- `game/` n'importe ni `data/` ni `config/` : il reçoit ses réglages en paramètres.
+- Tout l'équilibrage est dans `data/`, les réglages techniques dans `config/`. Aucun chiffre de gameplay en dur ailleurs.
+- Ajouter un perso, une arme ou un ennemi doit se faire surtout en ajoutant des données, plus un dessin enregistré dans `sprites/index.js`.
 - Un pouvoir = **forme + élément + modificateurs**, dès la V1. Le créateur de pouvoirs de la V2 repose dessus.
 
 ## Règles de jeu à respecter dans le code
@@ -55,3 +72,5 @@ Avec `?debug=1` dans l'URL : invincibilité, accélération du temps, saut à un
 - Si une idée du document pose problème, dis-le et propose autre chose avant de coder.
 - Si tu changes une règle ou un chiffre important, mets `GAME_DESIGN.md` à jour.
 - Persos, noms et sprites originaux : ne reprends rien de Castlevania ni de Vampire Survivors.
+- Commentaires du code en anglais. Textes du jeu en français, dans `src/data/texts.js`.
+- Git : jamais de commit direct sur `main`. Une branche par sujet (`feat/…`, `fix/…`, `refactor/…`), puis une PR. Commits (Conventional Commits), branches, issues et PR en anglais. Fusion seulement après mon accord.

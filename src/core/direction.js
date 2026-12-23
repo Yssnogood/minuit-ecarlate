@@ -1,8 +1,8 @@
-// Direction de déplacement à partir des commandes.
+// Movement direction from player input, as a vector of length 0 to 1.
 
 /**
- * Combine des touches directionnelles en un vecteur de longueur 0 ou 1.
- * Deux touches opposées s'annulent. La diagonale n'est pas plus rapide.
+ * Combines directional keys into a vector of length 0 or 1.
+ * Opposite keys cancel out. Diagonals are not faster.
  */
 export function directionFromKeys(up, down, left, right, out = { x: 0, y: 0 }) {
   const x = (right ? 1 : 0) - (left ? 1 : 0);
@@ -18,8 +18,8 @@ export function directionFromKeys(up, down, left, right, out = { x: 0, y: 0 }) {
 }
 
 /**
- * Vecteur analogique (joystick) : zone morte au centre, longueur bornée à 1,
- * et remise à l'échelle pour que la vitesse démarre à 0 au bord de la zone morte.
+ * Analog vector (joystick): dead zone in the middle, length capped at 1,
+ * rescaled so speed starts from 0 at the edge of the dead zone.
  */
 export function analogDirection(dx, dy, deadZone, out = { x: 0, y: 0 }) {
   const length = Math.hypot(dx, dy);

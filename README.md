@@ -69,20 +69,26 @@ Other URL parameters: `seed=<text>` replays the same world, and `lys=A|B|C` pick
 - **Pixel-perfect output**: the scene is drawn into a small buffer (≈ 480 × 270) and scaled up by a whole number, with no smoothing.
 - **Every sprite is drawn in code**: character grids, palettes and an automatic outline pass. Nothing is loaded from image files.
 - **Seeded randomness** everywhere: the same seed always produces the same plain.
-- **Data-driven balance**: every gameplay number lives in `src/data/`.
+- **Data-driven balance**: every gameplay number lives in `src/data/`, technical settings in `src/config/`.
+- **Enforced layering**: `core/` and `game/` never touch the DOM and never import upward; a test fails if they do.
 
 ```
 index.html          the game
 sprites.html        sprite gallery, to judge art outside the game
 src/
-  main.js           boot and main loop
-  game/             pure logic (no DOM): RNG, loop, player, terrain
-  render/           camera, viewport, terrain, lighting, sprites
+  main.js           entry point: reads the URL, wires modules, starts the app
+  app/              browser shell: loop, pause, focus, resize, saves, scenes
+  core/             generic pure helpers: seeded RNG, fixed-step loop, directions
+  game/             pure game rules (no DOM): run state, player, world
+  render/           camera, integer zoom, render passes (ground, entities, atmosphere)
+  sprites/          pixel art in code: lib/ (tools), heroes/, world/, index.js (registry)
   input/            keyboard and touch
-  ui/               pause, hint, debug panel, gallery
-  data/             all tunable numbers and all French texts
-  sprites/          pixel art defined in code
-tests/              node --test
+  ui/               HTML interface: pause screen, hints
+  debug/            debug mode, lazy-loaded with ?debug=1
+  gallery/          sprites.html script
+  data/             game content and balance, plus all French texts
+  config/           technical and feel settings
+tests/              mirrors src/, plus a test enforcing the layering
 ```
 
 ---

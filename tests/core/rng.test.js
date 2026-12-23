@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRng, hash2, hash2Float, seedFromString } from '../src/game/rng.js';
+import { createRng, hash2, hash2Float, seedFromString } from '../../src/core/rng.js';
 
 test('same seed gives the same sequence', () => {
   const a = createRng(1234);

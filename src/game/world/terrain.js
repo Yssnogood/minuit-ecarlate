@@ -2,7 +2,7 @@
 // coordonnées du morceau : revenir au même endroit redonne exactement le même décor.
 // Pas de DOM ici : on produit des données, le rendu les dessine.
 
-import { createRng, hash2, hash2Float } from './rng.js';
+import { createRng, hash2, hash2Float } from '../../core/rng.js';
 
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 

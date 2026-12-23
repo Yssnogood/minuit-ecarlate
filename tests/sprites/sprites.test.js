@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compose, flipHorizontal, parseColor, rasterize } from '../src/sprites/pixelart.js';
-import { buildLys, LYS_STYLE_IDS, LYS_STYLES } from '../src/sprites/lys.js';
+import { compose, flipHorizontal, parseColor, rasterize } from '../../src/sprites/lib/pixelart.js';
+import { buildLys, LYS_STYLE_IDS, LYS_STYLES } from '../../src/sprites/heroes/lys.js';
 
 test('parseColor handles short, long and alpha forms', () => {
   assert.deepEqual(parseColor('#fff'), [255, 255, 255, 255]);

@@ -1,8 +1,9 @@
-// Le personnage joué : état et déplacement. Aucune dépendance au DOM.
+// The hero being played: state and movement. No DOM access.
 
 export function createPlayer(character, x = 0, y = 0) {
   return {
     characterId: character.id,
+    spriteId: character.sprite,
     x,
     y,
     prevX: x,
@@ -14,7 +15,7 @@ export function createPlayer(character, x = 0, y = 0) {
     maxHp: character.maxHp,
     hp: character.maxHp,
     hitbox: { ...character.hitbox },
-    facing: 1, // 1 = droite, -1 = gauche
+    facing: 1, // 1 = right, -1 = left
     moving: false,
     animTime: 0,
     distance: 0,
@@ -22,13 +23,13 @@ export function createPlayer(character, x = 0, y = 0) {
 }
 
 /**
- * Fait avancer le joueur d'un pas.
+ * Advances the hero by one step.
  * @param {object} player
- * @param {{x: number, y: number}} direction vecteur de longueur ≤ 1
- * @param {number} dt durée du pas (s)
- * @param {{facingThreshold: number}} tuning
+ * @param {{x: number, y: number}} direction vector of length ≤ 1
+ * @param {number} dt step duration (s)
+ * @param {{facingThreshold: number}} feel
  */
-export function updatePlayer(player, direction, dt, tuning) {
+export function updatePlayer(player, direction, dt, feel) {
   player.prevX = player.x;
   player.prevY = player.y;
 
@@ -44,11 +45,11 @@ export function updatePlayer(player, direction, dt, tuning) {
   player.animTime += dt;
   player.distance += Math.hypot(player.vx, player.vy) * dt;
 
-  if (direction.x > tuning.facingThreshold) player.facing = 1;
-  else if (direction.x < -tuning.facingThreshold) player.facing = -1;
+  if (direction.x > feel.facingThreshold) player.facing = 1;
+  else if (direction.x < -feel.facingThreshold) player.facing = -1;
 }
 
-/** Place le joueur sans interpolation (téléportation, début de partie). */
+/** Moves the hero without interpolation (teleport, start of a run). */
 export function placePlayer(player, x, y) {
   player.x = player.prevX = x;
   player.y = player.prevY = y;

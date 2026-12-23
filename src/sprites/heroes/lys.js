@@ -12,7 +12,7 @@
 //   u v      bottines
 //   G F      lueur douce (style B)
 
-import { buildCharacter } from './character.js';
+import { buildCharacter } from '../lib/character.js';
 
 // ─── Formes communes aux styles A et B ───────────────────────────────────────
 

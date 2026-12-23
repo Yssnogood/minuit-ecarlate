@@ -1,7 +1,7 @@
 // Éléments du décor de la plaine. Les grands éléments (tombes, arbres, clôtures)
 // sont triés en profondeur avec les persos ; les petits sont peints dans le sol.
 
-import { outlinedSprite, sprite } from './pixelart.js';
+import { outlinedSprite, sprite } from '../lib/pixelart.js';
 
 const STONE = {
   L: '#9a94ab', M: '#6c6782', D: '#45405c', K: '#2e2a42',

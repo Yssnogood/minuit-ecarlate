@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createFixedStep } from '../src/game/loop.js';
+import { createFixedStep } from '../../src/core/loop.js';
 
 const options = { tickRate: 60, maxFrameTime: 0.1, maxTicks: 240 };
 

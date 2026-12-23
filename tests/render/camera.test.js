@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cameraOrigin, createCamera, updateCamera } from '../src/render/camera.js';
-import { computeViewport } from '../src/render/viewport.js';
-import { CONFIG } from '../src/data/config.js';
+import { cameraOrigin, createCamera, updateCamera } from '../../src/render/camera.js';
+import { computeViewport } from '../../src/render/viewport.js';
+import { ENGINE } from '../../src/config/engine.js';
+import { FEEL } from '../../src/config/feel.js';
 
 test('camera converges to its target without overshooting', () => {
   const camera = createCamera(0, 0);
   let previous = 0;
   for (let i = 0; i < 120; i++) {
-    updateCamera(camera, 100, 0, CONFIG.camera.followRate, 1 / 60);
+    updateCamera(camera, 100, 0, FEEL.camera.followRate, 1 / 60);
     assert.ok(camera.x >= previous && camera.x <= 100);
     previous = camera.x;
   }
@@ -23,7 +24,7 @@ test('player screen position is stable while walking at constant speed', () => {
   for (let i = 0; i < 600; i++) {
     player.prevX = player.x;
     player.x += speed / 60;
-    updateCamera(camera, player.x, player.y, CONFIG.camera.followRate, 1 / 60);
+    updateCamera(camera, player.x, player.y, FEEL.camera.followRate, 1 / 60);
     if (i < 240) continue; // la caméra a eu le temps de prendre son rythme
     for (const alpha of [0, 0.3, 0.7]) {
       const o = cameraOrigin(camera, player, alpha, 480, 270);
@@ -50,11 +51,11 @@ test('viewport: integer zoom, about 270 px on the short side', () => {
     [800, 600, 2, 400, 300],
   ];
   for (const [w, h, zoom, vw, vh] of cases) {
-    assert.deepEqual(computeViewport(w, h, CONFIG.view), { zoom, width: vw, height: vh }, `${w}×${h}`);
+    assert.deepEqual(computeViewport(w, h, ENGINE.view), { zoom, width: vw, height: vh }, `${w}×${h}`);
   }
 });
 
 test('viewport: never zooms below 1, even on tiny screens', () => {
-  const v = computeViewport(200, 150, CONFIG.view);
+  const v = computeViewport(200, 150, ENGINE.view);
   assert.equal(v.zoom, 1);
 });

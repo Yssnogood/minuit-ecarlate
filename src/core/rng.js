@@ -1,13 +1,13 @@
-// Hasard reproductible. Une même graine redonne exactement la même suite.
+// Reproducible randomness. The same seed always yields the same sequence.
 
-/** Mélange 32 bits (dérivé de murmur3) : transforme un entier en entier bien réparti. */
+/** 32-bit finalizer (from murmur3): turns an integer into a well-spread one. */
 export function mix32(h) {
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Hache une graine et des coordonnées entières vers un entier 32 bits non signé. */
+/** Hashes a seed and integer coordinates into an unsigned 32-bit integer. */
 export function hash2(seed, x, y) {
   let h = mix32(seed >>> 0);
   h = mix32(h ^ Math.imul(x | 0, 0x27d4eb2d));
@@ -15,12 +15,12 @@ export function hash2(seed, x, y) {
   return h;
 }
 
-/** Comme hash2, mais renvoie un flottant dans [0, 1). */
+/** Same as hash2, as a float in [0, 1). */
 export function hash2Float(seed, x, y) {
   return hash2(seed, x, y) / 4294967296;
 }
 
-/** Transforme un texte (ex. graine dans l'URL) en entier 32 bits. */
+/** Turns a string (e.g. a seed from the URL) into a 32-bit integer (FNV-1a). */
 export function seedFromString(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -30,14 +30,14 @@ export function seedFromString(text) {
 }
 
 /**
- * Générateur mulberry32 : rapide, 32 bits d'état, suffisant pour un jeu.
- * L'état est exposé pour pouvoir sauvegarder et reprendre une partie.
+ * mulberry32 generator: fast, 32 bits of state, plenty for a game.
+ * The state is exposed so a run can be saved and resumed.
  */
 export function createRng(seed) {
   const rng = {
     state: seed >>> 0,
 
-    /** Flottant dans [0, 1). */
+    /** Float in [0, 1). */
     next() {
       rng.state = (rng.state + 0x6d2b79f5) >>> 0;
       let t = rng.state;
@@ -46,22 +46,22 @@ export function createRng(seed) {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     },
 
-    /** Flottant dans [min, max). */
+    /** Float in [min, max). */
     range(min, max) {
       return min + (max - min) * rng.next();
     },
 
-    /** Entier dans [min, max] inclus. */
+    /** Integer in [min, max], both inclusive. */
     int(min, max) {
       return min + Math.floor(rng.next() * (max - min + 1));
     },
 
-    /** Vrai avec la probabilité p. */
+    /** True with probability p. */
     chance(p) {
       return rng.next() < p;
     },
 
-    /** Élément au hasard d'un tableau. */
+    /** Random element of an array. */
     pick(list) {
       return list[Math.floor(rng.next() * list.length)];
     },

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fillGroundTones, generateChunk, groundToneAt } from '../src/game/terrain.js';
-import { TERRAIN } from '../src/data/terrain.js';
-import { PROPS, DETAILS } from '../src/sprites/props.js';
+import { fillGroundTones, generateChunk, groundToneAt } from '../../src/game/world/terrain.js';
+import { TERRAIN } from '../../src/data/terrain.js';
+import { PROPS, DETAILS } from '../../src/sprites/world/props.js';
 
 const SIZE = 256;
 

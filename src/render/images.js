@@ -1,6 +1,6 @@
 // Conversion des images RGBA (produites par sprites/) en canvas dessinables.
 
-import { flipHorizontal } from '../sprites/pixelart.js';
+import { flipHorizontal } from '../sprites/lib/pixelart.js';
 
 export function createCanvas(width, height) {
   const canvas = document.createElement('canvas');

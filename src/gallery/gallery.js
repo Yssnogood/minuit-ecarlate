@@ -1,18 +1,22 @@
 // Galerie des sprites (sprites.html) : pour juger les dessins hors du jeu.
 
-import { AMBIENCE } from '../data/ambience.js';
-import { CONFIG } from '../data/config.js';
+import { AMBIENCE } from '../config/ambience.js';
+import { ENGINE } from '../config/engine.js';
+import { FEEL } from '../config/feel.js';
 import { TERRAIN } from '../data/terrain.js';
 import { TEXTS } from '../data/texts.js';
 import { context2d, toCanvas, toFlippedCanvas } from '../render/images.js';
-import { createLighting } from '../render/lighting.js';
-import { createTerrainRenderer } from '../render/terrain.js';
-import { frameIndex } from '../sprites/character.js';
-import { buildLys, LYS_STYLE_IDS } from '../sprites/lys.js';
-import { DETAILS, PROPS, SHADOW } from '../sprites/props.js';
+import { createAtmosphere } from '../render/passes/atmosphere.js';
+import { createGroundPass } from '../render/passes/ground.js';
+import { heroSprite, heroStyles } from '../sprites/index.js';
+import { frameIndex } from '../sprites/lib/character.js';
+import { DETAILS, PROPS, SHADOW } from '../sprites/world/props.js';
+
+const LYS_STYLE_IDS = heroStyles('lys');
+const buildLys = (style) => heroSprite('lys', style);
 
 const T = TEXTS.gallery;
-const { walkFps, idleFps } = CONFIG.animation;
+const { walkFps, idleFps } = FEEL.animation;
 const animated = []; // fonctions appelées à chaque image avec le temps écoulé
 
 document.title = `${T.title} · ${TEXTS.title}`;
@@ -115,8 +119,8 @@ for (const id of LYS_STYLE_IDS) {
   buffer.width = width;
   buffer.height = height;
   const bctx = context2d(buffer);
-  const terrain = createTerrainRenderer({ seed, terrain: TERRAIN, chunkSize: CONFIG.world.chunkSize, cacheSize: 8 });
-  const lighting = createLighting(seed, AMBIENCE);
+  const terrain = createGroundPass({ seed, terrain: TERRAIN, chunkSize: ENGINE.world.chunkSize, cacheSize: 8 });
+  const lighting = createAtmosphere(seed, AMBIENCE);
   lighting.resize(width, height);
   const view = { x: 300, y: 120, width, height };
   const shadow = toCanvas(SHADOW);

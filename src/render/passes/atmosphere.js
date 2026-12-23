@@ -1,7 +1,7 @@
 // Ambiance de nuit : brume qui dérive, halo chaud autour de l'orbe, vignette.
 
-import { createRng, hash2Float } from '../game/rng.js';
-import { context2d, createCanvas } from './images.js';
+import { createRng, hash2Float } from '../../core/rng.js';
+import { context2d, createCanvas } from '../images.js';
 
 /**
  * Texture de brume qui se répète sans couture, en pixels francs : bruit de valeur
@@ -55,7 +55,7 @@ function createGlow(radius, color, strength) {
   return canvas;
 }
 
-export function createLighting(seed, settings) {
+export function createAtmosphere(seed, settings) {
   const fogTexture = createFogTexture(createRng(seed).int(1, 2 ** 31), settings.fog);
   const glow = createGlow(settings.glow.radius, settings.glow.color, settings.glow.strength);
   let vignette = null;

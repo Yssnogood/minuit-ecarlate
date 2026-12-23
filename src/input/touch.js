@@ -1,7 +1,7 @@
 // Joystick virtuel flottant : il apparaît là où le doigt se pose et suit le
 // doigt s'il s'éloigne trop, pour qu'on n'ait jamais à revenir au centre.
 
-import { analogDirection } from '../game/movement.js';
+import { analogDirection } from '../core/direction.js';
 
 /**
  * @param {HTMLElement} element zone sensible (toute la scène)
