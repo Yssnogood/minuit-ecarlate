@@ -20,5 +20,7 @@ export const FEEL = {
   hint: {
     duration: 6, // s the start-up hint stays on screen
     fadeAfterMove: 2.5, // s after the first move
+    step: 5, // s each of the next first-run hints stays
+    gap: 1, // s between two hints
   },
 };

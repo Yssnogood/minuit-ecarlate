@@ -18,20 +18,18 @@ import { createDebugPanel } from './panel.js';
  * @param {object} options.texts        data/texts.js
  * @param {string[]} options.enemyIds   enemy types that can be spawned
  * @param {Array<{kind: string, id: string, name: string}>} options.items weapons and passives to give
- * @param {string[]} options.styles     hero sprite styles
- * @param {string} options.style        current style
- * @param {(style: string) => void} options.onStyleChange persists the choice
+ * @param {object} options.audio      src/audio/audio.js (exposed as window.__audio)
  */
-export function installDebug({ root, app, renderer, input, texts, enemyIds, items, styles, style, onStyleChange }) {
+export function installDebug({ root, app, renderer, input, audio, texts, enemyIds, items }) {
   // Settings that outlive a run: re-applied to each new game after a restart.
-  const state = { style, speedMultiplier: 1, invincible: false, spawning: true };
+  const state = { speedMultiplier: 1, invincible: false, spawning: true };
   let panel = null;
   let lastGame = null;
 
-  /** The current run (changes on every restart). */
+  /** The current run (changes on every restart), null outside a run. */
   function game() {
-    const current = app.scene.game;
-    if (current !== lastGame) {
+    const current = app.scene?.game ?? null;
+    if (current && current !== lastGame) {
       lastGame = current;
       current.player.speedMultiplier = state.speedMultiplier;
       current.player.invincible = state.invincible;
@@ -50,15 +48,9 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
       jumpToMinute(game(), minute);
     },
     setSpeed(value) {
-      state.speedMultiplier = game().player.speedMultiplier = value;
+      state.speedMultiplier = value;
+      if (game()) game().player.speedMultiplier = value;
       panel.setSpeed(value);
-    },
-    setStyle(value) {
-      state.style = value;
-      renderer.setHeroStyle(value);
-      onStyleChange(value);
-      panel.setStyle(value);
-      app.requestRender();
     },
     setHitbox(value) {
       app.renderOptions.hitbox = value;
@@ -66,11 +58,13 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
       app.requestRender();
     },
     setInvincible(value) {
-      state.invincible = game().player.invincible = value;
+      state.invincible = value;
+      if (game()) game().player.invincible = value;
       panel.setInvincible(value);
     },
     setSpawning(value) {
-      state.spawning = game().spawning = value;
+      state.spawning = value;
+      if (game()) game().spawning = value;
       panel.setSpawning(value);
     },
     spawn(enemyId, count, elite = false) {
@@ -118,16 +112,19 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
     },
   };
 
-  const initialGame = game();
+  // Actions on the run do nothing outside a run (title, character select).
+  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give']) {
+    const action = actions[name];
+    actions[name] = (...args) => (game() ? action(...args) : undefined);
+  }
+
   panel = createDebugPanel(root, {
     texts: texts.debug,
-    styleNames: Object.fromEntries(styles.map((id) => [id, texts.lysStyles[id]?.name ?? id])),
     enemyNames: Object.fromEntries(enemyIds.map((id) => [id, texts.enemies[id] ?? id])),
     items,
     spawnCounts: DEBUG.spawnCounts,
     timeScales: DEBUG.timeScales,
     speedMultipliers: DEBUG.speedMultipliers,
-    baseSpeed: initialGame.player.baseSpeed,
     stressCount: DEBUG.stress.count,
     initial: { timeScale: app.timeScale, ...state, hitbox: false },
     actions,
@@ -140,12 +137,12 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
     else if (code === keys.invincible) actions.setInvincible(!state.invincible);
     else if (code === keys.levelUp) actions.levelUp();
     else if (code === keys.timeScale) actions.setTimeScale(cycle(DEBUG.timeScales, app.timeScale));
-    else if (code === keys.style) actions.setStyle(cycle(styles, state.style));
     else if (code === keys.panel) panel.toggle();
   });
 
   app.onFrame((frameTime) => {
     const g = game();
+    if (!g) return;
     panel.update(frameTime, {
       time: g.time,
       x: g.player.x,
@@ -163,5 +160,6 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
 
   // Handy from the browser console.
   window.__app = app;
+  window.__audio = audio;
   window.__debug = actions;
 }

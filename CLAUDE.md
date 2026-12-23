@@ -20,7 +20,7 @@ sprites.html          galerie de tous les sprites, pour les juger hors du jeu
 src/
   main.js             point d'entrée : lit l'URL, branche les modules, lance l'app
   app/                coquille navigateur : boucle, pause, focus, redimensionnement, sauvegarde
-    scenes/           une scène par écran : partie (puis titre, choix du perso, fin…)
+    scenes/           une scène par écran : titre, choix du perso, partie
   core/               outils purs et génériques : hasard, boucle à pas fixe, directions,
                       pools d'objets, grille spatiale
   game/               règles du jeu, pures : état de la partie, ordre de mise à jour
@@ -40,17 +40,20 @@ src/
     heroes/ enemies/ fx/ icons/ world/   les dessins
     index.js          registre : le reste du code demande un sprite par identifiant
   input/              clavier, tactile
-  ui/                 interface HTML : pause, choix d'amélioration, fin de partie, barre du boss, bandeaux, aide (puis : menus)
-  audio/              sons générés avec Web Audio (à venir)
+  ui/                 interface HTML : titre, choix du perso, options, pause, choix d'amélioration,
+                      fin de partie, barre du boss, bandeaux, aide
+  audio/              moteur Web Audio : bruitages synthétisés, séquenceur pour la musique
   debug/              mode debug, chargé seulement avec ?debug=1
   gallery/            script de sprites.html
-  data/               contenu et équilibrage : persos, armes, ennemis, boss, vagues, nuit, décor, textes
-  config/             réglages techniques et de ressenti : moteur, commandes, caméra, ambiance, debug
+  data/               contenu et équilibrage : persos, armes, ennemis, boss, vagues, nuit, décor,
+                      bruitages, musique, textes
+  config/             réglages techniques et de ressenti : moteur, commandes, caméra, ambiance,
+                      mixage audio, options par défaut, debug
 tests/                même arborescence que src/, plus architecture.test.js
 ```
 
 - Dépendances à sens unique, vérifiées par `tests/architecture.test.js` :
-  `core` ← `game` ← `render` ; `sprites` ne dépend de rien ; `app`, `debug` et `main.js` assemblent le tout.
+  `core` ← `game` ← `render` ; `sprites`, `ui` et `audio` ne dépendent de rien ; `app`, `debug` et `main.js` assemblent le tout.
 - `core/`, `game/`, `sprites/`, `data/` et `config/` n'accèdent jamais au DOM ni au canvas, pour être testés avec `node --test`.
 - `game/` n'importe ni `data/` ni `config/` : il reçoit ses réglages en paramètres.
 - Tout l'équilibrage est dans `data/`, les réglages techniques dans `config/`. Aucun chiffre de gameplay en dur ailleurs.

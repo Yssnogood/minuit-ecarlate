@@ -1,0 +1,41 @@
+// Turns game events into sound effects, and picks the tune that fits the
+// moment of the night. The game knows nothing of sound; this is the bridge.
+
+// Weapons that make a sound when they swing or fire. The others are heard
+// through their hits, explosions, bolts and splashes.
+const ATTACK_SOUNDS = { foxBlade: 'slash', fireball: 'fire', frostDagger: 'throw' };
+
+// Events that map one to one onto a sound of the same name.
+const SAME_NAME = new Set(['hurt', 'death', 'explosion', 'bolt', 'splash', 'gem', 'heal', 'levelUp', 'chestOpen', 'eliteSpawn', 'charge', 'bossSpawn', 'bossAttack', 'bossDefeated', 'sunrise']);
+
+/** @param {object} audio src/audio/audio.js */
+export function createSoundDirector(audio) {
+  return {
+    /** Sound effects for one step's events. */
+    consume(events) {
+      for (const e of events) {
+        if (SAME_NAME.has(e.type)) audio.play(e.type);
+        else if (e.type === 'hit') audio.play(e.crit ? 'crit' : 'hit');
+        else if (e.type === 'kill') audio.play(e.elite ? 'eliteKill' : 'kill');
+        else if (e.type === 'ash') audio.play('kill', { volume: 0.6 });
+        else if (e.type === 'attack' && ATTACK_SOUNDS[e.power]) audio.play(ATTACK_SOUNDS[e.power]);
+        else if (e.type === 'bloodMoonWarning') audio.play('toll');
+        else if (e.type === 'swarmStart') audio.play('swarm');
+      }
+    },
+
+    /** The tune for the current moment of a run, worked out from its state. */
+    updateMusic(game) {
+      audio.setMusic(musicFor(game));
+    },
+  };
+}
+
+function musicFor(game) {
+  if (game.won || game.ending?.phase === 'sunrise' || game.ending?.phase === 'morning') return 'dawn';
+  if (game.ending || !game.player.alive) return null;
+  if (game.boss && !game.boss.dead) return 'boss';
+  const phase = game.night.phase;
+  if (phase === 'active' || phase === 'warning') return 'bloodMoon';
+  return 'night';
+}

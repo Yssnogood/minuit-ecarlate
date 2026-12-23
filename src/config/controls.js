@@ -8,6 +8,7 @@ export const CONTROLS = {
     left: ['KeyA', 'ArrowLeft'],
     right: ['KeyD', 'ArrowRight'],
     pause: ['Escape', 'KeyP'],
+    back: ['Escape'], // menus; on the game over screen, change hero
     restart: ['Enter', 'NumpadEnter', 'Space'], // on the game over screen
     // Level-up screen
     choose: ['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'],

@@ -86,6 +86,7 @@ export const projectile = {
       const base = Math.atan2(player.aimY, player.aimX);
       for (let i = 0; i < stats.count; i++) fire(game, power, base + (i - (stats.count - 1) / 2) * stats.spread);
     }
+    game.events.push({ type: 'attack', power: power.def.id });
     state.timer += cooldownOf(power, player);
   },
 

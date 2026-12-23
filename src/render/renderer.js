@@ -7,6 +7,7 @@ import { cameraOrigin } from './camera.js';
 import { context2d, createCanvas, toCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
 import { createBossPass } from './passes/boss.js';
+import { createTitlePass } from './passes/title.js';
 import { createEffects } from './passes/effects.js';
 import { createEntityPass } from './passes/entities.js';
 import { createGroundPass } from './passes/ground.js';
@@ -26,9 +27,8 @@ import { computeViewport } from './viewport.js';
  * @param {object} options.terrain  data/terrain.js
  * @param {Array}  options.gemTiers data/progression.js → gems.tiers
  * @param {number} options.seed
- * @param {string} options.heroStyle sprite style of the hero
  */
-export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, seed, heroStyle }) {
+export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, seed }) {
   const display = context2d(canvas, { alpha: false });
   const effects = createEffects(ambience.effects);
   const powers = createPowerPass(ambience.orbGlow);
@@ -36,6 +36,8 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const hud = createHud();
   const hazards = createHazardPass();
   const bossPass = createBossPass();
+  const titlePass = createTitlePass();
+  let shakeEnabled = true; // player option
   const warningGlyph = toCanvas(digitSprites('danger')['!']);
   // Seed-dependent passes, rebuilt for each new run by setSeed().
   let ground = null;
@@ -59,7 +61,6 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   let viewport = { zoom: 1, width: 1, height: 1 };
   let dpr = 1;
   let rect = { left: 0, top: 0, width: 1, height: 1 };
-  let style = heroStyle;
 
   const origin = { x: 0, y: 0, playerX: 0, playerY: 0 };
   const view = { x: 0, y: 0, width: 0, height: 0 };
@@ -70,7 +71,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   // Screen shake: strength in px, fading out (render only, never the game).
   let shake = 0;
   const addShake = (amount) => {
-    shake = Math.max(shake, amount);
+    if (shakeEnabled) shake = Math.max(shake, amount);
   };
   // Enemies are drawn if their feet are within the view plus this margin.
   const CULL_MARGIN = 40;
@@ -214,12 +215,22 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       }
     },
 
-    setHeroStyle(value) {
-      style = value;
+    /** Player options: { shake, damageNumbers } (booleans). */
+    setOptions({ shake: shakeOn, damageNumbers }) {
+      shakeEnabled = shakeOn;
+      if (!shakeOn) shake = 0;
+      effects.setDamageNumbers(damageNumbers);
     },
 
     get viewport() {
       return viewport;
+    },
+
+    /** Title and character select backdrop. @param {number} time s */
+    renderTitle(time) {
+      titlePass.draw(ctx, viewport.width, viewport.height, time);
+      atmosphere.drawVignette(ctx);
+      display.drawImage(buffer, 0, 0, canvas.width, canvas.height);
     },
 
     clientToBuffer,
@@ -256,7 +267,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
 
       effects.update(frameTime);
 
-      const sprite = heroSprite(player.spriteId, style);
+      const sprite = heroSprite(player.spriteId);
       entities.begin();
       // While invulnerable after a hit, the hero blinks.
       actorOptions.flash = false;

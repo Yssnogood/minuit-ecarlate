@@ -18,11 +18,11 @@ const formatTime = (seconds) => {
  * @param {Array<{kind: string, id: string, name: string}>} options.items weapons and passives
  * @param {number[]} options.spawnCounts
  * @param {number} options.stressCount
- * @param {object} options.initial     { timeScale, speedMultiplier, style, hitbox, invincible, spawning }
+ * @param {object} options.initial     { timeScale, speedMultiplier, hitbox, invincible, spawning }
  * @param {object} options.actions     see debug.js
  */
 export function createDebugPanel(root, options) {
-  const { texts, styleNames, enemyNames, items, spawnCounts, timeScales, speedMultipliers, baseSpeed, stressCount, initial, actions } =
+  const { texts, enemyNames, items, spawnCounts, timeScales, speedMultipliers, stressCount, initial, actions } =
     options;
   const panel = document.createElement('aside');
   panel.className = 'panel debug';
@@ -41,12 +41,7 @@ export function createDebugPanel(root, options) {
     </label>
     <label>${texts.speed}
       <select data-role="speed">
-        ${speedMultipliers.map((m) => `<option value="${m}">${Math.round(baseSpeed * m)} px/s (×${m})</option>`).join('')}
-      </select>
-    </label>
-    <label>${texts.variant}
-      <select data-role="style">
-        ${Object.entries(styleNames).map(([id, name]) => `<option value="${id}">${id} · ${name}</option>`).join('')}
+        ${speedMultipliers.map((m) => `<option value="${m}">×${m}</option>`).join('')}
       </select>
     </label>
     <label>${texts.spawn}
@@ -92,7 +87,6 @@ export function createDebugPanel(root, options) {
   const stats = panel.querySelector('.stats');
   const timeButtons = [...panel.querySelectorAll('[data-role="time"] button')];
   const speedSelect = panel.querySelector('[data-role="speed"]');
-  const styleSelect = panel.querySelector('[data-role="style"]');
   const hitboxBox = panel.querySelector('[data-role="hitbox"]');
   const minuteInput = panel.querySelector('[data-role="minute"]');
   const invincibleBox = panel.querySelector('[data-role="invincible"]');
@@ -107,9 +101,6 @@ export function createDebugPanel(root, options) {
     setSpeed(value) {
       speedSelect.value = String(value);
     },
-    setStyle(value) {
-      styleSelect.value = value;
-    },
     setHitbox(value) {
       hitboxBox.checked = value;
     },
@@ -123,7 +114,6 @@ export function createDebugPanel(root, options) {
 
   for (const b of timeButtons) b.addEventListener('click', () => actions.setTimeScale(Number(b.dataset.value)));
   speedSelect.addEventListener('change', () => actions.setSpeed(Number(speedSelect.value)));
-  styleSelect.addEventListener('change', () => actions.setStyle(styleSelect.value));
   hitboxBox.addEventListener('change', () => actions.setHitbox(hitboxBox.checked));
   invincibleBox.addEventListener('change', () => actions.setInvincible(invincibleBox.checked));
   spawningBox.addEventListener('change', () => actions.setSpawning(spawningBox.checked));
@@ -152,7 +142,6 @@ export function createDebugPanel(root, options) {
 
   ui.setTimeScale(initial.timeScale);
   ui.setSpeed(initial.speedMultiplier);
-  ui.setStyle(initial.style);
   ui.setHitbox(initial.hitbox);
   ui.setInvincible(initial.invincible);
   ui.setSpawning(initial.spawning);
