@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code (local settings only)
+.claude/settings.local.json
+
+# Node (tests run with `node --test`, no dependencies expected)
+node_modules/
+npm-debug.log*
+
+# Local scratch
+*.log
+tmp/
+.env

@@ -1,0 +1,207 @@
+# Minuit Écarlate : document de conception
+
+Titre provisoire. Tous les chiffres sont des valeurs de départ, à ajuster en jouant.
+
+## 1. Le jeu en bref
+
+Une nuit, une plaine, une horde de vampires. Le joueur se déplace, ses armes attaquent toutes seules, et il doit tenir de minuit jusqu'à l'aube.
+
+- **Genre :** survivor, parties d'environ 10 minutes
+- **Ambiance :** fantasy gothique, héros chibi colorés face à des monstres sombres
+- **Boucle :** esquiver → tuer → ramasser l'XP → choisir une amélioration → devenir surpuissant
+- **Commandes :** ZQSD, WASD ou flèches ; joystick virtuel au tactile ; Échap ou P pour la pause
+
+## 2. Mécanique signature : la nuit
+
+L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
+
+| Temps réel | Heure | Ce qui se passe |
+|---|---|---|
+| 0:00 | Minuit | Début calme, lumière bleue |
+| 5:00 | 3 h 00 | **Lune de sang** : écran rougi, ennemis 20 % plus rapides, apparitions x1,5, **XP doublée** |
+| 7:00 | 4 h 12 | Fin de la Lune de sang, court répit de 10 s |
+| 9:00 | 5 h 24 | La Comtesse Écarlate arrive, les apparitions normales ralentissent |
+| 10:00 | 6 h 00 | L'horloge **se bloque** tant que la Comtesse est en vie |
+
+- À la mort de la Comtesse, le soleil se lève : une vague de lumière balaie l'écran et réduit la horde en cendres. Écran de victoire.
+- Si elle est encore en vie à 11:00, elle s'enrage : +50 % de vitesse et de dégâts.
+- La Lune de sang est annoncée 5 s avant, par un son et un changement de lumière.
+
+## 3. Personnages
+
+| Perso | PV | Vitesse (px/s) | Arme de départ | Particularité |
+|---|---|---|---|---|
+| **Lys**, apprentie prêtresse | 100 | 60 | Orbes de lumière | Récupère 1 PV toutes les 12 gemmes ramassées |
+| **Kaen**, épéiste renard | 80 | 72 | Lame du renard | 15 % de critiques (x2), contre 5 % pour les autres |
+| **Mira**, sorcière maladroite | 90 | 52 | Boule de feu | +20 % de taille de zone |
+
+- **Lys :** cheveux blonds pâles, robe blanche et or, bâton trop grand pour elle
+- **Kaen :** oreilles et queue de renard rousses, foulard bleu, katana
+- **Mira :** cheveux violets, énorme chapeau qui lui tombe sur les yeux, cape verte
+
+## 4. Pouvoirs
+
+Chaque pouvoir est une donnée composée de trois parties :
+
+- **Forme :** projectile, orbite, arc, zone, rayon
+- **Élément :** physique, lumière, feu, glace, foudre, poison
+- **Modificateurs :** perforation, rebond, explosion, chaîne
+
+### Effets des éléments
+
+| Élément | Effet |
+|---|---|
+| Physique | Recul plus fort |
+| Lumière | +25 % de dégâts sur les vampires (chauves-souris, acolytes, Comtesse) |
+| Feu | Brûlure pendant 3 s |
+| Glace | Ralentit de 30 % pendant 2 s |
+| Foudre | Peut sauter sur un ennemi proche |
+| Poison | Dégâts lents, cumulables 5 fois |
+
+### Armes de la V1 (5 niveaux chacune)
+
+| Arme | Forme | Élément | Modificateur | Dégâts | Cadence |
+|---|---|---|---|---|---|
+| Orbes de lumière | Orbite, 2 orbes | Lumière | aucun | 6 | Contact, toutes les 0,5 s |
+| Lame du renard | Arc devant le perso | Physique | aucun | 12 | 0,9 s |
+| Boule de feu | Projectile | Feu | Explosion | 15 | 1,6 s |
+| Dague de givre | Projectile | Glace | Perforation | 8 | 1,0 s |
+| Eau bénite | Zone au sol, 3 s | Lumière | aucun | 5 | 3,5 s |
+| Éclair | Rayon | Foudre | Chaîne | 14 | 2,0 s |
+
+### Objets passifs de la V1 (5 niveaux chacun)
+
+| Objet | Effet par niveau |
+|---|---|
+| Rosaire | +8 % de dégâts |
+| Sablier | -6 % de temps de recharge |
+| Bottes | +6 % de vitesse |
+| Aimant | +25 % de portée de ramassage |
+| Cœur gothique | +15 PV max |
+| Cape épaisse | -1 dégât reçu (minimum 1) |
+
+4 armes et 4 objets passifs maximum par partie.
+
+## 5. XP et niveaux
+
+- Les ennemis lâchent des gemmes, aspirées quand le joueur s'approche.
+- XP nécessaire au niveau n : `5 + 4 x (n - 1)` jusqu'au niveau 19, puis `81 + 8 x (n - 20)`.
+- Objectif : premier niveau en moins de 20 s, niveau 25 à 30 à la fin d'une bonne partie.
+- À chaque niveau, le jeu se met en pause et propose **3 choix**, avec 1 relance gratuite par partie.
+- Si tout est au maximum : soin de 30 PV ou bonus d'or.
+- S'il y a trop de gemmes au sol (plus de 300), les plus lointaines fusionnent.
+
+## 6. Ennemis de la plaine
+
+| Ennemi | PV | Vitesse | Dégâts | XP | Comportement |
+|---|---|---|---|---|---|
+| Chauve-souris | 4 | 55 | 5 | 1 | Arrive en nuée, vole en ondulant |
+| Goule | 20 | 22 | 10 | 2 | Marche tout droit, difficile à repousser |
+| Acolyte | 12 | 28 | 8 | 2 | Garde ses distances, tire un projectile de sang lent |
+| Loup-garou | 35 | 35 | 14 | 3 | S'arrête 0,6 s (signal visible), puis charge à 160 |
+
+- PV multipliés par `1 + 0,12 x minutes écoulées`.
+- Après un coup reçu, le joueur est invincible 0,5 s.
+- Les ennemis apparaissent juste hors de l'écran, jamais sur le joueur. Ceux qui sont trop loin sont replacés devant lui.
+
+### Vagues
+
+| Minutes | Ennemis | Visés à l'écran |
+|---|---|---|
+| 0 à 1 | Chauves-souris | 20 |
+| 1 à 2 | + goules | 45 |
+| 2 à 4 | + acolytes | 80 |
+| 4 à 5 | + loups-garous | 120 |
+| 5 à 7 (Lune de sang) | Tous, nuées fréquentes | 250 |
+| 7 à 9 | Tous, plus de costauds | 220 |
+| 9 et plus | Chauves-souris et goules autour du boss | 80 |
+
+### Élites
+
+Un élite à **2:30, 4:30 et 7:30** : version agrandie avec un contour doré, PV x12, lâche un coffre qui améliore 1 arme ou objet déjà possédé.
+
+### Boss : la Comtesse Écarlate
+
+3 000 PV, robe rouge, cheveux blancs, ombrelle. Trois attaques, toutes annoncées :
+
+1. **Éventail de sang :** 7 projectiles en cône
+2. **Nuée :** elle devient une nuée de chauves-souris, intouchable pendant 2 s, puis réapparaît ailleurs
+3. **Valse :** elle tourne sur elle-même en fonçant vers le joueur
+
+Sous 50 % de PV, elle enchaîne plus vite et invoque des chauves-souris.
+
+## 7. Direction artistique
+
+- **Résolution interne :** environ 480 x 270, agrandie par un zoom entier. Sur mobile, la zone visible s'adapte.
+- **Tailles :** persos et ennemis 32 x 32, chauve-souris 16 x 16, boss 64 x 64.
+- **Persos :** chibi, tête à peu près aussi haute que le corps, grands yeux, contour sombre coloré.
+- **Ennemis :** tons violets, bordeaux et gris, yeux lumineux. Chaque silhouette se reconnaît en un coup d'œil.
+- **Animations :** 2 images au repos, 4 en marche, flash blanc quand un ennemi est touché.
+- **Décor :** herbe bleutée, tombes, arbres morts, clôtures, brume légère. Le château n'apparaît que sur l'écran titre.
+- **Lisibilité avant tout :** projectiles ennemis toujours rouge vif avec un contour clair ; attaques du joueur jamais rouge vif.
+
+| Usage | Couleurs |
+|---|---|
+| Nuit | `#0d0b1f` `#1b1a3a` `#2e3566` `#4a5a8c` |
+| Herbe | `#16302f` `#24494a` `#3b6b5e` |
+| Ennemis | `#2a1430` `#54204a` `#7d2f4f` `#8a8499` |
+| Sang et Lune | `#ff2e4c` `#b3122f` |
+| Lumière et or | `#fff3c4` `#ffd166` |
+| XP | `#5ce1e6` |
+
+### Ressenti
+
+- Chiffres de dégâts, petites particules à la mort, léger recul
+- Tremblement d'écran réservé aux explosions, aux élites et au boss
+- Très court arrêt sur image sur un critique ou à la mort d'un élite
+- Options : volume, tremblement désactivable, chiffres de dégâts désactivables
+
+## 8. Écrans
+
+Titre → choix du perso → partie → choix d'amélioration → pause → fin de partie (temps, niveau, ennemis tués, dégâts par arme) → rejouer en un clic.
+
+**HUD :** barre d'XP en haut, horloge de la nuit avec la lune qui avance, PV sous le perso, armes et objets dans un coin.
+
+## 9. Jalons de la V1
+
+### Jalon 1 : bouger
+Page, boucle de jeu, caméra, plaine sans bord, Lys jouable au clavier et au tactile, mode debug de base.
+**Fini quand :** le jeu tourne en ligne sur GitHub Pages et le déplacement est agréable.
+
+### Jalon 2 : se battre
+Chauves-souris et goules, Orbes de lumière, collisions, PV, mort, relance.
+**Fini quand :** on peut perdre et relancer, et le jeu tient 60 FPS avec 400 ennemis.
+
+### Jalon 3 : progresser
+Gemmes, niveaux, écran des 3 choix, les 6 armes et les 6 objets passifs.
+**Fini quand :** deux parties avec des choix différents se jouent différemment.
+
+### Jalon 4 : la nuit
+Horloge, vagues, acolytes, loups-garous, élites, Lune de sang.
+**Fini quand :** la difficulté monte sans temps mort et la Lune de sang se ressent vraiment.
+
+### Jalon 5 : la Comtesse
+Boss, lever de soleil, victoire, écran de fin avec statistiques.
+**Fini quand :** on peut gagner une partie complète.
+
+### Jalon 6 : finitions
+Kaen et Mira, choix du perso, écran titre, sons, effets, options, meilleur temps sauvegardé.
+**Fini quand :** quelqu'un qui ne connaît pas le jeu comprend quoi faire sans explication.
+
+## 10. Plus tard (ne pas coder en V1)
+
+**V2**
+- Créateur de perso : tête, corps, couleurs
+- Créateur de pouvoir : forme + élément + modificateur, avec un budget de points
+- Évolutions d'armes : arme au maximum + bon objet passif = version surpuissante
+
+**V3**
+- Or et améliorations permanentes
+- Persos à débloquer par défis
+- Événements : orage, marchand ambulant
+- Nouveaux niveaux : village abandonné, forêt maudite, cimetière, château
+
+## 11. Décisions à prendre
+
+- Titre définitif
+- Musique : générée en code, ou morceau libre de droits
