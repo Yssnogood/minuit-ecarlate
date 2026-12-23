@@ -137,6 +137,16 @@ export function flipHorizontal(image) {
   return { width, height, data: out };
 }
 
+/** A rectangle cut out of an RGBA image. */
+export function crop(image, left, top, width, height) {
+  const out = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const from = ((top + y) * image.width + left) * 4;
+    out.set(image.data.subarray(from, from + width * 4), y * width * 4);
+  }
+  return { width, height, data: out };
+}
+
 /** Shortcut: one grid, one outline, one image. */
 export function sprite(rows, palette, outline) {
   const width = Math.max(...rows.map((r) => r.length));
