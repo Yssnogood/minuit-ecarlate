@@ -64,7 +64,7 @@ Chaque pouvoir est une donnée composée de trois parties :
 | Feu | Brûlure pendant 3 s : 10 % des dégâts du coup toutes les 0,5 s (un nouveau coup la relance, sans cumul) |
 | Glace | Ralentit de 30 % pendant 2 s |
 | Foudre | 25 % de chance qu'un coup saute sur 1 ennemi proche (48 px), à demi-dégâts ; un saut ne ressaute pas |
-| Poison | Dégâts lents, cumulables 5 fois |
+| Poison | 1 dégât par charge toutes les 0,5 s pendant 4 s, 5 charges au plus (V1.5, réservé à Mira) |
 
 L'élément Foudre et le modificateur Chaîne se cumulent : la Chaîne rebondit à coup sûr sur N ennemis, l'élément ajoute une chance de saut à chaque coup.
 

@@ -28,7 +28,7 @@ src/
     world/            la plaine
     night/            horloge, Lune de sang, répit
     enemies/          ennemis, comportements (poursuite, tir, charge…), tirs ennemis, vagues
-    combat/           dégâts, contacts
+    combat/           dégâts, contacts, états (feu, gel, poison), réactions entre éléments
     powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon)
     progression/      gemmes d'XP, niveaux, choix d'amélioration, coffres des élites
     boss/             la Comtesse (attaques, phases, rage) et la fin : lever du soleil, victoire
@@ -45,7 +45,7 @@ src/
   audio/              moteur Web Audio : bruitages synthétisés, séquenceur pour la musique
   debug/              mode debug, chargé seulement avec ?debug=1
   gallery/            script de sprites.html
-  data/               contenu et équilibrage : persos, armes, ennemis, boss, vagues, nuit, décor,
+  data/               contenu et équilibrage : persos, armes, éléments, réactions, ennemis, boss, vagues, nuit, décor,
                       bruitages, musique, textes
   config/             réglages techniques et de ressenti : moteur, commandes, caméra, ambiance,
                       mixage audio, options par défaut, debug

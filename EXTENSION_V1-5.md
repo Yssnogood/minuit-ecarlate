@@ -10,7 +10,7 @@ Ceux qui manquent (niveaux 2 à 5 des nouvelles armes, portées, rayons, poison)
 - **Pot commun** pour tous : les 6 armes de la V1 (Orbes de lumière, Lame du renard, Boule de feu, Dague de givre, Eau bénite, Éclair). Chaque perso commence avec la sienne, et les armes de départ des deux autres lui restent accessibles.
 - Le poison est réservé à Mira. C'est voulu : tous les persos n'ont pas accès à toutes les réactions.
 - La limite est de 4 armes par partie, avec 5 niveaux chacune. Un **5e emplacement** se débloque en battant le boss de la Lune de sang (section 4).
-- Tant que le joueur n'a aucune arme exclusive, l'un des 3 choix de montée de niveau en propose une (si un emplacement est libre).
+- Tant que le joueur n'a aucune arme exclusive, l'un des 3 choix de montée de niveau en propose une (si un emplacement est libre). Si aucune des 3 cartes n'en propose, la dernière est remplacée.
 - Une arme peut avoir **plusieurs éléments** (nécessaire pour les bonus des lieux).
 - Les objets passifs s'appliquent aux nouvelles armes comme aux anciennes. Pour Pas de l'ombre, le Sablier réduit la distance entre deux entailles. Le bonus de zone de Mira agrandit toutes les zones, ondes et explosions.
 - Les dégâts des réactions, des flaques et des explosions profitent du Rosaire et du pacte de l'Autel de sang, comme ceux des armes.
@@ -42,6 +42,19 @@ Ceux qui manquent (niveaux 2 à 5 des nouvelles armes, portées, rayons, poison)
 
 Le gel ne fonctionne pas sur les boss, les élites ni le Coffre mordeur : ils sont seulement ralentis.
 
+**Détail (jalon 7, les chiffres sont dans `src/data/weapons.js`) :**
+
+| Arme | Portée et taille | Niv. 2 | Niv. 3 | Niv. 4 | Niv. 5 |
+|---|---|---|---|---|---|
+| Blizzard | Tombe sur un ennemi à moins de 110 px, rayon 30 | Dégâts 5 | Rayon 38 | Durée 4 s, gel après 1,5 s | 2 tempêtes, dégâts 6 |
+| Nuage grognon | Ennemis à moins de 110 px, touche aussi à 10 px autour de la cible | Dégâts 20 | 2 éclairs | Portée 140, dégâts 24 | 3 éclairs, recharge 1,1 s |
+| Potion ratée | Vise l'ennemi le plus proche, explosion de 26 px à 70 % des dégâts | Dégâts 22 | Explosion 32 px | 2 fioles | Dégâts 28, recharge 1,6 s |
+| Fiole de poison | Tombe sur un ennemi à moins de 110 px, rayon 24 | Dégâts 4 | Rayon 30 | 2 flaques | Dégâts 5, durée 4 s |
+
+- **Gel :** le temps passé dans un Blizzard se compte à chaque coup de la tempête ; il est oublié si l'ennemi en sort plus de 0,8 s. Un ennemi gelé ne bouge plus, n'attaque plus et ne blesse plus au contact.
+- **Poison :** chaque coup ajoute une charge (5 au plus) et relance la durée de 4 s. Toutes les 0,5 s, l'ennemi perd 1 PV par charge, avec le bonus de dégâts du héros.
+- **Nuage grognon :** il flotte au-dessus de Mira, et ses éclairs tombent de lui sur la cible.
+
 ## 2. Réactions entre éléments
 
 | Réaction | Déclencheur | Effet |
@@ -51,6 +64,7 @@ Le gel ne fonctionne pas sur les boss, les élites ni le Coffre mordeur : ils so
 | **Explosion toxique** | Feu sur un ennemi empoisonné | Explosion de 40 px, 10 dégâts par charge de poison, le poison disparaît |
 
 - **Seuls les coups directs déclenchent une réaction.** La brûlure, le poison et les coups répétés des zones (Blizzard, Fiole de poison, flaques) posent les états, mais n'en déclenchent pas. Sinon, chaque coup de 4 dégâts du Blizzard effacerait les brûlures en continu, et le duo feu et glace deviendrait mauvais.
+- Une seule réaction par coup. Si plusieurs sont possibles, l'ordre est : Explosion toxique, puis Choc thermique, puis Conduction.
 - Délai de 1 s par ennemi entre deux réactions.
 - Une réaction ne peut pas en déclencher une autre, pour éviter les chaînes infinies.
 - Chaque réaction a son effet visuel et son bruitage. Son nom s'affiche la première fois qu'elle se produit dans une partie.
@@ -196,7 +210,7 @@ Les bonus de Lys et de Mira touchent les Orbes ou les Boules de feu, même s'ils
 
 Le mode debug s'enrichit à chaque jalon : donner une arme, forcer un état ou une réaction, faire apparaître chaque nouvel ennemi ou Vorgath, débloquer le 5e emplacement, se téléporter à un lieu.
 
-### Jalon 7 : réactions
+### Jalon 7 : réactions ✅
 Armes exclusives et pot commun, armes à plusieurs éléments, gel et poison, les 3 réactions et la Sainte colère, les teintes d'état, les 4 armes de Mira (elle a accès à tous les éléments : c'est le meilleur terrain d'essai).
 **Fini quand :** on comprend quand une réaction se déclenche, et Mira a au moins deux façons de jouer viables.
 
@@ -225,4 +239,5 @@ Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin
 - **Jeu devenu trop facile :** après chaque jalon, refaire une partie avec chaque perso.
 - **Écran illisible :** si on ne voit plus les projectiles ennemis, rendre les effets du joueur plus transparents.
 - **Potion ratée et Double dose :** le hasard doit rester amusant, aucun élément ne doit être inutile.
+- **Builds de Mira (simulés au jalon 7, héros invincible) :** feu et glace, tempête (Nuage, Blizzard, Éclair, Dague) et alchimie (Fiole, Boule de feu, Potion) valent tous au moins le build de la V1. L'alchimie est la plus forte : au maximum, elle bat la Comtesse en 30 à 40 s, comme les meilleurs builds de la V1. À surveiller en jouant.
 - **Teintes d'état :** elles ne doivent jamais se confondre avec le rouge vif des projectiles ennemis ni avec le contour doré des élites.
