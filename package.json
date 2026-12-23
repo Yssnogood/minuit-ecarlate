@@ -1,0 +1,12 @@
+{
+  "name": "minuit-ecarlate",
+  "version": "0.1.0",
+  "description": "A gothic pixel-art survivor game for the browser.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python -m http.server 8000"
+  },
+  "license": "UNLICENSED"
+}
