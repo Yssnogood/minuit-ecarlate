@@ -39,6 +39,7 @@ const ALLOWED = {
   render: ['core', 'game', 'sprites', 'render'],
   input: ['core', 'input'],
   ui: ['ui'],
+  audio: ['audio'],
 };
 
 const DOM = /\b(document|window|localStorage|requestAnimationFrame|HTMLElement|ImageData)\b/;
