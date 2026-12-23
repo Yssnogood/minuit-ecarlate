@@ -33,7 +33,10 @@ function createEnemy() {
     moving: true,
     pose: null, // special animation (werewolf wind-up, charge…), or null
     warning: false, // about to strike: the renderer shows a red "!"
-    intangible: false, // cannot be hit nor touched (the Countess as a swarm)
+    intangible: false, // cannot be hit nor touched (the Countess as a swarm, a spectre)
+    harmless: false, // touching it does not hurt (a gargoyle still made of stone)
+    struck: false, // was hit at least once (wakes gargoyles and biting chests)
+    raised: false, // raised by a necromancer: worth no XP
     animTime: 0,
     flash: 0,
     weavePhase: 0,
@@ -86,6 +89,9 @@ function resetEnemy(enemy) {
   enemy.boss = false;
   enemy.warning = false;
   enemy.intangible = false;
+  enemy.harmless = false;
+  enemy.struck = false;
+  enemy.raised = false;
   enemy.phase = 1;
   enemy.enraged = false;
   enemy.lastAttack = '';
@@ -202,8 +208,10 @@ export function updateEnemies(game, dt) {
     e.kbx *= decay;
     e.kby *= decay;
 
-    // Face the hero, even while backing off or standing still.
-    if (toX > 1) e.facing = 1;
+    // Face the hero, even while backing off or standing still; a haunted
+    // armour faces where its shield points.
+    if (e.def.armor) e.facing = e.dirX >= 0 ? 1 : -1;
+    else if (toX > 1) e.facing = 1;
     else if (toX < -1) e.facing = -1;
     e.animTime += dt;
     if (e.flash > 0) e.flash -= dt;
@@ -225,6 +233,7 @@ export function separateEnemies(game, dt) {
 
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
+    if (a.intangible) continue; // a spectre drifts through the crowd
     game.grid.query(a.x, a.y, a.radius + largest, near);
     let px = 0;
     let py = 0;

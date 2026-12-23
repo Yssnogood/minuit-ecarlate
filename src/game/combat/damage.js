@@ -2,6 +2,8 @@
 // number, particles, death) is reported through game.events for the renderer
 // and the audio.
 
+import { spawnEnemy } from '../enemies/enemies.js';
+import { recordGrave } from '../enemies/necromancer.js';
 import { dropChest } from '../progression/chests.js';
 import { dropGem } from '../progression/gems.js';
 import { applyElements, elementKnockback, elementMultiplier } from '../powers/elements.js';
@@ -27,6 +29,7 @@ export const HIT = Object.freeze({
 export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = true) {
   if (enemy.dead || enemy.intangible) return 0;
   enemy.hp -= amount;
+  enemy.struck = true;
   if (flash) enemy.flash = game.rules.combat.hitFlash;
   if (sourceId) game.stats.damageByPower[sourceId] = (game.stats.damageByPower[sourceId] ?? 0) + amount;
   game.events.push({ type: 'hit', x: enemy.x, y: enemy.y - enemy.radius * 2, value: amount, crit });
@@ -36,9 +39,37 @@ export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = t
     game.stats.kills++;
     game.events.push({ type: 'kill', x: enemy.x, y: enemy.y, enemy: enemy.def.id, elite: enemy.elite });
     dropGem(game, enemy.x, enemy.y - 2, enemy.xp);
-    if (enemy.elite) dropChest(game, enemy.x, enemy.y);
+    if (enemy.elite || enemy.def.dropsChest) dropChest(game, enemy.x, enemy.y);
+    if (enemy.def.raisable) recordGrave(game, enemy);
+    if (enemy.def.split) splitEnemy(game, enemy);
   }
   return amount;
+}
+
+/** A blood slime bursts into smaller ones. */
+function splitEnemy(game, enemy) {
+  const { into, count, spread } = enemy.def.split;
+  const def = game.rules.enemies[into];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + game.rng.range(-0.5, 0.5);
+    spawnEnemy(game, def, enemy.x + Math.cos(angle) * spread, enemy.y + Math.sin(angle) * spread);
+  }
+  game.events.push({ type: 'split', x: enemy.x, y: enemy.y });
+}
+
+/**
+ * Share of a hit a haunted armour lets through: its shield takes most of
+ * the projectiles and slashes that come at it from the front.
+ */
+function armorShare(game, enemy, power, dirX, dirY) {
+  const armor = enemy.def.armor;
+  if (!armor || !armor.blocks.includes(power.def.shape)) return 1;
+  // The hit travels along (dirX, dirY): it comes from the front when it
+  // flies against the way the armour faces.
+  const against = -(dirX * enemy.dirX + dirY * enemy.dirY);
+  if (against < Math.cos(armor.frontAngle)) return 1;
+  game.events.push({ type: 'clang', x: enemy.x, y: enemy.y - enemy.radius * 2 });
+  return armor.front;
 }
 
 /**
@@ -64,6 +95,7 @@ export function damageEnemy(game, enemy, power, dirX, dirY, scale = 1, kind = HI
 
   let amount = power.stats.damage * scale * player.damageMultiplier * elementMultiplier(game, elements, enemy.def);
   if (reaction === 'thermalShock') amount *= game.rules.reactions.thermalShock.multiplier;
+  amount *= armorShare(game, enemy, power, dirX, dirY);
   const crit = game.rng.chance(player.critChance + (power.stats.critBonus ?? 0));
   if (crit) amount *= combat.critMultiplier;
   amount = Math.max(1, Math.round(amount));

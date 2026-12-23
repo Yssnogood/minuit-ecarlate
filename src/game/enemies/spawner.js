@@ -25,15 +25,40 @@ export function waveTarget(waves, minutes, rampSeconds = 0) {
   return Math.round(previous + (wave.target - previous) * t);
 }
 
-function pickWeighted(rng, entries) {
+/** How many enemies of a kind are on the field. */
+function countAlive(game, id) {
+  let n = 0;
+  for (const e of game.enemies.active) if (e.def.id === id && !e.dead) n++;
+  return n;
+}
+
+/**
+ * Whether a wave entry may spawn now: it has joined the mix (its `from`
+ * minute), and its kind is not at its on-screen limit (`maxAlive`).
+ */
+function allowed(game, entry, minutes) {
+  if ((entry[2] ?? 0) > minutes) return false;
+  const max = game.rules.enemies[entry[0]].maxAlive;
+  return max === undefined || countAlive(game, entry[0]) < max;
+}
+
+function pickWeighted(game, entries, minutes) {
   let total = 0;
-  for (const [, weight] of entries) total += weight;
-  let r = rng.next() * total;
-  for (const [id, weight] of entries) {
-    r -= weight;
-    if (r < 0) return id;
+  for (const entry of entries) if (allowed(game, entry, minutes)) total += entry[1];
+  let r = game.rng.next() * total;
+  for (const entry of entries) {
+    if (!allowed(game, entry, minutes)) continue;
+    r -= entry[1];
+    if (r < 0) return entry[0];
   }
-  return entries[entries.length - 1][0];
+  return null; // nothing may spawn right now
+}
+
+/** Roughly where the hero is heading, or undefined when she stands still. */
+function aheadOfHero(game) {
+  const { player } = game;
+  if (player.vx === 0 && player.vy === 0) return undefined;
+  return Math.atan2(player.vy, player.vx) + game.rng.range(-0.6, 0.6);
 }
 
 /**
@@ -80,7 +105,8 @@ const spawnPoint = { x: 0, y: 0 };
 
 /** Spawns a group of one enemy type (a bat swarm, a single ghoul…). */
 export function spawnGroup(game, def, angle, count = game.rng.int(def.swarm[0], def.swarm[1])) {
-  pointOutsideView(game, angle, spawnPoint);
+  // Gargoyles wait in front of the hero, on her way.
+  pointOutsideView(game, angle ?? (def.spawnAhead ? aheadOfHero(game) : undefined), spawnPoint);
   const spread = count > 1 ? Math.min(40, 8 + count * 2) : 0;
   for (let i = 0; i < count; i++) {
     spawnEnemy(game, def, spawnPoint.x + game.rng.range(-spread, spread), spawnPoint.y + game.rng.range(-spread, spread));
@@ -113,13 +139,22 @@ export function updateSpawner(game, dt) {
     game.events.push({ type: 'eliteSpawn', enemy });
   }
 
+  // Ambushes: once per run, unannounced (the biting chest is a trap).
+  for (const ambush of game.ambushes) {
+    if (ambush.done || minutes < ambush.at) continue;
+    ambush.done = true;
+    pointOutsideView(game, aheadOfHero(game), spawnPoint);
+    spawnEnemy(game, rules.enemies[ambush.enemy], spawnPoint.x, spawnPoint.y);
+  }
+
   if (!night.spawning) return; // respite after the Blood Moon
 
   const target = Math.min(cap, Math.round(waveTarget(rules.waves, minutes, rules.waveRamp) * night.targetMultiplier));
   game.spawnBudget = Math.min(game.spawnBudget + rules.combat.spawn.maxPerSecond * dt, rules.combat.spawn.maxPerSecond);
   while (game.enemies.size < target && game.spawnBudget >= 1) {
-    const def = rules.enemies[pickWeighted(game.rng, wave.enemies)];
-    game.spawnBudget -= spawnGroup(game, def);
+    const id = pickWeighted(game, wave.enemies, minutes);
+    if (!id) break;
+    game.spawnBudget -= spawnGroup(game, rules.enemies[id]);
   }
 
   // Big bat swarms from one side of the screen.
