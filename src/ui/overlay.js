@@ -1,4 +1,4 @@
-// Écran de pause, bouton pause (tactile) et aide affichée au démarrage.
+// Pause screen, pause button (touch) and start-up hint.
 
 export function createOverlay(root, texts) {
   const pauseScreen = root.querySelector('#pause');
@@ -29,7 +29,7 @@ export function createOverlay(root, texts) {
       if (paused) resumeButton.focus({ preventScroll: true });
     },
 
-    /** Le bouton pause n'apparaît que sur les écrans tactiles. */
+    /** The pause button only shows on touch screens. */
     enableTouchControls() {
       pauseButton.dataset.enabled = '1';
       if (pauseScreen.hidden) pauseButton.hidden = false;

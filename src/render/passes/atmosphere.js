@@ -1,11 +1,11 @@
-// Ambiance de nuit : brume qui dérive, halo chaud autour de l'orbe, vignette.
+// Night atmosphere: drifting fog, warm glow around the orb, vignette.
 
 import { createRng, hash2Float } from '../../core/rng.js';
 import { context2d, createCanvas } from '../images.js';
 
 /**
- * Texture de brume qui se répète sans couture, en pixels francs : bruit de valeur
- * périodique, puis quelques niveaux d'opacité seulement (pas de dégradé lisse).
+ * Seamlessly tiling fog texture with hard pixels: periodic value noise, then
+ * only a few opacity levels (no smooth gradient).
  */
 function createFogTexture(seed, fog) {
   const size = fog.size;
@@ -79,7 +79,7 @@ export function createAtmosphere(seed, settings) {
       vignette = buildVignette(width, height);
     },
 
-    /** Brume ancrée dans le monde, qui dérive lentement avec le vent. */
+    /** World-anchored fog, slowly drifting with the wind. */
     drawFog(ctx, originX, originY, width, height, time) {
       const size = settings.fog.size;
       const ox = Math.round(originX + time * settings.fog.wind[0]);
@@ -91,7 +91,7 @@ export function createAtmosphere(seed, settings) {
       }
     },
 
-    /** Halo additif (lumière de l'orbe de Lys). */
+    /** Additive glow (light of Lys's orb). */
     drawGlow(ctx, x, y) {
       const previous = ctx.globalCompositeOperation;
       ctx.globalCompositeOperation = 'lighter';

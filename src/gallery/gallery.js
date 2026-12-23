@@ -1,4 +1,4 @@
-// Galerie des sprites (sprites.html) : pour juger les dessins hors du jeu.
+// Sprite gallery (sprites.html): judge the art outside the game.
 
 import { AMBIENCE } from '../config/ambience.js';
 import { ENGINE } from '../config/engine.js';
@@ -17,7 +17,7 @@ const buildLys = (style) => heroSprite('lys', style);
 
 const T = TEXTS.gallery;
 const { walkFps, idleFps } = FEEL.animation;
-const animated = []; // fonctions appelées à chaque image avec le temps écoulé
+const animated = []; // called every frame with the elapsed time
 
 document.title = `${T.title} · ${TEXTS.title}`;
 document.querySelector('[data-text="title"]').textContent = T.title;
@@ -27,7 +27,7 @@ document.querySelector('[data-text="background"]').textContent = T.background;
 document.querySelector('[data-text="props"]').textContent = T.props;
 document.querySelector('[data-text="inContext"]').textContent = T.inContext;
 
-/** Canvas agrandi d'un facteur entier, sans lissage. */
+/** Canvas enlarged by an integer factor, without smoothing. */
 function pixelCanvas(width, height, scale) {
   const canvas = document.createElement('canvas');
   canvas.width = width * scale;
@@ -52,7 +52,7 @@ function figure(canvas, caption) {
   return el;
 }
 
-// ─── Les trois styles de Lys ────────────────────────────────────────────────
+// ─── The three Lys styles ───────────────────────────────────────────────────
 
 const styles = document.getElementById('styles');
 for (const id of LYS_STYLE_IDS) {
@@ -72,7 +72,7 @@ for (const id of LYS_STYLE_IDS) {
   `;
   styles.append(card);
 
-  // Grand aperçu : alterne marche (avec demi-tours) et repos.
+  // Large preview: alternates walking (turning around) and idling.
   const hero = pixelCanvas(32, 32, 8);
   card.querySelector('.hero').append(hero.canvas);
   animated.push((t) => {
@@ -83,7 +83,7 @@ for (const id of LYS_STYLE_IDS) {
     drawScaled(hero.ctx, frame, 8, walking && cycle >= 2);
   });
 
-  // Toutes les images, ×4
+  // Every frame, ×4
   const strip = card.querySelector('.strip');
   const frames = [
     ...lys.animations.idle.map((f, i) => [f, `${T.idle} ${i + 1}`]),
@@ -95,7 +95,7 @@ for (const id of LYS_STYLE_IDS) {
     strip.append(figure(c.canvas, label));
   }
 
-  // Tailles réelles : ×1, ×2, ×3 (écran 720p), ×4 (écran 1080p)
+  // Real sizes: ×1, ×2, ×3 (720p screen), ×4 (1080p screen)
   const sizes = card.querySelector('.sizes');
   for (const scale of [1, 2, 3, 4]) {
     const c = pixelCanvas(32, 32, scale);
@@ -107,7 +107,7 @@ for (const id of LYS_STYLE_IDS) {
   }
 }
 
-// ─── En situation : les trois sur la vraie plaine ──────────────────────────
+// ─── In context: all three on the actual plain ──────────────────────────────
 
 {
   const width = 200;
@@ -147,7 +147,7 @@ for (const id of LYS_STYLE_IDS) {
   });
 }
 
-// ─── Décor ──────────────────────────────────────────────────────────────────
+// ─── Decor ──────────────────────────────────────────────────────────────────
 
 const props = document.getElementById('props');
 for (const [name, def] of [...Object.entries(PROPS), ...Object.entries(DETAILS).map(([k, v]) => [k, { image: v }])]) {
@@ -156,7 +156,7 @@ for (const [name, def] of [...Object.entries(PROPS), ...Object.entries(DETAILS).
   props.append(figure(c.canvas, name));
 }
 
-// ─── Fond ───────────────────────────────────────────────────────────────────
+// ─── Background ─────────────────────────────────────────────────────────────
 
 for (const button of document.querySelectorAll('[data-bg]')) {
   button.addEventListener('click', () => {

@@ -1,6 +1,6 @@
-// Plaine sans bord, générée par morceaux carrés. Tout dépend de la graine et des
-// coordonnées du morceau : revenir au même endroit redonne exactement le même décor.
-// Pas de DOM ici : on produit des données, le rendu les dessine.
+// Endless plain, generated in square chunks. Everything depends on the seed and
+// the chunk coordinates: coming back to a place gives back the exact same decor.
+// No DOM here: this produces data, the renderer draws it.
 
 import { createRng, hash2, hash2Float } from '../../core/rng.js';
 
@@ -9,11 +9,11 @@ const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
 /**
- * Calcule la teinte du sol (0, 1 ou 2) de chaque pixel d'un rectangle du monde.
- * Bruit de valeur à deux échelles, puis tramage ordonné pour un rendu pixel art.
- * Le résultat ne dépend que des coordonnées du monde : pas de couture entre morceaux.
+ * Computes the ground tone (0, 1 or 2) of every pixel in a world rectangle.
+ * Two-scale value noise, then ordered dithering for a pixel-art look.
+ * The result only depends on world coordinates: no seams between chunks.
  *
- * @returns {Uint8Array} teintes, ligne par ligne
+ * @returns {Uint8Array} tones, row by row
  */
 export function fillGroundTones(seed, x0, y0, width, height, ground, out = new Uint8Array(width * height)) {
   const field = new Float32Array(width * height);
@@ -67,7 +67,7 @@ export function fillGroundTones(seed, x0, y0, width, height, ground, out = new U
   return out;
 }
 
-/** Teinte d'un seul pixel du monde. */
+/** Tone of a single world pixel. */
 export function groundToneAt(seed, wx, wy, ground) {
   return fillGroundTones(seed, wx, wy, 1, 1, ground)[0];
 }
@@ -83,14 +83,14 @@ function weightedPick(rng, entries) {
   return entries[entries.length - 1][0];
 }
 
-/** Index du morceau qui contient une coordonnée du monde. */
+/** Index of the chunk containing a world coordinate. */
 export function chunkIndex(value, chunkSize) {
   return Math.floor(value / chunkSize);
 }
 
 /**
- * Décor d'un morceau : grands éléments (triés en profondeur au rendu)
- * et petits détails (peints dans le sol).
+ * Decor of one chunk: large props (depth-sorted when rendering)
+ * and small details (painted into the ground).
  *
  * @returns {{cx: number, cy: number, props: Array<{kind: string, x: number, y: number}>,
  *            details: Array<{kind: string, x: number, y: number}>}}
@@ -102,7 +102,7 @@ export function generateChunk(seed, cx, cy, terrain, chunkSize) {
   const m = terrain.edgeMargin;
   const props = [];
   const details = [];
-  const blocked = []; // rectangles interdits aux éléments isolés
+  const blocked = []; // rectangles where scattered props may not go
 
   const nearSpawn = (x, y) => Math.hypot(x, y) < terrain.spawnClearRadius;
   const inBlocked = (x, y) =>
@@ -110,7 +110,7 @@ export function generateChunk(seed, cx, cy, terrain, chunkSize) {
   const tooClose = (x, y) =>
     props.some((p) => Math.abs(p.x - x) < terrain.minSpacing && Math.abs(p.y - y) < terrain.minSpacing);
 
-  // Petit cimetière clôturé
+  // Small fenced graveyard
   const g = terrain.graveyard;
   if (rng.chance(g.chance)) {
     const cols = rng.int(g.cols[0], g.cols[1]);
@@ -136,7 +136,7 @@ export function generateChunk(seed, cx, cy, terrain, chunkSize) {
           });
         }
       }
-      // Clôture : rangée du fond, puis rangée de devant avec une entrée au milieu.
+      // Fence: back row, then front row with a gate in the middle.
       const fx0 = gx - fm;
       const segments = Math.ceil((w + 2 * fm) / g.fenceSegment);
       const gateStart = Math.floor((segments - g.gateWidth) / 2);
@@ -145,7 +145,7 @@ export function generateChunk(seed, cx, cy, terrain, chunkSize) {
         for (let i = 0; i < segments; i++) {
           const isGate = rowIndex === 1 && i >= gateStart && i < gateStart + g.gateWidth;
           if (isGate) continue;
-          // Juste avant l'entrée, un poteau seul : pas de traverse au-dessus du passage.
+          // Right before the gate, a lone post: no rail across the opening.
           const nextIsGate = rowIndex === 1 && i + 1 === gateStart;
           props.push({ kind: nextIsGate ? 'fencePost' : 'fence', x: fx0 + i * g.fenceSegment, y: fy });
         }
@@ -154,7 +154,7 @@ export function generateChunk(seed, cx, cy, terrain, chunkSize) {
     }
   }
 
-  // Éléments isolés
+  // Scattered props
   const s = terrain.scattered;
   const count = rng.int(s.count[0], s.count[1]);
   for (let i = 0; i < count; i++) {
@@ -167,7 +167,7 @@ export function generateChunk(seed, cx, cy, terrain, chunkSize) {
     }
   }
 
-  // Petits détails du sol
+  // Small ground details
   const dm = terrain.detailMargin;
   for (const [kind, average] of Object.entries(terrain.details)) {
     const n = Math.floor(average) + (rng.chance(average % 1) ? 1 : 0);

@@ -1,4 +1,4 @@
-// Tous les textes affichés par le jeu.
+// Every piece of text shown to the player (in French).
 
 export const TEXTS = {
   title: 'Minuit Écarlate',

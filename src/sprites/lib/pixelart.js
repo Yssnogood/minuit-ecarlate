@@ -1,15 +1,15 @@
-// Outils de pixel art en code, sans DOM : on décrit un sprite par des grilles de
-// caractères (une lettre = une couleur de la palette, '.' = transparent),
-// on les superpose, on ajoute un contour automatique, puis on produit des pixels RGBA.
+// Pixel art in code, without the DOM: a sprite is described by character grids
+// (one letter = one palette colour, '.' = transparent), stacked in layers,
+// given an automatic outline, then turned into RGBA pixels.
 
 const TRANSPARENT = '.';
 
 /**
- * Superpose des calques dans une grille w × h.
+ * Stacks layers into a w × h grid.
  * @param {number} width
  * @param {number} height
- * @param {Array<{rows: string[], x?: number, y?: number}>} parts dans l'ordre d'empilement
- * @returns {string[][]} grille [y][x] de caractères
+ * @param {Array<{rows: string[], x?: number, y?: number}>} parts in stacking order
+ * @returns {string[][]} [y][x] grid of characters
  */
 export function compose(width, height, parts) {
   const grid = Array.from({ length: height }, () => new Array(width).fill(TRANSPARENT));
@@ -30,7 +30,7 @@ export function compose(width, height, parts) {
   return grid;
 }
 
-/** '#rgb', '#rrggbb' ou '#rrggbbaa' → [r, g, b, a] */
+/** '#rgb', '#rrggbb' or '#rrggbbaa' → [r, g, b, a] */
 export function parseColor(hex) {
   let h = hex.replace('#', '');
   if (h.length === 3) h = h.split('').map((c) => c + c).join('');
@@ -41,7 +41,7 @@ export function parseColor(hex) {
   return [r, g, b, a];
 }
 
-// Voisins examinés pour le contour : bas, haut, gauche, droite.
+// Neighbours checked for the outline: below, above, left, right.
 const NEIGHBOURS = [
   [0, 1],
   [0, -1],
@@ -50,15 +50,15 @@ const NEIGHBOURS = [
 ];
 
 /**
- * Transforme une grille en image RGBA, avec contour automatique.
+ * Turns a grid into an RGBA image, with an automatic outline.
  *
- * Modes de contour :
- * - 'none'     : aucun contour
- * - 'uniform'  : une seule couleur (outline.color)
- * - 'colored'  : couleur selon la zone touchée (outline.colors[clé]), sinon outline.color
- * - 'selout'   : comme 'colored', mais les bords du haut (éclairés) prennent outline.light[clé]
+ * Outline modes:
+ * - 'none'     no outline
+ * - 'uniform'  a single colour (outline.color)
+ * - 'colored'  colour depends on the touched area (outline.colors[key]), else outline.color
+ * - 'selout'   like 'colored', but top (lit) edges use outline.light[key]
  *
- * Les clés listées dans outline.ignore (halos, lueurs) ne reçoivent pas de contour.
+ * Keys listed in outline.ignore (halos, glows) get no outline.
  *
  * @returns {{width: number, height: number, data: Uint8ClampedArray}}
  */
@@ -91,13 +91,13 @@ export function rasterize(grid, palette, outline = { mode: 'none' }) {
       const ch = grid[y][x];
       if (ch !== TRANSPARENT && !(ignore.has(ch) && outline.mode !== 'none' && touchesSolid(x, y))) {
         const hex = palette[ch];
-        if (hex === undefined) throw new Error(`Couleur inconnue « ${ch} » en (${x}, ${y})`);
+        if (hex === undefined) throw new Error(`Unknown colour "${ch}" at (${x}, ${y})`);
         put(x, y, hex);
         continue;
       }
       if (outline.mode === 'none') continue;
 
-      // Pixel vide (ou halo collé au sprite) : contour s'il touche une zone pleine.
+      // Empty pixel (or halo touching the sprite): outline if it touches a solid area.
       for (const [dx, dy] of NEIGHBOURS) {
         const key = solid(x + dx, y + dy);
         if (!key) continue;
@@ -120,7 +120,7 @@ export function rasterize(grid, palette, outline = { mode: 'none' }) {
   }
 }
 
-/** Copie miroir horizontale d'une image RGBA. */
+/** Horizontally mirrored copy of an RGBA image. */
 export function flipHorizontal(image) {
   const { width, height, data } = image;
   const out = new Uint8ClampedArray(data.length);
@@ -137,13 +137,13 @@ export function flipHorizontal(image) {
   return { width, height, data: out };
 }
 
-/** Raccourci : une seule grille, un contour, une image. */
+/** Shortcut: one grid, one outline, one image. */
 export function sprite(rows, palette, outline) {
   const width = Math.max(...rows.map((r) => r.length));
   return rasterize(compose(width, rows.length, [{ rows }]), palette, outline);
 }
 
-/** Variante avec une marge transparente de 1 px pour laisser la place au contour. */
+/** Same, with a 1 px transparent margin to make room for the outline. */
 export function outlinedSprite(rows, palette, outline) {
   const width = Math.max(...rows.map((r) => r.length)) + 2;
   return rasterize(compose(width, rows.length + 2, [{ rows, x: 1, y: 1 }]), palette, outline);

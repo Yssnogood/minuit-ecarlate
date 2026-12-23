@@ -17,13 +17,13 @@ test('compose stacks layers in order and ignores transparent pixels', () => {
 test('uniform outline surrounds the shape on 4 sides only', () => {
   const image = rasterize(compose(3, 3, [{ rows: ['', '.a.'] }]), { a: '#ffffff' }, { mode: 'uniform', color: '#000000' });
   const alpha = (x, y) => image.data[(y * 3 + x) * 4 + 3];
-  assert.equal(alpha(1, 0), 255); // dessus
-  assert.equal(alpha(0, 1), 255); // gauche
-  assert.equal(alpha(0, 0), 0); // coin : pas de contour en diagonale
+  assert.equal(alpha(1, 0), 255); // above
+  assert.equal(alpha(0, 1), 255); // left
+  assert.equal(alpha(0, 0), 0); // corner: no diagonal outline
 });
 
 test('unknown palette keys are reported', () => {
-  assert.throws(() => rasterize([['z']], {}, { mode: 'none' }), /inconnue/);
+  assert.throws(() => rasterize([['z']], {}, { mode: 'none' }), /Unknown colour/);
 });
 
 test('flipHorizontal mirrors pixels', () => {
@@ -50,8 +50,8 @@ test('Lys: three styles, 2 idle frames and 4 walk frames, all 32×32', () => {
 test('Lys: frames of an animation actually differ', () => {
   for (const id of LYS_STYLE_IDS) {
     const { idle, walk } = buildLys(id).animations;
-    assert.notDeepEqual(idle[0].data, idle[1].data, `${id} repos`);
-    assert.notDeepEqual(walk[0].data, walk[1].data, `${id} marche`);
+    assert.notDeepEqual(idle[0].data, idle[1].data, `${id} idle`);
+    assert.notDeepEqual(walk[0].data, walk[1].data, `${id} walk`);
   }
 });
 
@@ -63,7 +63,7 @@ test('Lys: the anchor sits right under the feet', () => {
     for (let y = 0; y < 32; y++) {
       for (let x = 0; x < 32; x++) if (frame.data[(y * 32 + x) * 4 + 3] > 0) bottom = y;
     }
-    // Dernière ligne opaque = contour sous les bottines, sur la ligne d'ancrage.
+    // Last opaque row = outline under the boots, on the anchor row.
     assert.equal(bottom, lys.anchor.y, id);
   }
 });

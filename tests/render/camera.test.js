@@ -25,13 +25,13 @@ test('player screen position is stable while walking at constant speed', () => {
     player.prevX = player.x;
     player.x += speed / 60;
     updateCamera(camera, player.x, player.y, FEEL.camera.followRate, 1 / 60);
-    if (i < 240) continue; // la caméra a eu le temps de prendre son rythme
+    if (i < 240) continue; // let the camera settle into its pace
     for (const alpha of [0, 0.3, 0.7]) {
       const o = cameraOrigin(camera, player, alpha, 480, 270);
       screenXs.add(o.playerX - o.x);
     }
   }
-  assert.equal(screenXs.size, 1, `positions à l'écran : ${[...screenXs]}`);
+  assert.equal(screenXs.size, 1, `screen positions: ${[...screenXs]}`);
 });
 
 test('origin is in whole pixels', () => {
@@ -47,7 +47,7 @@ test('viewport: integer zoom, about 270 px on the short side', () => {
     [3840, 2160, 8, 480, 270],
     [1366, 768, 3, 456, 256],
     [2560, 1440, 5, 512, 288],
-    [1170, 2532, 4, 293, 633], // téléphone en portrait
+    [1170, 2532, 4, 293, 633], // phone in portrait
     [800, 600, 2, 400, 300],
   ];
   for (const [w, h, zoom, vw, vh] of cases) {

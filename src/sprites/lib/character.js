@@ -1,15 +1,15 @@
-// Assemble les images d'animation d'un perso à partir de calques.
+// Builds a character's animation frames from layers.
 //
-// Un perso est décrit par :
-// - size        : taille du sprite (carré)
-// - palette     : clé → couleur
-// - outline     : options de contour (voir pixelart.rasterize)
-// - layers      : calques empilés dans l'ordre ; `bob: true` = suit le rebond du corps,
-//                 `feet: true` = remplacé par les pieds de l'image en cours
-// - feet        : jeux de pieds nommés
-// - animations  : pour chaque animation, liste d'images { bob, feet }
-// - anchor      : point du sprite posé sur la position du perso (sous les pieds)
-// - light       : point d'où part la lumière du perso (facultatif)
+// A character is described by:
+// - size        sprite size (square)
+// - palette     key → colour
+// - outline     outline options (see pixelart.rasterize)
+// - layers      layers stacked in order; `bob: true` follows the body bounce,
+//               `feet: true` is replaced by the current frame's feet
+// - feet        named sets of feet
+// - animations  for each animation, a list of frames { bob, feet }
+// - anchor      sprite point placed on the character's position (under the feet)
+// - light       point the character's light comes from (optional)
 
 import { compose, rasterize } from './pixelart.js';
 
@@ -21,7 +21,7 @@ export function buildCharacter(spec) {
       for (const layer of spec.layers) {
         if (layer.feet) {
           const feet = spec.feet[frame.feet];
-          if (!feet) throw new Error(`Pieds inconnus « ${frame.feet} »`);
+          if (!feet) throw new Error(`Unknown feet "${frame.feet}"`);
           parts.push({ rows: feet.rows, x: feet.x, y: feet.y });
           continue;
         }
@@ -41,7 +41,7 @@ export function buildCharacter(spec) {
   };
 }
 
-/** Image à afficher selon l'état du perso. */
+/** Frame to display for a given animation time. */
 export function frameIndex(animation, time, fps) {
   const n = Math.floor(time * fps) % animation.length;
   return n < 0 ? n + animation.length : n;

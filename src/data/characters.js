@@ -1,4 +1,4 @@
-// Personnages jouables. Voir GAME_DESIGN.md §3.
+// Playable characters. See GAME_DESIGN.md §3.
 
 export const CHARACTERS = {
   lys: {
@@ -8,7 +8,7 @@ export const CHARACTERS = {
     critChance: 0.05,
     startWeapon: 'lightOrbs',
     trait: { type: 'healOnGems', gems: 12, heal: 1 },
-    hitbox: { radius: 6, offsetY: -6 }, // cercle autour des pieds, en px
+    hitbox: { radius: 6, offsetY: -6 }, // circle around the feet, in px
     sprite: 'lys',
   },
 };

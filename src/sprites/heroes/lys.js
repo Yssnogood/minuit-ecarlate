@@ -1,20 +1,20 @@
-// Lys, apprentie prêtresse : cheveux blonds pâles, robe blanche et or,
-// bâton trop grand pour elle. Trois styles à comparer dans sprites.html.
+// Lys, apprentice priestess: pale blond hair, white and gold robe, a staff too
+// tall for her. Three styles to compare in sprites.html.
 //
-// Légende des grilles :
-//   a b c d  cheveux (clair, moyen, ombre, reflet)
-//   s t r z  peau, ombre de peau, joues, bouche
-//   e f l    yeux (cils, iris, reflet)
-//   w x y W  robe (blanc, ombre, ombre profonde, reflet)
-//   g h i    or (moyen, ombre, clair)
-//   m n      bois du bâton
-//   q o      orbe (halo, cœur)
-//   u v      bottines
-//   G F      lueur douce (style B)
+// Grid legend:
+//   a b c d  hair (light, mid, shadow, highlight)
+//   s t r z  skin, skin shadow, cheeks, mouth
+//   e f l    eyes (lashes, iris, shine)
+//   w x y W  robe (white, shade, deep shade, highlight)
+//   g h i    gold (mid, shadow, light)
+//   m n      staff wood
+//   q o      orb (halo, core)
+//   u v      boots
+//   G F      soft glow (style B)
 
 import { buildCharacter } from '../lib/character.js';
 
-// ─── Formes communes aux styles A et B ───────────────────────────────────────
+// ─── Shapes shared by styles A and B ────────────────────────────────────────
 
 const HEAD = {
   x: 7,
@@ -108,7 +108,7 @@ const ANIMATIONS = {
   ],
 };
 
-// ─── Style A : chibi net, contour sombre coloré ──────────────────────────────
+// ─── Style A: crisp chibi, dark coloured outline ────────────────────────────
 
 const PALETTE_A = {
   a: '#f3dfa0', b: '#d9b56a', c: '#a07a3e', d: '#fff8dc',
@@ -155,7 +155,7 @@ const STYLE_A = {
   animations: ANIMATIONS,
 };
 
-// ─── Style B : doux et lumineux, contour sélectif, halo doré ─────────────────
+// ─── Style B: soft and glowing, selective outline, golden halo ──────────────
 
 const PALETTE_B = {
   a: '#fff1c8', b: '#f0d494', c: '#c9a46a', d: '#ffffff',
@@ -186,7 +186,7 @@ const GLOW = {
   ],
 };
 
-// Reflets supplémentaires, côté bâton (la lumière vient de l'orbe).
+// Extra highlights on the staff side (the light comes from the orb).
 const HIGHLIGHTS_B = {
   x: 8,
   y: 18,
@@ -238,7 +238,7 @@ const STYLE_B = {
   animations: ANIMATIONS,
 };
 
-// ─── Style C : rétro compact, palette réduite, contour uniforme ──────────────
+// ─── Style C: compact retro, reduced palette, uniform outline ───────────────
 
 const PALETTE_C = {
   a: '#f6e7a8', b: '#c9a55a',
@@ -326,7 +326,7 @@ export const DEFAULT_LYS_STYLE = 'A';
 
 const cache = new Map();
 
-/** Images d'animation de Lys pour un style donné (A, B ou C). */
+/** Lys's animation frames for a given style (A, B or C). */
 export function buildLys(styleId = DEFAULT_LYS_STYLE) {
   const id = LYS_STYLES[styleId] ? styleId : DEFAULT_LYS_STYLE;
   if (!cache.has(id)) cache.set(id, buildCharacter(LYS_STYLES[id]));

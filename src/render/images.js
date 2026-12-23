@@ -1,4 +1,4 @@
-// Conversion des images RGBA (produites par sprites/) en canvas dessinables.
+// Turns RGBA images (produced by sprites/) into drawable canvases.
 
 import { flipHorizontal } from '../sprites/lib/pixelart.js';
 
@@ -9,7 +9,7 @@ export function createCanvas(width, height) {
   return canvas;
 }
 
-/** Contexte 2D sans lissage, pour garder les pixels nets. */
+/** 2D context without smoothing, to keep pixels crisp. */
 export function context2d(canvas, options) {
   const ctx = canvas.getContext('2d', options);
   ctx.imageSmoothingEnabled = false;
@@ -19,7 +19,7 @@ export function context2d(canvas, options) {
 const canvasCache = new WeakMap();
 const flippedCache = new WeakMap();
 
-/** Canvas d'une image RGBA, mis en cache. */
+/** Canvas of an RGBA image, cached. */
 export function toCanvas(image) {
   let canvas = canvasCache.get(image);
   if (!canvas) {
@@ -31,7 +31,7 @@ export function toCanvas(image) {
   return canvas;
 }
 
-/** Canvas de l'image retournée horizontalement, mis en cache. */
+/** Canvas of the horizontally mirrored image, cached. */
 export function toFlippedCanvas(image) {
   let canvas = flippedCache.get(image);
   if (!canvas) {

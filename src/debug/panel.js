@@ -1,5 +1,5 @@
-// Panneau du mode debug (?debug=1). Les commandes appellent des actions fournies
-// par main.js : ce module ne touche jamais directement à l'état du jeu.
+// Debug panel UI (?debug=1). Controls call actions provided by debug.js:
+// this module never touches game state directly.
 
 const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
@@ -48,7 +48,7 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
   `;
   root.appendChild(panel);
 
-  // Un tap sur l'en-tête replie le panneau (pas de touche ² sur mobile).
+  // Tapping the header collapses the panel (no ² key on mobile).
   panel.querySelector('header').addEventListener('click', () => panel.classList.toggle('collapsed'));
 
   const fpsLabel = panel.querySelector('.fps');
@@ -81,7 +81,7 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {
     actions.jumpToMinute(Number(minuteInput.value) || 0);
   });
-  // Les champs ne doivent pas garder le focus clavier, sinon ZQSD tape dedans.
+  // Fields must not keep keyboard focus, or WASD would type into them.
   for (const el of panel.querySelectorAll('select, input[type="checkbox"], button')) {
     el.addEventListener('change', () => el.blur());
     el.addEventListener('click', () => el.type !== 'number' && el.blur());
@@ -102,7 +102,7 @@ export function createDebugPanel(root, { texts, styleNames, timeScales, speedMul
       panel.hidden = !panel.hidden;
     },
 
-    /** À appeler à chaque image avec le temps réel écoulé et les infos à afficher. */
+    /** Call every frame with the real elapsed time and the values to display. */
     update(frameTime, info) {
       frames++;
       elapsed += frameTime;

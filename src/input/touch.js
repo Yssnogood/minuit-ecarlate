@@ -1,10 +1,10 @@
-// Joystick virtuel flottant : il apparaît là où le doigt se pose et suit le
-// doigt s'il s'éloigne trop, pour qu'on n'ait jamais à revenir au centre.
+// Floating virtual joystick: it appears where the finger lands and follows it
+// when it drifts too far, so the player never has to come back to the centre.
 
 import { analogDirection } from '../core/direction.js';
 
 /**
- * @param {HTMLElement} element zone sensible (toute la scène)
+ * @param {HTMLElement} element touch-sensitive area (the whole stage)
  * @param {{radius: number, deadZone: number, allowMouse: boolean}} options
  */
 export function createJoystick(element, { radius, deadZone, allowMouse }) {
@@ -16,7 +16,7 @@ export function createJoystick(element, { radius, deadZone, allowMouse }) {
     knobX: 0,
     knobY: 0,
     radius,
-    used: false, // le joueur a déjà utilisé le tactile
+    used: false, // the player has used touch at least once
   };
   const listeners = [];
 
@@ -29,7 +29,7 @@ export function createJoystick(element, { radius, deadZone, allowMouse }) {
   element.addEventListener('pointerdown', (event) => {
     if (state.active) return;
     if (event.pointerType === 'mouse' && !allowMouse) return;
-    // Les boutons et zones marquées data-no-joystick gardent leurs propres gestes.
+    // Buttons and areas marked data-no-joystick keep their own gestures.
     if (event.target.closest('button, input, select, a, [data-no-joystick]')) return;
     event.preventDefault();
     element.setPointerCapture?.(event.pointerId);
@@ -50,7 +50,7 @@ export function createJoystick(element, { radius, deadZone, allowMouse }) {
     let dy = event.clientY - state.originY;
     const distance = Math.hypot(dx, dy);
     if (distance > radius) {
-      // Le socle suit le doigt.
+      // The base follows the finger.
       const excess = distance - radius;
       state.originX += (dx / distance) * excess;
       state.originY += (dy / distance) * excess;
@@ -68,7 +68,7 @@ export function createJoystick(element, { radius, deadZone, allowMouse }) {
   return {
     state,
 
-    /** Direction analogique, ou (0, 0) si le joystick est relâché. */
+    /** Analog direction, or (0, 0) when the joystick is released. */
     direction(out) {
       if (!state.active) {
         out.x = 0;
@@ -83,7 +83,7 @@ export function createJoystick(element, { radius, deadZone, allowMouse }) {
       );
     },
 
-    /** Appelé au premier contact tactile de chaque geste. */
+    /** Called on the first touch of every gesture. */
     onTouch(listener) {
       listeners.push(listener);
     },

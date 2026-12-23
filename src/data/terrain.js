@@ -1,10 +1,10 @@
-// Génération de la plaine. Les quantités sont des moyennes par morceau de 256 × 256 px.
+// Plain generation. Counts are averages per 256 × 256 px chunk.
 
 export const TERRAIN = {
   ground: {
     colors: ['#16302f', '#24494a', '#2c5552'],
-    largeScale: 110, // px entre deux points du bruit large (grandes plaques)
-    smallScale: 23, // px entre deux points du bruit fin (texture)
+    largeScale: 110, // px between two points of the coarse noise (large patches)
+    smallScale: 23, // px between two points of the fine noise (texture)
     largeWeight: 0.75,
     thresholds: [0.52, 0.8],
     dither: 0.07,
@@ -46,11 +46,11 @@ export const TERRAIN = {
     ],
     fenceSegment: 16,
     fenceMargin: 14,
-    gateWidth: 2, // segments retirés au milieu de la clôture de devant
+    gateWidth: 2, // segments removed in the middle of the front fence
   },
 
-  minSpacing: 22, // px entre deux grands éléments
-  edgeMargin: 24, // px laissés libres au bord de chaque morceau
+  minSpacing: 22, // px between two large props
+  edgeMargin: 24, // px left empty along each chunk's border
   detailMargin: 6,
-  spawnClearRadius: 64, // aucun grand élément autour du point de départ
+  spawnClearRadius: 64, // no large prop around the starting point
 };

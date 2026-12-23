@@ -14,7 +14,7 @@ function run(frameTimes, timeScale = 1) {
 
 test('one second of real time is 60 ticks, whatever the refresh rate', () => {
   for (const hz of [30, 60, 75, 120, 144, 240]) {
-    // +1 µs par image pour ne pas tomber pile sur une frontière de pas.
+    // +1 µs per frame so we never land exactly on a step boundary.
     const { ticks } = run(new Array(hz).fill(1 / hz + 1e-6));
     assert.equal(ticks, 60, `${hz} Hz`);
   }
@@ -30,7 +30,7 @@ test('alpha is always in [0, 1)', () => {
 
 test('a long freeze does not trigger a catch-up storm', () => {
   const { ticks } = run([5]);
-  assert.equal(ticks, 6); // 0.1 s au plus = 6 pas
+  assert.equal(ticks, 6); // at most 0.1 s = 6 steps
 });
 
 test('negative frame times are ignored', () => {

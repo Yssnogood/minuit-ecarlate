@@ -22,8 +22,8 @@ test('every element stays inside its chunk and uses a known sprite', () => {
       const chunk = generateChunk(123, cx, cy, TERRAIN, SIZE);
       for (const p of chunk.props) {
         assert.ok(PROPS[p.kind], p.kind);
-        assert.ok(p.x >= cx * SIZE && p.x < (cx + 1) * SIZE, `x ${p.x} hors du morceau ${cx}`);
-        assert.ok(p.y >= cy * SIZE && p.y < (cy + 1) * SIZE, `y ${p.y} hors du morceau ${cy}`);
+        assert.ok(p.x >= cx * SIZE && p.x < (cx + 1) * SIZE, `x ${p.x} outside chunk ${cx}`);
+        assert.ok(p.y >= cy * SIZE && p.y < (cy + 1) * SIZE, `y ${p.y} outside chunk ${cy}`);
       }
       for (const d of chunk.details) assert.ok(DETAILS[d.kind], d.kind);
     }
@@ -34,7 +34,7 @@ test('the starting area is clear of large props', () => {
   for (let seed = 0; seed < 40; seed++) {
     for (const [cx, cy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) {
       for (const p of generateChunk(seed, cx, cy, TERRAIN, SIZE).props) {
-        assert.ok(Math.hypot(p.x, p.y) >= TERRAIN.spawnClearRadius - 30, `${p.kind} en ${p.x},${p.y}`);
+        assert.ok(Math.hypot(p.x, p.y) >= TERRAIN.spawnClearRadius - 30, `${p.kind} at ${p.x},${p.y}`);
       }
     }
   }

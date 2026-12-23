@@ -1,5 +1,5 @@
-// Sauvegarde locale versionnée. Un localStorage plein, désactivé (navigation
-// privée) ou corrompu ne doit jamais empêcher le jeu de démarrer.
+// Versioned local save. A full, disabled (private browsing) or corrupted
+// localStorage must never prevent the game from starting.
 
 const DEFAULT_SETTINGS = {
   lysStyle: 'A',

@@ -1,5 +1,5 @@
-// Éléments du décor de la plaine. Les grands éléments (tombes, arbres, clôtures)
-// sont triés en profondeur avec les persos ; les petits sont peints dans le sol.
+// Decor of the plain. Large props (graves, trees, fences) are depth-sorted with
+// the characters; small details are painted into the ground.
 
 import { outlinedSprite, sprite } from '../lib/pixelart.js';
 
@@ -107,7 +107,7 @@ const FENCE_SEGMENT = [
 
 const FENCE_POST = ['.L.', 'LFK', 'LFK', 'LFK', 'LFK', 'LFK', 'LFK', 'LFK', 'LFK', 'KKK'];
 
-// Petits détails peints dans le sol (sans contour)
+// Small details painted into the ground (no outline)
 const GRASS = { G: '#3b6b5e', H: '#2f5a52', B: '#4a5a8c', P: '#8fa8d8', Y: '#fff3c4', S: '#6c6782', W: '#cfc8d8', D: '#8a8499' };
 
 const TUFT_A = ['.G.G.', 'GHGHG'];
@@ -119,8 +119,8 @@ const PEBBLES = ['.S..', 'SD.S'];
 const SKULL = ['.WW.', 'WDDW', '.WW.'];
 
 /**
- * Description de chaque élément : image et point d'ancrage (au sol, en bas au centre).
- * `solid: false` partout pour l'instant : le décor ne bloque pas.
+ * Each prop: image and anchor (on the ground, bottom centre by default).
+ * Decor does not block movement yet.
  */
 export const PROPS = {
   tomb: { image: outlinedSprite(TOMB, STONE, OUTLINE) },
@@ -142,13 +142,13 @@ export const DETAILS = {
   skull: sprite(SKULL, GRASS),
 };
 
-/** Ombre au sol des persos, en ellipse pixelisée. */
+/** Ground shadow under characters, a pixelated ellipse. */
 export const SHADOW = sprite(
   ['...SSSSSS...', '.SSSSSSSSSS.', 'SSSSSSSSSSSS', '.SSSSSSSSSS.', '...SSSSSS...'],
   { S: '#0d0b1f73' },
 );
 
-/** Pour l'export de contrôle : une rangée par famille. */
+/** For visual checks: one row per family. */
 export function PROP_SPRITES_FOR_SHEET() {
   return [Object.values(PROPS).map((p) => p.image), [...Object.values(DETAILS), SHADOW]];
 }

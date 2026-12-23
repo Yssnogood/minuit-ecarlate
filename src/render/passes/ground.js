@@ -1,12 +1,12 @@
-// Dessin de la plaine : le sol de chaque morceau est peint une fois dans un canvas
-// gardé en cache, les grands éléments sont renvoyés pour être triés avec les persos.
+// Ground pass: each chunk's ground is painted once into a cached canvas; large
+// props are handed to the entity pass to be depth-sorted with the characters.
 
 import { chunkIndex, fillGroundTones, generateChunk } from '../../game/world/terrain.js';
 import { parseColor } from '../../sprites/lib/pixelart.js';
 import { DETAILS, PROPS } from '../../sprites/world/props.js';
 import { context2d, createCanvas, toCanvas } from '../images.js';
 
-// Marge pour les éléments hauts dont la base est hors de la vue (arbres).
+// Margin for tall props whose base is outside the view (trees).
 const PROP_MARGIN_X = 24;
 const PROP_MARGIN_BOTTOM = 48;
 
@@ -20,7 +20,7 @@ export function createGroundPass({ seed, terrain, chunkSize, cacheSize }) {
     const key = `${cx},${cy}`;
     let chunk = chunks.get(key);
     if (chunk) {
-      // Réinsertion : la Map garde l'ordre d'usage, le plus ancien sort en premier.
+      // Re-insert: the Map keeps usage order, so the oldest entry is evicted first.
       chunks.delete(key);
       chunks.set(key, chunk);
     } else {
@@ -58,7 +58,7 @@ export function createGroundPass({ seed, terrain, chunkSize, cacheSize }) {
   }
 
   return {
-    /** Peint le sol visible. view = { x, y, width, height } en pixels du monde. */
+    /** Paints the visible ground. view = { x, y, width, height } in world pixels. */
     drawGround(ctx, view) {
       const cx0 = chunkIndex(view.x, chunkSize);
       const cy0 = chunkIndex(view.y, chunkSize);
@@ -72,7 +72,7 @@ export function createGroundPass({ seed, terrain, chunkSize, cacheSize }) {
       }
     },
 
-    /** Grands éléments visibles, à trier avec les persos. Le tableau est réutilisé. */
+    /** Visible large props, to sort with the characters. The array is reused. */
     collectProps(view) {
       visibleProps.length = 0;
       const left = view.x - PROP_MARGIN_X;
@@ -93,7 +93,7 @@ export function createGroundPass({ seed, terrain, chunkSize, cacheSize }) {
       return visibleProps;
     },
 
-    /** Dessine un grand élément du décor (ancré en bas). */
+    /** Draws one large prop (anchored at its bottom). */
     drawProp(ctx, prop, originX, originY) {
       const def = PROPS[prop.kind];
       const img = toCanvas(def.image);
