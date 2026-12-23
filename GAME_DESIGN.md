@@ -43,6 +43,10 @@ L'horloge du HUD va de minuit à 6 h. 10 minutes réelles = une nuit complète.
 - **Kaen :** oreilles et queue de renard rousses, foulard bleu, katana
 - **Mira :** cheveux violets, énorme chapeau qui lui tombe sur les yeux, cape verte
 
+- Les trois persos partagent la même base chibi (tête, pieds, rythme de marche), dans le style « chibi net » retenu au jalon 6.
+- Le bonus de zone de Mira s'applique à toutes les zones d'effet : explosion de la Boule de feu, flaques d'Eau bénite, portée de la Lame du renard, rayon et taille des Orbes.
+- Les trois persos sont jouables dès le départ (les persos à débloquer arriveront en V3).
+
 ## 4. Pouvoirs
 
 Chaque pouvoir est une donnée composée de trois parties :
@@ -208,11 +212,25 @@ Sous 50 % de PV, elle enchaîne plus vite et invoque des chauves-souris.
 - Tremblement d'écran réservé aux explosions, aux élites et au boss
 - Très court arrêt sur image (0,12 s) à la mort d'un élite, plus long (0,4 s) à celle de la Comtesse. Pas sur les critiques : avec 5 % de critiques et des dizaines de coups par seconde, le jeu saccaderait sans arrêt.
 - Le perso joué est toujours dessiné devant les ennemis, pour qu'un élite ou une foule ne le cache jamais.
-- Options : volume, tremblement désactivable, chiffres de dégâts désactivables
+- Options : volume de la musique, volume des effets, tremblement désactivable, chiffres de dégâts désactivables. Accessibles depuis l'écran titre et la pause, appliquées et sauvegardées tout de suite.
+
+### Son
+
+Tout est généré en code avec Web Audio : aucun fichier, aucune question de droits.
+
+- **Bruitages :** coups, critiques, morts, coups de lame et tirs, explosions, éclairs, flaques, gemmes, niveaux, coffres, glas de la Lune de sang, apparition et attaques de la Comtesse, lever du soleil, menus. Un même son ne se répète pas plus vite qu'un certain intervalle, et 24 sons au plus jouent en même temps.
+- **Musique :** cinq thèmes originaux en la mineur. Titre (orgue lent), nuit, Lune de sang (plus rapide, avec percussions), Comtesse, et l'aube, seul thème en majeur, joué une fois à la victoire. La musique se règle sur l'état de la nuit, en fondu.
 
 ## 8. Écrans
 
 Titre → choix du perso → partie → choix d'amélioration → pause → fin de partie (temps, niveau, ennemis tués, dégâts par arme) → rejouer en un clic.
+
+- **Titre :** le nom du jeu au-dessus du château de la Comtesse, l'objectif en une phrase (« Tiens de minuit jusqu'à l'aube »), la boucle en quatre étapes (bouge et esquive, tes armes frappent seules, ramasse les gemmes, tiens jusqu'à 6 h), Jouer et Options.
+- **Choix du perso :** une fiche par perso avec son portrait animé, ses PV et sa vitesse en barres, son arme de départ, sa particularité et son record. Le dernier perso joué est présélectionné. Sur téléphone, les fiches se réduisent et le détail du perso choisi s'affiche dessous.
+- **Pause :** Reprendre, Options, Quitter la partie (retour au titre).
+- **Fin de partie :** Rejouer (même perso) ou Changer de perso, et « Nouveau record ! » si c'en est un.
+- **Record par perso :** l'heure la plus tardive atteinte ; une fois l'aube atteinte, le temps le plus court pour vaincre la Comtesse. Sauvegardé dans le navigateur.
+- **Aide :** chaque partie s'ouvre sur un bandeau « Minuit · Tiens jusqu'à l'aube ». À la toute première partie, trois conseils se succèdent en bas de l'écran : comment bouger, « tes armes frappent toutes seules », puis « ramasse les gemmes bleues » (sauté si on a déjà monté de niveau).
 
 **Victoire :** même écran que la défaite, dans des tons d'aube, titré « L'aube s'est levée », avec en plus le temps mis à vaincre la Comtesse.
 
@@ -260,4 +278,3 @@ Kaen et Mira, choix du perso, écran titre, sons, effets, options, meilleur temp
 ## 11. Décisions à prendre
 
 - Titre définitif
-- Musique : générée en code, ou morceau libre de droits
