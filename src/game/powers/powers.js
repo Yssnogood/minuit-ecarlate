@@ -35,7 +35,7 @@ export function resolveStats(def, level) {
 export function addPower(game, def, level = 1) {
   const shape = SHAPES[def.shape];
   if (!shape) throw new Error(`Unknown power shape "${def.shape}"`);
-  if (game.powers.length >= game.rules.progression.maxWeapons) throw new Error('Too many weapons');
+  if (game.powers.length >= (game.maxWeapons ?? game.rules.progression.maxWeapons)) throw new Error('Too many weapons');
   const power = {
     def,
     // Elements of this power: a copy, so a shrine can add one during a run.

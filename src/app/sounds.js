@@ -36,6 +36,16 @@ const SAME_NAME = new Set([
   'mimicWake',
   'spectreStrike',
   'clang',
+  // Vorgath
+  'vorgathSpawn',
+  'vorgathHowl',
+  'vorgathLeap',
+  'vorgathQuake',
+  'vorgathChains',
+  'vorgathWarn',
+  'vorgathLeave',
+  'vorgathVanish',
+  'vorgathDefeated',
 ]);
 
 /** @param {object} audio src/audio/audio.js */
@@ -77,6 +87,7 @@ function musicFor(game) {
   if (game.won || game.ending?.phase === 'sunrise' || game.ending?.phase === 'morning') return 'dawn';
   if (game.ending || !game.player.alive) return null;
   if (game.boss && !game.boss.dead) return 'boss';
+  if (game.vorgath && !game.vorgath.dead) return 'vorgath';
   const phase = game.night.phase;
   if (phase === 'active' || phase === 'warning') return 'bloodMoon';
   return 'night';

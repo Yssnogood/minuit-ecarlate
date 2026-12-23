@@ -149,7 +149,9 @@ export function updateSpawner(game, dt) {
 
   if (!night.spawning) return; // respite after the Blood Moon
 
-  const target = Math.min(cap, Math.round(waveTarget(rules.waves, minutes, rules.waveRamp) * night.targetMultiplier));
+  // Vorgath thins the horde while he hunts, so he can be seen and fought.
+  const beast = game.vorgath ? game.vorgath.def.crowdFactor : 1;
+  const target = Math.min(cap, Math.round(waveTarget(rules.waves, minutes, rules.waveRamp) * night.targetMultiplier * beast));
   game.spawnBudget = Math.min(game.spawnBudget + rules.combat.spawn.maxPerSecond * dt, rules.combat.spawn.maxPerSecond);
   while (game.enemies.size < target && game.spawnBudget >= 1) {
     const id = pickWeighted(game, wave.enemies, minutes);

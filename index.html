@@ -217,6 +217,15 @@
       transition: width 0.15s linear;
     }
     #bossbar.enraged .fill { background: linear-gradient(180deg, #ffd166, #ff2e4c); }
+    #bossbar .timer {
+      margin: 4px 0 0;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: #c9c2e0;
+    }
+    #bossbar .timer:empty { display: none; }
+    #bossbar.urgent .timer { color: #ffd166; animation: bossbar-blink 0.5s steps(1) infinite; }
+    @keyframes bossbar-blink { 50% { opacity: 0.25; } }
 
     .button {
       padding: 12px 34px;
@@ -463,7 +472,7 @@
     <canvas id="screen" aria-label="Minuit Écarlate"></canvas>
     <div id="hint" role="status"></div>
     <div id="banner" role="status" aria-live="polite"><p class="title"></p><p class="subtitle"></p></div>
-    <div id="bossbar" aria-hidden="true"><p class="name"></p><div class="track"><div class="fill"></div></div></div>
+    <div id="bossbar" aria-hidden="true"><p class="name"></p><div class="track"><div class="fill"></div></div><p class="timer"></p></div>
     <button id="pause-button" type="button" hidden></button>
     <section id="title" class="screen" hidden data-no-joystick>
       <div class="card">

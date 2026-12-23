@@ -13,6 +13,7 @@ export function createProgress(curve, rerolls) {
     xp: 0, // towards the next level
     next: xpToNext(curve, 1),
     pending: 0, // level-ups waiting for the player to choose
+    weaponPicks: 0, // new-weapon choices won from Vorgath, shown before level-ups
     rerolls,
     gems: 0, // gems collected this run
   };

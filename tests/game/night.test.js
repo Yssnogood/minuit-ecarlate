@@ -46,6 +46,7 @@ test('the Blood Moon horde fills up to 375 enemies, and the respite brings none'
   const game = newGame();
   game.player.invincible = true;
   game.powers.length = 0; // nobody thins the horde
+  game.vorgathSpawned = true; // without Vorgath, who thins it too (vorgath.test.js)
   jumpToMinute(game, 5.5);
   run(game, 20);
   assert.ok(game.enemies.size >= 360 && game.enemies.size <= 400, `${game.enemies.size} enemies`);

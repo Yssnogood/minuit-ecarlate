@@ -73,9 +73,10 @@ export const AMBIENCE = {
   dawn: { from: 0.85, color: '255, 159, 67', strength: 0.2, reach: 0.6 },
 
   // Screen shake (render only), in buffer px; it fades out over `decay` s.
-  shake: { explosion: 1, eliteSpawn: 2, eliteKill: 4, bossSpawn: 3, bossKill: 7, sunrise: 3, decay: 0.3 },
+  shake: { explosion: 1, eliteSpawn: 2, eliteKill: 4, bossSpawn: 3, bossKill: 7, quake: 3, sunrise: 3, decay: 0.3 },
 
   // s of frozen simulation when an elite dies (hit-stop)
+  leapHeight: 26, // px Vorgath rises at the top of his leap
   hitstop: { eliteKill: 0.12, bossKill: 0.4 },
 
   // Sunrise once the Countess falls: a warm wave of light from the hero

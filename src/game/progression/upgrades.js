@@ -33,7 +33,7 @@ export function upgradeCandidates(game) {
   for (const power of game.powers) {
     if (power.level < progression.maxWeaponLevel) list.push({ kind: 'weapon', id: power.def.id, level: power.level + 1 });
   }
-  if (game.powers.length < progression.maxWeapons) {
+  if (game.powers.length < game.maxWeapons) {
     for (const id of Object.keys(weapons)) {
       if (!canUseWeapon(game, weapons[id])) continue;
       if (!game.powers.some((p) => p.def.id === id)) list.push({ kind: 'weapon', id, level: 1 });
@@ -68,7 +68,12 @@ const sameCard = (a, b) => a.kind === b.kind && a.id === b.id;
  * @returns {Choice[]}
  */
 export function rollChoices(game, avoid = []) {
-  const candidates = upgradeCandidates(game);
+  let candidates = upgradeCandidates(game);
+  // Vorgath's trophy: a choice among new weapons only (if any is left).
+  if (game.progress.weaponPicks > 0) {
+    const fresh = candidates.filter((c) => c.kind === 'weapon' && c.level === 1);
+    if (fresh.length > 0) candidates = fresh;
+  }
   if (candidates.length === 0) return [{ kind: 'heal', id: 'heal', level: 0 }];
   const fresh = candidates.filter((c) => !avoid.some((a) => sameCard(a, c)));
   const stale = candidates.filter((c) => avoid.some((a) => sameCard(a, c)));
@@ -101,10 +106,16 @@ export function rerollChoices(game, current = []) {
   return rollChoices(game, current);
 }
 
-/** Applies a picked card and consumes one pending level-up. */
+/** Applies a picked card and consumes one pending choice (a trophy first). */
 export function applyChoice(game, choice) {
   applyUpgrade(game, choice);
-  if (game.progress.pending > 0) game.progress.pending--;
+  if (game.progress.weaponPicks > 0) game.progress.weaponPicks--;
+  else if (game.progress.pending > 0) game.progress.pending--;
+}
+
+/** Choices waiting for the player: level-ups plus trophy weapon picks. */
+export function pendingChoices(game) {
+  return game.progress.pending + (game.progress.weaponPicks ?? 0);
 }
 
 /** Applies an upgrade (card, chest…) without touching pending level-ups. */

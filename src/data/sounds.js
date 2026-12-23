@@ -350,6 +350,65 @@ export const SOUNDS = {
     voices: [{ wave: 'sawtooth', freq: [90, 220], time: 0.3, gain: 0.07, filter: { type: 'lowpass', freq: 900 } }],
   },
 
+  // ─── Vorgath ───
+  // A long howl: a wavering tone that rises, then falls away.
+  vorgathSpawn: {
+    voices: [
+      { wave: 'sawtooth', freq: [180, 420], time: 1.8, gain: 0.09, attack: 0.3, filter: { type: 'lowpass', freq: 1400 } },
+      { wave: 'triangle', freq: [360, 840], time: 1.8, gain: 0.06, attack: 0.3 },
+      { wave: 'sine', freq: 55, time: 2.2, gain: 0.25, attack: 0.05 },
+    ],
+  },
+  vorgathHowl: {
+    gap: 1,
+    voices: [
+      { wave: 'sawtooth', freq: [220, 480], time: 1.1, gain: 0.07, attack: 0.2, filter: { type: 'lowpass', freq: 1400 } },
+      { wave: 'triangle', freq: [440, 960], time: 1.1, gain: 0.05, attack: 0.2 },
+    ],
+  },
+  vorgathLeap: {
+    gap: 0.3,
+    voices: [{ wave: 'noise', time: 0.3, gain: 0.1, attack: 0.05, filter: { type: 'bandpass', freq: [300, 1200], q: 2 } }],
+  },
+  vorgathQuake: {
+    gap: 0.3,
+    voices: [
+      { wave: 'sine', freq: [120, 35], time: 0.6, gain: 0.35 },
+      { wave: 'noise', time: 0.5, gain: 0.16, filter: { type: 'lowpass', freq: [1600, 120] } },
+    ],
+  },
+  vorgathChains: {
+    gap: 0.4,
+    voices: [
+      { wave: 'triangle', freq: 1240, time: 0.3, gain: 0.04, attack: 0.002 },
+      { wave: 'triangle', freq: 1860, time: 0.22, gain: 0.03, attack: 0.002 },
+      { wave: 'noise', time: 0.6, gain: 0.06, attack: 0.1, filter: { type: 'bandpass', freq: [2400, 4200], q: 4 } },
+    ],
+  },
+  vorgathWarn: {
+    voices: [
+      { wave: 'triangle', freq: 1320, time: 0.9, gain: 0.05, attack: 0.002 },
+      { wave: 'triangle', freq: 1980, time: 0.7, gain: 0.03, attack: 0.002 },
+    ],
+  },
+  vorgathLeave: {
+    voices: [
+      { wave: 'sawtooth', freq: [420, 160], time: 2, gain: 0.05, attack: 0.3, filter: { type: 'lowpass', freq: 900 } },
+      { wave: 'noise', time: 1.8, gain: 0.07, attack: 0.6, filter: { type: 'bandpass', freq: [1200, 400], q: 2 } },
+    ],
+  },
+  vorgathVanish: {
+    gap: 0.5,
+    voices: [{ wave: 'noise', time: 0.6, gain: 0.06, attack: 0.2, filter: { type: 'bandpass', freq: [1400, 500], q: 2 } }],
+  },
+  vorgathDefeated: {
+    voices: [
+      { wave: 'sawtooth', freq: [400, 90], time: 1.4, gain: 0.08, filter: { type: 'lowpass', freq: 1400 } },
+      { wave: 'sine', freq: [160, 30], time: 1.5, gain: 0.35 },
+      { wave: 'noise', time: 1.2, gain: 0.18, filter: { type: 'lowpass', freq: [2600, 100] } },
+    ],
+  },
+
   // ─── The Countess ───
   bossSpawn: {
     voices: [

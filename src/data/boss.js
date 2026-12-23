@@ -76,3 +76,70 @@ export const SUNRISE = {
   wave: 1.6, // s for the light to cross the screen
   after: 0.6, // s of morning before the victory screen (plus the scene's delay)
 };
+
+// Vorgath, the Moon Beast (EXTENSION_V1-5.md §4): a chained werewolf who
+// comes with the Blood Moon and leaves with it. Beating him before 7:00
+// opens a 5th weapon slot; letting him go costs nothing but the reward.
+export const VORGATH = {
+  id: 'vorgath',
+  // Fixed HP, like the Countess. 1 800 fell in 15 to 30 s: he chases the
+  // hero into her weapons, so he takes far more hits than the Countess.
+  // 3 500 is beaten about one run in three by a good build in progress
+  // that has to survive him (simulated, EXTENSION_V1-5.md §4).
+  hp: 3500,
+  fixedHp: true,
+  speed: 48, // the Blood Moon does not speed him up
+  ignoresNightSpeed: true,
+  damage: 18, // on contact
+  xp: 40,
+  radius: 14,
+  tags: ['beast', 'boss'],
+  behavior: 'vorgath',
+  knockbackResist: 1,
+  swarm: [1, 1],
+  sprite: 'vorgath',
+  glowSprite: 'vorgathGlow', // chains red-hot from `warnAt`
+
+  crowdFactor: 0.72, // horde target while he is here (375 → about 270)
+  warnAt: 6.75, // minute his chains glow and the countdown blinks
+  leash: 90, // px beyond the edge of the screen: farther, he comes back
+  enterTime: 1.2, // s of howling on arrival before the first attack
+
+  pause: [1.3, 2.1], // s chasing between two attacks
+  attacks: {
+    // Leap: crouches, then lands on the spot the hero stood on (marked in
+    // red from the crouch on) with a shockwave, and stays down a moment.
+    leap: {
+      weight: 1.3,
+      range: [50, 230], // px: only leaps when the hero is this far
+      windup: 0.5, // s crouching
+      flight: 0.3, // s in the air (the mark shows windup + flight = 0.8 s)
+      radius: 40, // px, shockwave
+      damage: 20,
+      rest: 1.2, // s standing still after landing: the moment to hit him
+    },
+    // Chains: whirls them around himself, walking slowly after the hero.
+    chains: {
+      weight: 1,
+      range: 140, // px: only when the hero is this close
+      windup: 0.7,
+      duration: 2.4,
+      radius: 50, // px around him
+      damage: 14, // per hit (the hero's invulnerability spaces the hits)
+      speed: 0.45, // × his speed while whirling
+      recover: 0.6,
+    },
+    // Howl: calls werewolves, under half health only.
+    howl: {
+      threshold: 0.5,
+      cooldown: 20,
+      windup: 0.9,
+      enemy: 'werewolf',
+      count: 4,
+      recover: 0.4,
+    },
+  },
+
+  // Beating him: one more weapon slot and a choice of 3 new weapons.
+  reward: { weaponSlots: 1, weaponPicks: 1 },
+};

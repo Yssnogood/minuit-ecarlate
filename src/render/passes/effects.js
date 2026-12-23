@@ -19,7 +19,10 @@ const DEATH_COLORS = {
   mimic: ['#d9a84e', '#8a4a2e', '#5a2e22', '#fff3c4'],
   spectre: ['#e4ecff', '#a8b8e0', '#9ff0ff'],
   armor: ['#d4d6ea', '#8e92ad', '#5a5f7e', '#7ad8ff'],
+  vorgath: ['#2e2638', '#4a3f58', '#a597ad', '#ff2e4c'],
 };
+const BEAST_COLORS = ['#2e2638', '#4a3f58', '#a597ad', '#ff2e4c', '#a9b4c6'];
+const MIST_COLORS = ['#8a8399', '#c9c2e0', '#5a5470'];
 const STEEL_COLORS = ['#ffffff', '#d4d6ea', '#7ad8ff'];
 const RAISE_COLORS = ['#c08cff', '#d6b8ff', '#433a58', '#e8e0d0'];
 const GHOST_COLORS = ['#e4ecff', '#9ff0ff', '#a8b8e0'];
@@ -293,6 +296,38 @@ export function createEffects(settings) {
             break;
           case 'clang':
             burst(e.x, e.y, 6, STEEL_COLORS, 70, 0.25, 0.6);
+            break;
+          // Vorgath, the Moon Beast
+          case 'vorgathSpawn':
+            addRing(e.x, e.y - 20, 36, '#ff2e4c');
+            burst(e.x, e.y - 10, 16, MIST_COLORS, 40, 0.8, -0.2);
+            break;
+          case 'vorgathLeap':
+            burst(e.x, e.y, 12, DUST_COLORS, 50, 0.45, 0.3);
+            break;
+          case 'vorgathQuake':
+            addRing(e.x, e.y, e.radius, '#ff8a9a');
+            addRing(e.x, e.y, Math.round(e.radius * 0.6), '#ffd166');
+            burst(e.x, e.y, 22, DUST_COLORS, 80, 0.6, 0.4);
+            break;
+          case 'vorgathChains':
+            burst(e.x, e.y - 20, 8, STEEL_COLORS, 60, 0.3, 0.5);
+            break;
+          case 'vorgathHowl':
+            addRing(e.x, e.y, 18, '#ff2e4c');
+            addRing(e.x, e.y, 32, '#ff8a9a');
+            break;
+          case 'vorgathWarn':
+            addRing(e.x, e.y - 20, 30, '#ffd166');
+            break;
+          case 'vorgathVanish':
+          case 'vorgathLeave':
+            burst(e.x, e.y - 20, 30, MIST_COLORS, 35, 1.1, -0.3);
+            break;
+          case 'vorgathDefeated':
+            burst(e.x, e.y - 28, 50, BEAST_COLORS, 100, 1.1, 0.4);
+            addRing(e.x, e.y - 20, 46, '#ff2e4c');
+            addRing(e.x, e.y - 20, 28, '#ffd166');
             break;
           case 'chestDrop':
             addRing(e.x, e.y - 4, 14, '#ffd166');

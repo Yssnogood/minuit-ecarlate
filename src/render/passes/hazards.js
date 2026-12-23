@@ -1,6 +1,6 @@
 // Things the horde leaves around: acolyte blood bolts (in the air, drawn over
 // the actors) and elite chests (on the ground). Arrows at the screen edge
-// point to chests (gold) and to the Countess (red) when out of sight.
+// point to chests (gold) and to the bosses (red) when out of sight.
 
 import { animatedEffect, effectSprite } from '../../sprites/index.js';
 import { rotate } from '../../sprites/lib/pixelart.js';
@@ -83,6 +83,7 @@ export function createHazardPass() {
       // The biting chest gets the same arrow as a real one: that is the trap.
       for (const e of game.enemies.active) if (e.def.pointer && !e.dead) pointTo(ctx, view, cx, cy, e.x, e.y, 'pointer');
       if (game.boss) pointTo(ctx, view, cx, cy, game.boss.x, game.boss.y - 20, 'bossPointer');
+      if (game.vorgath) pointTo(ctx, view, cx, cy, game.vorgath.x, game.vorgath.y - 20, 'bossPointer');
     },
   };
 }

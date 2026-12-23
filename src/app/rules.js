@@ -2,7 +2,7 @@
 // place. game/ never imports these modules itself (see game/game.js, Rules).
 
 import { FEEL } from '../config/feel.js';
-import { COUNTESS, SUNRISE } from '../data/boss.js';
+import { COUNTESS, SUNRISE, VORGATH } from '../data/boss.js';
 import { COMBAT } from '../data/combat.js';
 import { ELEMENTS, FREEZE } from '../data/elements.js';
 import { ENEMIES } from '../data/enemies.js';
@@ -31,4 +31,5 @@ export const RULES = {
   night: NIGHT,
   boss: COUNTESS,
   sunrise: SUNRISE,
+  vorgath: VORGATH,
 };

@@ -12,6 +12,7 @@ import { buildMimic } from './enemies/mimic.js';
 import { buildNecromancer } from './enemies/necromancer.js';
 import { buildSlime, buildSlimeSmall } from './enemies/slime.js';
 import { buildSpectre } from './enemies/spectre.js';
+import { buildVorgath, buildVorgathGlowing } from './enemies/vorgath.js';
 import { buildWerewolf } from './enemies/werewolf.js';
 import {
   BELL_FRAMES,
@@ -59,6 +60,8 @@ const ENEMIES = {
   spectre: buildSpectre,
   armor: buildArmor,
   countess: buildCountess,
+  vorgath: buildVorgath,
+  vorgathGlow: buildVorgathGlowing,
 };
 
 // Elites (GAME_DESIGN.md §6): twice the size, pixels doubled so they stay

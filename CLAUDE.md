@@ -32,7 +32,8 @@ src/
     powers/           pouvoirs = forme + élément + modificateurs (shapes/ : orbite, arc, projectile, zone, rayon,
                       frappe du ciel, onde, balayage)
     progression/      gemmes d'XP, niveaux, choix d'amélioration, coffres des élites
-    boss/             la Comtesse (attaques, phases, rage) et la fin : lever du soleil, victoire
+    boss/             la Comtesse (attaques, phases, rage), Vorgath (boss de la Lune de sang)
+                      et la fin : lever du soleil, victoire
   render/             caméra, zoom entier, orchestration du rendu
     passes/           une couche visuelle par fichier : sol, gemmes, entités, pouvoirs, dangers
                       (tirs ennemis, coffres), boss (marques au sol, nuée), effets, atmosphère, HUD

@@ -52,6 +52,24 @@ export function createHud() {
     }
   }
 
+  /**
+   * Vorgath's slot, shown from the start: an empty frame sealed by a red
+   * moon until he is beaten, faded once he has left with it.
+   */
+  function lockedSlot(ctx, x, y, lost) {
+    ctx.fillStyle = 'rgba(13, 11, 31, 0.55)';
+    ctx.fillRect(x - 1, y - 1, ICON + 2, ICON + 6);
+    ctx.fillStyle = '#4a1020';
+    ctx.fillRect(x, y, ICON, 1);
+    ctx.fillRect(x, y + ICON - 1, ICON, 1);
+    ctx.fillRect(x, y, 1, ICON);
+    ctx.fillRect(x + ICON - 1, y, 1, ICON);
+    const icon = clockIcons.bloodMoon;
+    if (lost) ctx.globalAlpha = 0.35;
+    ctx.drawImage(icon, x + ((ICON - icon.width) >> 1), y + ((ICON - icon.height) >> 1));
+    ctx.globalAlpha = 1;
+  }
+
   /** Night clock "03:00" with a moon (red during the Blood Moon, sun at dawn). */
   function clock(ctx, night, centre, top) {
     const { hours, minutes, progress } = night.clock;
@@ -92,6 +110,10 @@ export function createHud() {
       game.powers.forEach((power, i) => {
         slot(ctx, power.def.icon, power.level, maxWeaponLevel, MARGIN + i * (ICON + ICON_GAP), top);
       });
+      const locked = game.rules.vorgath && game.stats.vorgath !== 'defeated';
+      if (locked && game.powers.length <= game.maxWeapons) {
+        lockedSlot(ctx, MARGIN + game.maxWeapons * (ICON + ICON_GAP), top, game.stats.vorgath === 'escaped');
+      }
       game.passives.forEach((passive, i) => {
         slot(ctx, passive.def.icon, passive.level, passive.def.maxLevel, MARGIN + i * (ICON + ICON_GAP), top + ICON + 7);
       });

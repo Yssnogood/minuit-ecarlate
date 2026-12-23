@@ -5,6 +5,7 @@ import { createRng, hash2Float } from '../core/rng.js';
 import { createSpatialGrid } from '../core/spatial-grid.js';
 import { spawnCountess, updateBoss } from './boss/countess.js';
 import { updateEnding } from './boss/ending.js';
+import { spawnVorgath, updateVorgath } from './boss/vorgath.js';
 import { updateContacts } from './combat/contact.js';
 import { updateStatus } from './combat/status.js';
 import { createEnemyPool, separateEnemies, spawnEnemy, updateEnemies } from './enemies/enemies.js';
@@ -44,6 +45,7 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {object} night     data/night.js
  * @property {object} boss      data/boss.js → COUNTESS
  * @property {object} sunrise   data/boss.js → SUNRISE
+ * @property {object} [vorgath] data/boss.js → VORGATH
  */
 
 const STILL = Object.freeze({ x: 0, y: 0 });
@@ -78,6 +80,10 @@ export function createGame({ seed, character, rules, spawning = true }) {
     boss: null, // the Countess while she is alive
     bossSpawned: false,
     bossSpawnTime: 0,
+    vorgath: null, // the Moon Beast while he is here (boss/vorgath.js)
+    vorgathSpawned: false,
+    vorgathSpawnTime: 0,
+    maxWeapons: rules.progression.maxWeapons, // Vorgath's trophy adds one
     ending: null, // sunrise sequence once the Countess falls (boss/ending.js)
     won: false,
     night: createNightState(),
@@ -103,7 +109,8 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Things that happened during the last steps, for the renderer and audio.
     // Whoever consumes them clears the array.
     events: [],
-    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {} },
+    // vorgath: null (never met), 'escaped' or 'defeated'
+    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {}, vorgath: null, vorgathTime: 0 },
     reactionsSeen: [], // reactions already named once this run
     scratch: { near: [] }, // reusable query buffer
   };
@@ -140,6 +147,7 @@ export function updateGame(game, direction, dt) {
   updateStatus(game, dt);
   updateContacts(game);
   updateShots(game, dt);
+  updateVorgath(game);
   updateBoss(game);
 
   game.enemies.releaseWhere((e) => e.dead);
@@ -179,10 +187,21 @@ export function spawnAround(game, enemyId, count, elite = false) {
 export function clearEnemies(game) {
   game.enemies.releaseAll();
   game.boss = null;
+  game.vorgath = null;
 }
 
 /** Brings the Countess right now (debug). */
 export function summonBoss(game) {
   if (game.boss || game.ending) return null;
   return spawnCountess(game);
+}
+
+/**
+ * Brings Vorgath right now (debug). He only stays during the Blood Moon, so
+ * the clock jumps to its rise first if needed.
+ */
+export function summonVorgath(game) {
+  if (game.vorgath || game.ending || !game.rules.vorgath) return null;
+  if (game.night.phase !== 'active') jumpToMinute(game, game.rules.night.bloodMoon.from);
+  return spawnVorgath(game);
 }
