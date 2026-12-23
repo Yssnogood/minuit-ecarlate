@@ -2,12 +2,25 @@
 // imports a drawing directly. Adding a hero or an enemy means drawing it in
 // its own file and registering it here.
 
+import { buildAcolyte } from './enemies/acolyte.js';
 import { buildBat } from './enemies/bat.js';
 import { buildGhoul } from './enemies/ghoul.js';
-import { DIGITS, FIREBALL, FROST_DAGGER, GEMS, LIGHT_ORB } from './fx/effects.js';
+import { buildWerewolf } from './enemies/werewolf.js';
+import {
+  BLOOD_SHOT,
+  BLOOD_SHOT_LARGE,
+  CHEST_FRAMES,
+  CLOCK_ICONS,
+  DIGITS,
+  FIREBALL,
+  FROST_DAGGER,
+  GEMS,
+  LIGHT_ORB,
+  POINTER,
+} from './fx/effects.js';
 import { buildLys, DEFAULT_LYS_STYLE, LYS_STYLE_IDS } from './heroes/lys.js';
 import { ICONS } from './icons/icons.js';
-import { rotate } from './lib/pixelart.js';
+import { outline, rotate, scale, silhouette } from './lib/pixelart.js';
 
 const HEROES = {
   lys: { build: buildLys, styles: LYS_STYLE_IDS, defaultStyle: DEFAULT_LYS_STYLE },
@@ -16,11 +29,28 @@ const HEROES = {
 const ENEMIES = {
   bat: buildBat,
   ghoul: buildGhoul,
+  acolyte: buildAcolyte,
+  werewolf: buildWerewolf,
 };
+
+// Elites (GAME_DESIGN.md §6): twice the size, pixels doubled so they stay
+// crisp, with a gold outline.
+const ELITE_SCALE = 2;
+const ELITE_OUTLINE = '#ffd166';
+const elites = new Map();
 
 const EFFECTS = {
   lightOrb: LIGHT_ORB,
+  pointer: POINTER,
   ...GEMS,
+  ...CLOCK_ICONS,
+};
+
+// Effects with several frames (pulsing, glinting).
+const ANIMATED_EFFECTS = {
+  bloodShot: BLOOD_SHOT,
+  bloodShotLarge: BLOOD_SHOT_LARGE,
+  chest: CHEST_FRAMES,
 };
 
 // Projectiles drawn pointing right, as animation frames; rotated on demand.
@@ -59,6 +89,24 @@ export function enemySprite(id) {
   return build();
 }
 
+/** Elite version of an enemy: same frames, ×2 and outlined in gold. */
+export function eliteSprite(id) {
+  if (!elites.has(id)) {
+    const base = enemySprite(id);
+    const grow = (frames) => frames.map((f) => outline(scale(f, ELITE_SCALE), ELITE_OUTLINE));
+    const animations = Object.fromEntries(Object.entries(base.animations).map(([name, frames]) => [name, grow(frames)]));
+    elites.set(id, {
+      id: `${id}Elite`,
+      size: base.size * ELITE_SCALE + 2,
+      anchor: { x: base.anchor.x * ELITE_SCALE + 1, y: base.anchor.y * ELITE_SCALE + 1 },
+      light: null,
+      animations,
+      flashAnimations: Object.fromEntries(Object.entries(animations).map(([name, frames]) => [name, frames.map((f) => silhouette(f))])),
+    });
+  }
+  return elites.get(id);
+}
+
 export function enemySpriteIds() {
   return Object.keys(ENEMIES);
 }
@@ -70,7 +118,14 @@ export function effectSprite(id) {
   return image;
 }
 
-/** Glyph images (digits, +, N, V) for damage numbers and the HUD, by style. */
+/** Frames of an animated effect (blood bolt, chest…). */
+export function animatedEffect(id) {
+  const frames = ANIMATED_EFFECTS[id];
+  if (!frames) throw new Error(`Unknown animated effect "${id}"`);
+  return frames;
+}
+
+/** Glyph images (digits, +, N, V, :, !) for damage numbers and the HUD, by style. */
 export function digitSprites(style) {
   return DIGITS[style];
 }

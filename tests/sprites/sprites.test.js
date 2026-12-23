@@ -93,3 +93,46 @@ test('projectiles are pre-rotated in 16 directions without new colours', async (
   const straight = colours(dagger.frames[0][0]);
   for (const c of colours(dagger.frames[3][0])) assert.ok(straight.has(c));
 });
+
+test('scale doubles every pixel into a square', async () => {
+  const { scale } = await import('../../src/sprites/lib/pixelart.js');
+  const image = { width: 2, height: 1, data: new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 255]) };
+  const big = scale(image, 2);
+  assert.equal(big.width, 4);
+  assert.equal(big.height, 2);
+  const red = (x, y) => big.data[(y * 4 + x) * 4] === 255;
+  assert.ok(red(0, 0) && red(1, 0) && red(0, 1) && red(1, 1));
+  assert.ok(!red(2, 0) && !red(3, 1));
+});
+
+test('outline adds a 1 px ring around opaque pixels', async () => {
+  const { outline } = await import('../../src/sprites/lib/pixelart.js');
+  const dot = { width: 1, height: 1, data: new Uint8ClampedArray([255, 255, 255, 255]) };
+  const ringed = outline(dot, '#ffd166');
+  assert.equal(ringed.width, 3);
+  const alpha = (x, y) => ringed.data[(y * 3 + x) * 4 + 3];
+  assert.equal(alpha(1, 1), 255); // the dot
+  assert.equal(alpha(1, 0), 255); // its 4 neighbours
+  assert.equal(alpha(0, 0), 0); // not the corners
+  assert.equal(ringed.data[(0 * 3 + 1) * 4], 0xff);
+});
+
+test('acolyte and werewolf have their pose animations, elites are ×2 with a gold rim', async () => {
+  const { enemySprite, eliteSprite } = await import('../../src/sprites/index.js');
+  assert.ok(enemySprite('acolyte').animations.cast.length > 0);
+  const wolf = enemySprite('werewolf');
+  assert.ok(wolf.animations.windup.length > 0 && wolf.animations.charge.length > 0);
+  // A pose really changes the drawing.
+  assert.notDeepEqual(wolf.animations.windup[0].data, wolf.animations.idle[0].data);
+
+  const elite = eliteSprite('ghoul');
+  const base = enemySprite('ghoul');
+  assert.equal(elite.size, base.size * 2 + 2);
+  assert.equal(elite.animations.walk[0].width, base.size * 2 + 2);
+  assert.equal(elite.flashAnimations.walk.length, base.animations.walk.length);
+  const gold = [0xff, 0xd1, 0x66];
+  const { data } = elite.animations.walk[0];
+  let rim = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] === gold[0] && data[i + 1] === gold[1] && data[i + 2] === gold[2]) rim++;
+  assert.ok(rim > 50, `only ${rim} gold pixels`);
+});
