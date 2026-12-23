@@ -13,14 +13,14 @@ One night, one plain, one vampire horde. Hold the line from midnight to dawn.
 
 ## Status
 
-Early development. Milestones 1 and 2 of 6 are done: Lys walks an endless procedural plain and fights off bats and ghouls with her Light Orbs until the horde gets her, then starts a new night in one click. Progression (XP, level-ups, new weapons) comes next.
+Early development. Milestones 1 to 3 of 6 are done: Lys walks an endless procedural plain, fights bats and ghouls, collects XP gems and builds her own arsenal from 6 weapons and 6 passive items as she levels up. The night itself (clock, waves, elites, Blood Moon) comes next.
 
 | # | Milestone | State |
 |---|---|---|
 | 1 | Movement: loop, camera, endless plain, keyboard and touch | ✅ |
 | 2 | Combat: bats, ghouls, Light Orbs, collisions, death, restart | ✅ |
-| 3 | Progression: XP gems, level-ups, 6 weapons, 6 passives | ⏳ |
-| 4 | The night: clock, waves, elites, Blood Moon | |
+| 3 | Progression: XP gems, level-ups, 6 weapons, 6 passives | ✅ |
+| 4 | The night: clock, waves, elites, Blood Moon | ⏳ |
 | 5 | The Scarlet Countess: boss fight, sunrise, victory | |
 | 6 | Polish: more heroes, title screen, audio, options | |
 
@@ -30,6 +30,8 @@ Early development. Milestones 1 and 2 of 6 are done: Lys walks an endless proced
 |---|---|---|
 | Move | `WASD` / `ZQSD` / arrow keys | Drag anywhere (floating joystick) |
 | Pause | `Esc` or `P` | Pause button |
+| Pick an upgrade | `1` `2` `3`, or arrows + `Enter` | Tap a card |
+| Reroll the cards (once per run) | `R` | Tap *Relancer* |
 | Play again (game over) | `Enter` or `Space` | Tap *Rejouer* |
 
 The game pauses on its own when the tab loses focus. Keys are read by physical position, so AZERTY and QWERTY both work without any setting.
@@ -53,12 +55,13 @@ node --test
 
 ## Debug mode
 
-Add `?debug=1` to the URL to get a debug panel: FPS, HP, enemy and kill counters, time scale (×1 to ×8), jump to any minute, Lys's speed and sprite style, invincibility, wave toggle, spawning any enemy, a 400-enemy stress test and hitboxes.
+Add `?debug=1` to the URL to get a debug panel: FPS, HP, enemy and kill counters, time scale (×1 to ×8), jump to any minute, Lys's speed and sprite style, invincibility, wave toggle, spawning any enemy, a 400-enemy stress test, instant level-ups, giving any weapon or item, and hitboxes.
 
 | Key | Effect |
 |---|---|
 | `H` | Toggle hitboxes |
 | `I` | Toggle invincibility |
+| `L` | Gain a level |
 | `T` | Cycle time scale |
 | `V` | Cycle Lys sprite style |
 | `` ` `` / `²` | Show or hide the panel |
@@ -72,7 +75,7 @@ Other URL parameters: `seed=<text>` replays the same world (restarts included), 
 - **Every sprite is drawn in code**: character grids, palettes and an automatic outline pass. Nothing is loaded from image files.
 - **Seeded randomness** everywhere: the same seed always produces the same plain and the same waves.
 - **Built for hordes**: pooled enemies and effects, a spatial hash grid for collisions. 400 enemies cost about 0.6 ms of logic and 5 ms of rendering per frame, even without a GPU.
-- **Powers = shape + element + modifiers**: the Light Orbs are an *orbit* shape with the *light* element. New weapons are mostly new data.
+- **Powers = shape + element + modifiers**: 5 shapes (orbit, arc, projectile, zone, beam), 5 elements with their own effects (burn, slow, jumps…) and 3 modifiers (pierce, explosion, chain). The 6 weapons are just combinations in `src/data/weapons.js`, and upgrade cards describe themselves from the stat changes.
 - **Data-driven balance**: every gameplay number lives in `src/data/`, technical settings in `src/config/`.
 - **Enforced layering**: `core/` and `game/` never touch the DOM and never import upward; a test fails if they do.
 
@@ -85,13 +88,13 @@ src/
   core/             generic pure helpers: seeded RNG, fixed-step loop, directions,
                     object pools, spatial grid
   game/             pure game rules (no DOM): run state, player, world, enemies,
-                    combat, powers (shapes, elements, modifiers)
-  render/           camera, integer zoom, render passes (ground, entities, powers,
-                    effects, atmosphere)
-  sprites/          pixel art in code: lib/ (tools), heroes/, enemies/, fx/, world/,
-                    index.js (registry)
+                    combat, powers (shapes, elements, modifiers), progression
+  render/           camera, integer zoom, render passes (ground, pickups, entities,
+                    powers, effects, atmosphere, HUD)
+  sprites/          pixel art in code: lib/ (tools), heroes/, enemies/, fx/, icons/,
+                    world/, index.js (registry)
   input/            keyboard and touch
-  ui/               HTML interface: pause and game over screens, hints
+  ui/               HTML interface: pause, level-up and game over screens, hints
   debug/            debug mode, lazy-loaded with ?debug=1
   gallery/          sprites.html script
   data/             game content and balance, plus all French texts

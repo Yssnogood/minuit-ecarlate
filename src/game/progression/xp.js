@@ -27,6 +27,6 @@ export function addXp(game, amount) {
     progress.level++;
     progress.pending++;
     progress.next = xpToNext(game.rules.progression.xpCurve, progress.level);
-    game.events.push({ type: 'levelUp', level: progress.level });
+    game.events.push({ type: 'levelUp', level: progress.level, x: game.player.x, y: game.player.y - 10 });
   }
 }
