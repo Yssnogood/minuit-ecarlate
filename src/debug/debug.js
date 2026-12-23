@@ -72,8 +72,8 @@ export function installDebug({ root, app, renderer, input, texts, enemyIds, item
       state.spawning = game().spawning = value;
       panel.setSpawning(value);
     },
-    spawn(enemyId, count) {
-      spawnAround(game(), enemyId, count);
+    spawn(enemyId, count, elite = false) {
+      spawnAround(game(), enemyId, count, elite);
       app.requestRender();
     },
     stress() {

@@ -56,6 +56,7 @@ export function createDebugPanel(root, options) {
         </select>
         <select data-role="count">${spawnCounts.map((n) => `<option value="${n}">×${n}</option>`).join('')}</select>
         <button type="button" data-role="spawn">${texts.spawnButton}</button>
+        <button type="button" data-role="spawn-elite">${texts.elite}</button>
       </span>
     </label>
     <label>${texts.give}
@@ -125,6 +126,7 @@ export function createDebugPanel(root, options) {
   panel.querySelector('[data-role="spawn"]').addEventListener('click', () => {
     actions.spawn(enemySelect.value, Number(countSelect.value));
   });
+  panel.querySelector('[data-role="spawn-elite"]').addEventListener('click', () => actions.spawn(enemySelect.value, 1, true));
   panel.querySelector('[data-role="stress"]').addEventListener('click', () => actions.stress());
   panel.querySelector('[data-role="level-up"]').addEventListener('click', () => actions.levelUp());
   const itemSelect = panel.querySelector('[data-role="item"]');

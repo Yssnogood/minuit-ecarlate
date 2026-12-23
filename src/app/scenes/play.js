@@ -1,6 +1,7 @@
 // The in-game scene: one run on the plain, from the first step to the hero's
 // death. When the hero levels up, the run freezes on the level-up screen
-// until a card is picked (one screen per level gained).
+// until a card is picked (one screen per level gained). It also turns night
+// events into banners, and freezes for a blink when an elite dies.
 
 import { createGame, updateGame } from '../../game/game.js';
 import { applyChoice, rerollChoices, rollChoices } from '../../game/progression/upgrades.js';
@@ -18,12 +19,15 @@ import { buildCards } from '../upgrade-cards.js';
  * @param {object} options.renderer
  * @param {object} options.overlay
  * @param {object} options.levelUp   ui/levelup.js
+ * @param {object} options.banner    ui/banner.js
+ * @param {object} options.ambience  config/ambience.js (hit-stop length)
  * @param {() => boolean} options.isTouch  whether to show touch help
  * @param {string} [options.hint]    start-up help text (first run only)
  * @param {(game: object) => void} options.onGameOver called once, a moment after death
  */
 export function createPlayScene(options) {
-  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, isTouch, hint, onGameOver } = options;
+  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, banner, ambience, isTouch, hint, onGameOver } =
+    options;
   const game = createGame({ seed, character, rules });
   const camera = createCamera();
   snapCamera(camera, game.player.x, game.player.y);
@@ -31,6 +35,7 @@ export function createPlayScene(options) {
   let sinceDeath = 0;
   let reported = false;
   let choices = null; // cards on screen, or null while playing
+  let hitstop = 0; // s of frozen simulation left (elite death)
   const frozenOptions = {}; // render options while choosing: no effect time
 
   const view = () => ({
@@ -67,10 +72,49 @@ export function createPlayScene(options) {
     levelUp.show(view(), handlers);
   }
 
-  // Events of the last step go to the effects, then are dropped.
+  const BANNER_SECONDS = 2.6;
+
+  function chestMessage(reward) {
+    const t = texts.night.chest;
+    if (reward.kind === 'heal') {
+      return { title: t.title, subtitle: t.heal.replace('{v}', rules.progression.healWhenMaxed) };
+    }
+    const name = (reward.kind === 'weapon' ? texts.weapons : texts.passives)[reward.id].name;
+    return { title: t.title, subtitle: t.upgrade.replace('{name}', name).replace('{n}', reward.level) };
+  }
+
+  /** Banners and hit-stop from the night's events. */
+  function announce(events) {
+    const t = texts.night;
+    for (const e of events) {
+      switch (e.type) {
+        case 'bloodMoonWarning':
+          banner.show(t.warning, 'blood', BANNER_SECONDS);
+          break;
+        case 'bloodMoonRise':
+          banner.show(t.rise, 'blood', BANNER_SECONDS + 0.8);
+          break;
+        case 'bloodMoonSet':
+          banner.show(t.set, 'gold', BANNER_SECONDS);
+          break;
+        case 'eliteSpawn':
+          banner.show(t.elite[e.enemy], 'elite', BANNER_SECONDS);
+          break;
+        case 'chestOpen':
+          banner.show(chestMessage(e.reward), 'gold', BANNER_SECONDS);
+          break;
+        case 'kill':
+          if (e.elite) hitstop = ambience.hitstop.eliteKill;
+          break;
+      }
+    }
+  }
+
+  // Events of the last step go to the effects and banners, then are dropped.
   function flushEvents() {
     if (game.events.length) {
       renderer.consume(game.events);
+      announce(game.events);
       game.events.length = 0;
     }
   }
@@ -89,10 +133,15 @@ export function createPlayScene(options) {
 
     exit() {
       levelUp.hide();
+      banner.hide();
     },
 
     update(dt) {
       if (choices) return; // frozen on the level-up screen
+      if (hitstop > 0) {
+        hitstop -= dt;
+        return;
+      }
       const viewport = renderer.viewport;
       game.view.halfWidth = viewport.width / 2;
       game.view.halfHeight = viewport.height / 2;

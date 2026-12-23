@@ -16,6 +16,7 @@ import { TEXTS } from './data/texts.js';
 import { createInput } from './input/input.js';
 import { createRenderer } from './render/renderer.js';
 import { heroStyles } from './sprites/index.js';
+import { createBanner } from './ui/banner.js';
 import { createGameOverScreen } from './ui/gameover.js';
 import { createLevelUpScreen } from './ui/levelup.js';
 import { createOverlay } from './ui/overlay.js';
@@ -54,6 +55,7 @@ const renderer = createRenderer(canvas, {
 const input = createInput({ element: root, controls: CONTROLS, allowMouseJoystick: debug });
 const overlay = createOverlay(root, TEXTS);
 const gameOver = createGameOverScreen(root, TEXTS);
+const banner = createBanner(root);
 const { keys } = CONTROLS;
 const levelUp = createLevelUpScreen(root, TEXTS, {
   choose: keys.choose,
@@ -85,11 +87,19 @@ function playScene(runSeed, hint) {
     renderer,
     overlay,
     levelUp,
+    banner,
+    ambience: AMBIENCE,
     isTouch: () => touchMode,
     hint,
     onGameOver(game) {
       gameOver.show(
-        { time: game.time, level: game.progress.level, kills: game.stats.kills, damageByPower: game.stats.damageByPower },
+        {
+          time: game.time,
+          clock: game.night.clock,
+          level: game.progress.level,
+          kills: game.stats.kills,
+          damageByPower: game.stats.damageByPower,
+        },
         restart,
       );
     },

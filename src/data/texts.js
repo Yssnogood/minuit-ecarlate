@@ -41,6 +41,7 @@ export const TEXTS = {
     title: "L'aube attendra",
     subtitle: 'La nuit a eu raison de Lys.',
     time: 'Temps tenu',
+    clock: 'Heure atteinte',
     level: 'Niveau atteint',
     kills: 'Ennemis vaincus',
     damage: 'Dégâts par arme',
@@ -123,6 +124,21 @@ export const TEXTS = {
   enemies: {
     bat: 'Chauve-souris',
     ghoul: 'Goule',
+    acolyte: 'Acolyte',
+    werewolf: 'Loup-garou',
+  },
+
+  // Banners announcing what the night brings.
+  night: {
+    warning: { title: 'La lune rougit…' },
+    rise: { title: 'Lune de sang', subtitle: 'Ennemis plus vifs · XP doublée' },
+    set: { title: 'La lune pâlit', subtitle: 'Un court répit' },
+    elite: {
+      ghoul: { title: 'Une goule d’élite rôde', subtitle: 'Abats-la pour son coffre' },
+      acolyte: { title: 'Un acolyte d’élite approche', subtitle: 'Abats-le pour son coffre' },
+      werewolf: { title: 'Un loup-garou d’élite chasse', subtitle: 'Abats-le pour son coffre' },
+    },
+    chest: { title: 'Coffre', upgrade: '{name} · niv. {n}', heal: '+{v} PV' },
   },
 
   debug: {
@@ -145,6 +161,7 @@ export const TEXTS = {
     spawn: 'Faire apparaître',
     spawnButton: 'Go',
     stress: '{n} ennemis',
+    elite: 'Élite',
     levelUp: 'Niveau +1',
     give: 'Donner',
     giveButton: 'OK',
@@ -163,9 +180,20 @@ export const TEXTS = {
     props: 'Décor',
     enemies: 'Ennemis et effets',
     hit: 'Touché',
+    elite: 'Élite',
+    poses: { windup: 'Élan', charge: 'Charge', cast: 'Sort' },
+    night: {
+      bloodShot: 'Trait de sang',
+      bloodShotLarge: 'Trait de sang (élite)',
+      chest: 'Coffre',
+      moon: 'Horloge',
+      bloodMoon: 'Lune de sang',
+      sun: 'Aube',
+      pointer: 'Coffre hors écran',
+    },
     digits: { normal: 'Dégâts', crit: 'Critique', hurt: 'Dégâts reçus', heal: 'Soin', xp: 'Niveau' },
     icons: 'Icônes',
-    projectiles: 'Projectiles et gemmes',
+    projectiles: 'Projectiles, gemmes et nuit',
     gems: { gemSmall: 'Gemme (1-2 XP)', gemMedium: 'Gemme (3-9 XP)', gemLarge: 'Gemme (10+ XP)' },
     background: 'Fond',
     choose: 'Choisis le style de Lys avant la suite.',
