@@ -45,7 +45,7 @@ export const ICONS = {
       'hBh...........',
       'tt............',
     ],
-    { W: '#ffffff', w: '#d8e0f0', s: '#8a94b0', g: '#ffd166', G: '#b87a26', h: '#2e3566', B: '#4a7bd6', t: '#ff8a3d' },
+    { W: '#ffffff', w: '#d8e0f0', s: '#8a94b0', g: '#e0e8f6', G: '#8fa0c4', h: '#1c2648', B: '#45aef0', t: '#a6e0ff' },
   ),
 
   fireball: icon(
