@@ -1,5 +1,6 @@
 // HUD drawn in the pixel buffer: XP bar along the top, level, the weapons
-// and passive items owned with their level as pips, and the night clock
+// and passive items owned with their level as pips, the shrine boons taken,
+// and the night clock
 // centred under the bar (the top right corner is the pause button's on
 // touch screens). HP sits under the hero.
 
@@ -11,6 +12,7 @@ const BAR_HEIGHT = 4;
 const ICON = 16;
 const ICON_GAP = 2;
 const PIP = 2; // px, level pip size
+const BOON_ICONS = { church: 'shrineChurch', forge: 'shrineForge', alchemy: 'shrineAlchemy', altar: 'shrineAltar' };
 
 const glyphSet = (style) => Object.fromEntries(Object.entries(digitSprites(style)).map(([k, v]) => [k, toCanvas(v)]));
 
@@ -117,6 +119,17 @@ export function createHud() {
       game.passives.forEach((passive, i) => {
         slot(ctx, passive.def.icon, passive.level, passive.def.maxLevel, MARGIN + i * (ICON + ICON_GAP), top + ICON + 7);
       });
+      // Boons taken at the shrines, on a third row.
+      let b = 0;
+      for (const shrine of game.shrines ?? []) {
+        if (shrine.state !== 'used') continue;
+        const x = MARGIN + b * (ICON + ICON_GAP);
+        const y = top + (ICON + 7) * 2;
+        ctx.fillStyle = 'rgba(13, 11, 31, 0.55)';
+        ctx.fillRect(x - 1, y - 1, ICON + 2, ICON + 2);
+        ctx.drawImage(toCanvas(iconSprite(BOON_ICONS[shrine.kind])), x, y);
+        b++;
+      }
     },
   };
 }

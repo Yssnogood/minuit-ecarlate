@@ -21,6 +21,8 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
   const drawList = []; // reused every frame
   const actors = [];
   const actorItems = [];
+  const images = [];
+  const imageItems = [];
 
   function drawActor(ctx, item, x, y) {
     const { sprite, entity } = item;
@@ -40,10 +42,38 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
     ctx.globalAlpha = 1;
   }
 
+  function drawImage(ctx, item, view) {
+    const { canvas, cut } = item;
+    const h = canvas.height - cut;
+    if (h <= 0) return;
+    // Rising out of the ground: the top shows first, at the base line.
+    ctx.drawImage(canvas, 0, 0, canvas.width, h, item.x - (canvas.width >> 1) - view.x, item.y - h + 1 - view.y, canvas.width, h);
+  }
+
   return {
     /** Starts a new frame. */
     begin() {
       actors.length = 0;
+      images.length = 0;
+    },
+
+    /**
+     * Queues a still image standing on the ground (a shrine, a statue),
+     * anchored at the middle of its bottom row.
+     * @param {HTMLCanvasElement} canvas
+     * @param {number} x  world position of its base, already rounded
+     * @param {number} y
+     * @param {number} [cut]  rows hidden from the bottom (rising, sinking)
+     */
+    addImage(canvas, x, y, cut = 0) {
+      const index = images.length;
+      imageItems[index] ??= { isImage: true, canvas: null, x: 0, y: 0, cut: 0 };
+      const item = imageItems[index];
+      item.canvas = canvas;
+      item.x = x;
+      item.y = y;
+      item.cut = cut;
+      images.push(item);
     },
 
     /**
@@ -91,11 +121,13 @@ export function createEntityPass({ ground, feel, shadowOffsetY }) {
 
       drawList.length = 0;
       for (const prop of ground.collectProps(view)) drawList.push(prop);
+      for (const item of images) drawList.push(item);
       for (const item of actors) if (!item.hidden) drawList.push(item);
       drawList.sort(byDepth);
 
       for (const item of drawList) {
         if (item.isActor) drawActor(ctx, item, item.x - view.x, item.y - view.y);
+        else if (item.isImage) drawImage(ctx, item, view);
         else ground.drawProp(ctx, item, view.x, view.y);
       }
     },
