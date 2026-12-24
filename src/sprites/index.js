@@ -24,6 +24,7 @@ import {
   CLOUD,
   CLOUD_FLASH,
   DIGITS,
+  DROP_ITEMS,
   FIREBALL,
   FROST_DAGGER,
   GEMS,
@@ -34,6 +35,7 @@ import {
   STAR,
   WISP_FRAMES,
   BOSS_POINTER,
+  SHIELD_BUBBLE,
 } from './fx/effects.js';
 import { buildKaen } from './heroes/kaen.js';
 import { buildLys } from './heroes/lys.js';
@@ -81,6 +83,8 @@ const EFFECTS = {
   bossPointer: BOSS_POINTER,
   ...GEMS,
   ...CLOCK_ICONS,
+  ...DROP_ITEMS,
+  shieldBubble: SHIELD_BUBBLE,
 };
 
 // Effects with several frames (pulsing, glinting).
