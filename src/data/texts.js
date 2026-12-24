@@ -134,6 +134,15 @@ export const TEXTS = {
     revive: { title: 'Eau de jouvence', subtitle: 'Une seconde chance' },
   },
 
+  // Items dropped by enemies (EXTENSION_V1-5.md §6). The heals only show
+  // their number; the other two get a banner when picked up.
+  drops: {
+    healSmall: { name: 'Petit cœur' },
+    healLarge: { name: 'Grand cœur' },
+    bubble: { name: 'Bulle de lune', subtitle: 'Absorbe {n} dégâts pendant {s} s' },
+    magnet: { name: 'Aimant de lune', subtitle: 'Toutes les gemmes accourent' },
+  },
+
   gameOver: {
     title: "L'aube attendra",
     subtitle: 'La nuit a eu raison de {name}.',
@@ -394,6 +403,7 @@ export const TEXTS = {
     icons: 'Icônes',
     projectiles: 'Projectiles, gemmes et nuit',
     gems: { gemSmall: 'Gemme (1-2 XP)', gemMedium: 'Gemme (3-9 XP)', gemLarge: 'Gemme (10+ XP)' },
+    drops: { healSmall: 'Petit cœur', healLarge: 'Grand cœur', bubble: 'Bulle de lune', moonMagnet: 'Aimant de lune', shieldBubble: 'Bulle autour du héros' },
     background: 'Fond',
     statuses: { slowed: 'Ralenti', frozen: 'Gelé', burning: 'En feu', poisoned: 'Empoisonné' },
     elements: { fire: 'feu', ice: 'glace', lightning: 'foudre', poison: 'poison' },

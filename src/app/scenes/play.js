@@ -172,6 +172,14 @@ export function createPlayScene(options) {
     return { title: t.title, subtitle: t.upgrade.replace('{name}', name).replace('{n}', reward.level) };
   }
 
+  /** Banner of a picked-up item (the bubble shows what it absorbs). */
+  function dropBanner(id) {
+    const t = texts.drops[id];
+    const def = rules.drops.items[id];
+    const subtitle = def.kind === 'shield' ? t.subtitle.replace('{n}', def.absorb).replace('{s}', def.duration) : t.subtitle;
+    return { title: t.name, subtitle };
+  }
+
   /** Banners and hit-stop from the night's events. */
   function announce(events) {
     const t = texts.night;
@@ -251,6 +259,9 @@ export function createPlayScene(options) {
         }
         case 'revive':
           banner.show(texts.shrines.revive, 'gold', BANNER_SECONDS);
+          break;
+        case 'itemPickup':
+          if (e.kind !== 'heal') banner.show(dropBanner(e.item), 'gold', BANNER_SECONDS);
           break;
         case 'reaction':
           // Named the first time it happens in a run, so the player learns it.

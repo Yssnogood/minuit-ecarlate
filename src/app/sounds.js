@@ -52,7 +52,13 @@ const SAME_NAME = new Set([
   'ritualDone',
   'altarRise',
   'revive',
+  // Dropped items, the bubble shield, broken bolts
+  'shieldHit',
+  'shieldBreak',
+  'shotBreak',
 ]);
+// Items whose pickup has its own sound (a heal already sounds through 'heal').
+const PICKUP_SOUNDS = { shield: 'shieldUp', magnet: 'magnet' };
 
 /** @param {object} audio src/audio/audio.js */
 export function createSoundDirector(audio) {
@@ -75,6 +81,7 @@ export function createSoundDirector(audio) {
           if (e.element !== 'poison') audio.play('explosion', { volume: shard ? 0.6 : 1 });
         } else if (e.type === 'reaction') audio.play(e.id);
         else if (e.type === 'kill') audio.play(e.elite ? 'eliteKill' : 'kill');
+        else if (e.type === 'itemPickup' && PICKUP_SOUNDS[e.kind]) audio.play(PICKUP_SOUNDS[e.kind]);
         else if (e.type === 'ash') audio.play('kill', { volume: 0.6 });
         else if (e.type === 'attack' && ATTACK_SOUNDS[e.power]) audio.play(ATTACK_SOUNDS[e.power]);
         else if (e.type === 'bloodMoonWarning') audio.play('toll');

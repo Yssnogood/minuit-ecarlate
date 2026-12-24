@@ -64,6 +64,7 @@ const renderer = createRenderer(canvas, {
   ambience: AMBIENCE,
   terrain: TERRAIN,
   gemTiers: RULES.progression.gems.tiers,
+  drops: RULES.drops,
   seed: newSeed(),
 });
 const input = createInput({ element: root, controls: CONTROLS, allowMouseJoystick: debug });
@@ -259,6 +260,7 @@ if (debug) {
     items: [
       ...Object.keys(RULES.weapons).map((id) => ({ kind: 'weapon', id, name: TEXTS.weapons[id].name })),
       ...Object.keys(RULES.passives).map((id) => ({ kind: 'passive', id, name: TEXTS.passives[id].name })),
+      ...Object.keys(RULES.drops.items).map((id) => ({ kind: 'drop', id, name: `↓ ${TEXTS.drops[id].name}` })),
     ],
   });
 }

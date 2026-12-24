@@ -306,6 +306,36 @@ export const SOUNDS = {
       { wave: 'sine', freq: 1320, time: 0.16, gain: 0.05, delay: 0.06 },
     ],
   },
+  // Items dropped by enemies, the bubble shield, broken bolts
+  shieldUp: {
+    voices: [
+      { wave: 'sine', freq: [440, 990], time: 0.3, gain: 0.07 },
+      { wave: 'triangle', freq: 1320, time: 0.25, gain: 0.04, delay: 0.12 },
+    ],
+  },
+  shieldHit: {
+    gap: 0.12,
+    voices: [{ wave: 'sine', freq: [1200, 700], time: 0.1, gain: 0.05 }],
+  },
+  shieldBreak: {
+    voices: [
+      { wave: 'noise', time: 0.25, gain: 0.05, filter: { type: 'highpass', freq: 3000 } },
+      { wave: 'sine', freq: [900, 300], time: 0.25, gain: 0.05 },
+    ],
+  },
+  magnet: {
+    voices: [
+      { wave: 'triangle', freq: [330, 1320], time: 0.6, gain: 0.07 },
+      { wave: 'sine', freq: [660, 1760], time: 0.6, gain: 0.04, delay: 0.05 },
+    ],
+  },
+  shotBreak: {
+    gap: 0.06,
+    voices: [
+      { wave: 'square', freq: [1800, 900], time: 0.06, gain: 0.03 },
+      { wave: 'noise', time: 0.06, gain: 0.03, filter: { type: 'highpass', freq: 5000 } },
+    ],
+  },
   levelUp: {
     voices: [
       { wave: 'triangle', freq: 523, time: 0.12, gain: 0.12 },

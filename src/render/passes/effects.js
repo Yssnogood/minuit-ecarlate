@@ -48,6 +48,13 @@ const SHRINE_COLORS = {
 };
 const STONE_DUST = ['#cfc6b4', '#9c9384', '#6b6457'];
 const REVIVE_COLORS = ['#fff3c4', '#7ee05a', '#e8ffd0', '#ffd166'];
+// Items dropped by enemies, by kind (heal, shield, magnet)
+const ITEM_COLORS = {
+  heal: ['#ff7aa8', '#fff0f6', '#ffd166'],
+  shield: ['#9be7ff', '#ffffff', '#5fb8e8'],
+  magnet: ['#a985ff', '#5ce1e6', '#ffffff'],
+};
+const SHOT_BREAK_COLORS = ['#ffe3e8', '#ffffff', '#ff8fa3'];
 const POISON_COLORS = ['#7ee05a', '#c6ff5a'];
 // Explosions and splashes by element or zone look.
 const EXPLOSION = {
@@ -372,6 +379,24 @@ export function createEffects(settings) {
             break;
           case 'chestDrop':
             addRing(e.x, e.y - 4, 14, '#ffd166');
+            break;
+          // Dropped items, the bubble shield, broken bolts
+          case 'itemDrop':
+            if (e.item === 'magnet' || e.item === 'bubble') addRing(e.x, e.y - 6, 14, e.item === 'magnet' ? '#a985ff' : '#9be7ff');
+            break;
+          case 'itemPickup':
+            burst(e.x, e.y - 6, 14, ITEM_COLORS[e.kind], 55, 0.6, -0.2);
+            if (e.kind !== 'heal') addRing(e.x, e.y - 6, 30, ITEM_COLORS[e.kind][0]);
+            break;
+          case 'shieldHit':
+            addRing(e.x, e.y - 10, 16, '#9be7ff');
+            break;
+          case 'shieldBreak':
+          case 'shieldEnd':
+            burst(e.x, e.y - 10, 16, ITEM_COLORS.shield, 60, 0.5, 0);
+            break;
+          case 'shotBreak':
+            burst(e.x, e.y, 6, SHOT_BREAK_COLORS, 50, 0.3, 0);
             break;
           case 'chestOpen':
             burst(e.x, e.y - 6, 26, CHEST_COLORS, 75, 0.9, 0.3);
