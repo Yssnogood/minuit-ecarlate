@@ -6,6 +6,7 @@ import { createSpatialGrid } from '../core/spatial-grid.js';
 import { spawnCountess, updateBoss } from './boss/countess.js';
 import { updateEnding } from './boss/ending.js';
 import { spawnVorgath, updateVorgath } from './boss/vorgath.js';
+import { createShrines, updateShrines } from './world/shrines.js';
 import { updateContacts } from './combat/contact.js';
 import { updateStatus } from './combat/status.js';
 import { createEnemyPool, separateEnemies, spawnEnemy, updateEnemies } from './enemies/enemies.js';
@@ -46,6 +47,7 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {object} boss      data/boss.js → COUNTESS
  * @property {object} sunrise   data/boss.js → SUNRISE
  * @property {object} [vorgath] data/boss.js → VORGATH
+ * @property {object} [shrines] data/shrines.js → SHRINES
  */
 
 const STILL = Object.freeze({ x: 0, y: 0 });
@@ -84,6 +86,14 @@ export function createGame({ seed, character, rules, spawning = true }) {
     vorgathSpawned: false,
     vorgathSpawnTime: 0,
     maxWeapons: rules.progression.maxWeapons, // Vorgath's trophy adds one
+    // Shrines (world/shrines.js): the three ruins, then the Blood Altar.
+    shrines: createShrines(seed, rules.shrines),
+    shrinesRevealed: false,
+    altar: null,
+    shrineOffer: null, // the shrine whose boon is on screen, waiting for an answer
+    boons: [], // ids of the boons taken
+    weaponBoons: [], // weapon effects of those boons, also for weapons picked up later
+    countessHp: 1, // factor on the Countess's HP (the Blood Altar's pact)
     ending: null, // sunrise sequence once the Countess falls (boss/ending.js)
     won: false,
     night: createNightState(),
@@ -149,6 +159,7 @@ export function updateGame(game, direction, dt) {
   updateShots(game, dt);
   updateVorgath(game);
   updateBoss(game);
+  updateShrines(game, dt);
 
   game.enemies.releaseWhere((e) => e.dead);
   if (game.ending) return; // the Countess just fell

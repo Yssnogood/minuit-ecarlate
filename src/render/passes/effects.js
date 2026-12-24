@@ -19,6 +19,7 @@ const DEATH_COLORS = {
   mimic: ['#d9a84e', '#8a4a2e', '#5a2e22', '#fff3c4'],
   spectre: ['#e4ecff', '#a8b8e0', '#9ff0ff'],
   armor: ['#d4d6ea', '#8e92ad', '#5a5f7e', '#7ad8ff'],
+  stoneKnight: ['#cfc6b4', '#9c9384', '#6b6457', '#6e8a4a', '#ffb347'],
   vorgath: ['#2e2638', '#4a3f58', '#a597ad', '#ff2e4c'],
 };
 const BEAST_COLORS = ['#2e2638', '#4a3f58', '#a597ad', '#ff2e4c', '#a9b4c6'];
@@ -38,6 +39,15 @@ const FIRE_COLORS = ['#ff8a3d', '#ffd166', '#c2410c', '#fff3c4'];
 const WATER_COLORS = ['#c8e6ff', '#5ca8e6', '#fff3c4'];
 const EMBER_COLORS = ['#ff8a3d', '#ffd166'];
 const FROST_COLORS = ['#c8e6ff', '#9be7ff'];
+// Shrine lights (data/shrines.js): bright, pale.
+const SHRINE_COLORS = {
+  church: ['#ffd166', '#fff3c4', '#c9963e'],
+  forge: ['#ff8a3d', '#ffd166', '#c2410c'],
+  alchemy: ['#7ee05a', '#e8ffd0', '#2e7a2a'],
+  altar: ['#ff2e4c', '#ffc2cc', '#7a1020'],
+};
+const STONE_DUST = ['#cfc6b4', '#9c9384', '#6b6457'];
+const REVIVE_COLORS = ['#fff3c4', '#7ee05a', '#e8ffd0', '#ffd166'];
 const POISON_COLORS = ['#7ee05a', '#c6ff5a'];
 // Explosions and splashes by element or zone look.
 const EXPLOSION = {
@@ -328,6 +338,37 @@ export function createEffects(settings) {
             burst(e.x, e.y - 28, 50, BEAST_COLORS, 100, 1.1, 0.4);
             addRing(e.x, e.y - 20, 46, '#ff2e4c');
             addRing(e.x, e.y - 20, 28, '#ffd166');
+            break;
+          // Shrines (version 1.5)
+          case 'knightWake':
+            burst(e.x, e.y - 12, 14, STONE_DUST, 45, 0.6, 0.3);
+            addRing(e.x, e.y - 8, 10, '#ffb347');
+            break;
+          case 'ritualStart':
+            addRing(e.x, e.y, 30, SHRINE_COLORS[e.kind][0]);
+            addRing(e.x, e.y, 44, SHRINE_COLORS[e.kind][1]);
+            break;
+          case 'ritualDone':
+            burst(e.x, e.y - 10, 24, SHRINE_COLORS[e.kind], 50, 0.9, -0.3);
+            addRing(e.x, e.y, 44, SHRINE_COLORS[e.kind][1]);
+            break;
+          case 'boonTaken':
+          case 'pactSealed':
+            burst(e.x, e.y - 30, 40, SHRINE_COLORS[e.kind], 70, 1.1, -0.2);
+            addRing(e.x, e.y, 24, SHRINE_COLORS[e.kind][0]);
+            addRing(e.x, e.y, 48, SHRINE_COLORS[e.kind][1]);
+            break;
+          case 'altarRise':
+            burst(e.x, e.y - 20, 24, DUST_COLORS, 60, 0.8, 0.3);
+            addRing(e.x, e.y, 40, '#ff2e4c');
+            break;
+          case 'altarSink':
+            burst(e.x, e.y - 20, 20, DUST_COLORS, 50, 0.8, 0.3);
+            break;
+          case 'revive':
+            burst(e.x, e.y - 10, 30, REVIVE_COLORS, 60, 1, -0.4);
+            addRing(e.x, e.y - 8, 20, '#7ee05a');
+            addRing(e.x, e.y - 8, 34, '#fff3c4');
             break;
           case 'chestDrop':
             addRing(e.x, e.y - 4, 14, '#ffd166');

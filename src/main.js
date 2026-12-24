@@ -32,6 +32,7 @@ import { createBanner } from './ui/banner.js';
 import { createBossBar } from './ui/bossbar.js';
 import { createGameOverScreen } from './ui/gameover.js';
 import { createLevelUpScreen } from './ui/levelup.js';
+import { createShrineScreen } from './ui/shrine.js';
 import { createOptionsScreen } from './ui/options.js';
 import { createOverlay } from './ui/overlay.js';
 import { createSelectScreen } from './ui/select.js';
@@ -72,6 +73,7 @@ const banner = createBanner(root);
 const bossBar = createBossBar(root);
 const { keys } = CONTROLS;
 const levelUp = createLevelUpScreen(root, TEXTS, keys);
+const shrine = createShrineScreen(root, TEXTS, keys);
 const titleScreen = createTitleScreen(root, TEXTS, keys);
 const selectScreen = createSelectScreen(root, TEXTS, keys);
 const optionsScreen = createOptionsScreen(root, TEXTS, keys, OPTIONS.volumeStep);
@@ -186,6 +188,7 @@ function startRun(character) {
       renderer,
       overlay,
       levelUp,
+      shrine,
       banner,
       bossBar,
       ambience: AMBIENCE,

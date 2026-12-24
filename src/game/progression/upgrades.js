@@ -5,6 +5,7 @@
 
 import { healPlayer } from '../combat/damage.js';
 import { refreshHeroStats } from '../player/stats.js';
+import { applyWeaponBoons } from './boons.js';
 import { addPower, levelUpPower } from '../powers/powers.js';
 
 /**
@@ -124,7 +125,7 @@ export function applyUpgrade(game, choice) {
   if (choice.kind === 'weapon') {
     const owned = game.powers.find((p) => p.def.id === choice.id);
     if (owned) levelUpPower(owned);
-    else addPower(game, weapons[choice.id]);
+    else applyWeaponBoons(game, addPower(game, weapons[choice.id]));
   } else if (choice.kind === 'passive') {
     const owned = game.passives.find((p) => p.def.id === choice.id);
     if (owned) owned.level = Math.min(owned.def.maxLevel, owned.level + 1);

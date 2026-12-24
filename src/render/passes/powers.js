@@ -51,6 +51,8 @@ const ZONE_LOOKS = {
   holy: { rim: ['#c8e6ff', '#fff3c4'], body: 'rgba(92, 168, 230, 0.75)', light: 'rgba(200, 230, 255, 0.6)', inner: 'rgba(92, 168, 230, 0.55)', particle: '#fff3c4' },
   blizzard: { rim: ['#ffffff', '#c8f0ff'], body: 'rgba(160, 215, 245, 0.55)', light: 'rgba(235, 250, 255, 0.55)', inner: 'rgba(180, 225, 250, 0.35)', particle: '#ffffff' },
   poison: { rim: ['#7ee05a', '#c6ff5a'], body: 'rgba(60, 140, 50, 0.7)', light: 'rgba(126, 224, 90, 0.55)', inner: 'rgba(60, 140, 50, 0.5)', particle: '#c6ff5a' },
+  // Pools of melted wax left by Mira's blessed candles (church boon).
+  candle: { rim: ['#ffd166', '#fff3c4'], body: 'rgba(217, 168, 78, 0.6)', light: 'rgba(255, 243, 196, 0.5)', inner: 'rgba(255, 209, 102, 0.35)', particle: '#fff3c4' },
 };
 
 /** A zone on the ground: a squashed disc, dithered, with a bright rim. */
@@ -272,11 +274,22 @@ export function createPowerPass(settings) {
 
     arc(ctx, power, player, heroX, heroY, view) {
       const { state, stats } = power;
-      if (state.swing <= 0) return;
       const { range, height } = arcReach(power, player);
       const images = slash(range, height);
       const cx = heroX - view.x;
       const cy = heroY + player.hitbox.offsetY - view.y;
+      // Twin blade (forge boon): an upright slash crossing the first one.
+      if (state.crossSwing > 0) {
+        const image = images.right;
+        ctx.globalAlpha = Math.min(1, (state.crossSwing / SWING_TIME) * 1.6);
+        ctx.save();
+        ctx.translate(Math.round(cx + state.side * range * 0.5), cy);
+        ctx.rotate(-Math.PI / 2);
+        ctx.drawImage(image, -(image.width >> 1), -(image.height >> 1));
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+      if (state.swing <= 0) return;
       ctx.globalAlpha = Math.min(1, (state.swing / SWING_TIME) * 1.6);
       const draw = (side) => {
         const image = side > 0 ? images.right : images.left;

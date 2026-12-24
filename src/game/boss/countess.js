@@ -196,6 +196,8 @@ registerBehavior('countess', COUNTESS_BEHAVIOR);
 export function spawnCountess(game) {
   pointOutsideView(game, undefined, spawnPoint);
   const boss = spawnEnemy(game, game.rules.boss, spawnPoint.x, spawnPoint.y);
+  // The Blood Altar's pact makes her tougher.
+  boss.maxHp = boss.hp = boss.maxHp * (game.countessHp ?? 1);
   game.boss = boss;
   game.bossSpawned = true;
   game.bossSpawnTime = game.time;

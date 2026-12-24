@@ -16,6 +16,7 @@ import { createHazardPass } from './passes/hazards.js';
 import { createHud } from './passes/hud.js';
 import { createPickupPass } from './passes/pickups.js';
 import { createPowerPass } from './passes/powers.js';
+import { createShrinePass } from './passes/shrines.js';
 import { fillCircle, strokeCircle } from './shapes.js';
 import { computeViewport } from './viewport.js';
 
@@ -38,6 +39,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   const hazards = createHazardPass();
   const bossPass = createBossPass();
   const beastPass = createBeastPass();
+  const shrinePass = createShrinePass();
   const titlePass = createTitlePass();
   let shakeEnabled = true; // player option
   const warningGlyph = toCanvas(digitSprites('danger')['!']);
@@ -293,6 +295,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       ctx.fillStyle = ambience.background;
       ctx.fillRect(0, 0, view.width, view.height);
       ground.drawGround(ctx, view);
+      shrinePass.drawGround(ctx, game, view, game.time);
       powers.drawGround(ctx, game, view, game.time);
       pickups.draw(ctx, game, view, alpha, game.time);
       hazards.drawChests(ctx, game, view, game.time);
@@ -313,6 +316,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       entities.addActor(player, sprite, origin.playerX, origin.playerY, actorOptions);
       actorOptions.front = false;
       queueEnemies(game, alpha, frameTime);
+      shrinePass.queue(entities, game, view, game.time);
       entities.draw(ctx, view);
 
       const px = origin.playerX - view.x;
@@ -324,6 +328,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       const dawn = ambience.dawn;
       atmosphere.drawDawn(ctx, view.width, view.height, Math.max(0, (night.clock.progress - dawn.from) / (1 - dawn.from)));
       atmosphere.drawBloodMoon(ctx, view.width, view.height, night.moonLight);
+      shrinePass.drawLights(ctx, game, view, game.time);
       if (player.alive) {
         const light = heroLight(player, sprite, px, py);
         if (light) atmosphere.drawGlow(ctx, light.x, light.y);

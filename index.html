@@ -302,6 +302,35 @@
     }
 
 
+    /* ─── Shrine offer: the shrine's own light colours the card ─── */
+    #shrine {
+      --shrine: #ffd166;
+      background: radial-gradient(ellipse at center, rgba(13, 11, 31, 0.5), rgba(13, 11, 31, 0.88));
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    #shrine h2 { font-size: clamp(28px, 6vw, 44px); color: var(--shrine); text-shadow: 0 0 24px var(--shrine), 0 2px 0 var(--night-0); }
+    #shrine .subtitle { margin: 0 0 6px; font-family: var(--serif); font-style: italic; opacity: 0.8; }
+    #shrine .ornament { background: linear-gradient(90deg, transparent, var(--shrine), transparent); }
+    #shrine .offer {
+      max-width: 420px;
+      margin: 0 auto 22px;
+      padding: 16px 20px;
+      border: 1px solid var(--shrine);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(46, 53, 102, 0.92), rgba(27, 26, 58, 0.95));
+      box-shadow: 0 0 28px -8px var(--shrine);
+      text-align: left;
+    }
+    #shrine .offer h3 { margin: 0 0 10px; font: 400 24px var(--serif); color: var(--cream); text-align: center; }
+    #shrine .offer dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+    #shrine .offer dt { font: 600 11px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; padding-top: 3px; }
+    #shrine .offer dt.boon { color: #7ee05a; }
+    #shrine .offer dt.drawback { color: #ff6b8a; }
+    #shrine .offer dd { margin: 0; line-height: 1.4; }
+    #shrine .offer dd.none { opacity: 0.7; font-style: italic; }
+    #shrine .button.selected, #shrine .button:focus-visible { box-shadow: 0 0 0 2px var(--shrine); }
+
     .button.secondary { border-color: rgba(255, 209, 102, 0.45); background: rgba(13, 11, 31, 0.45); font-weight: 500; }
     .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
@@ -520,6 +549,25 @@
         <div class="ornament"></div>
         <div class="cards"></div>
         <button class="button reroll" type="button"></button>
+        <p class="help"></p>
+      </div>
+    </section>
+    <section id="shrine" class="screen" hidden data-no-joystick>
+      <div class="card">
+        <h2></h2>
+        <p class="subtitle"></p>
+        <div class="ornament"></div>
+        <div class="offer">
+          <h3></h3>
+          <dl>
+            <dt class="boon"></dt><dd class="boon"></dd>
+            <dt class="drawback"></dt><dd class="drawback"></dd>
+          </dl>
+        </div>
+        <div class="buttons">
+          <button class="button accept" type="button"></button>
+          <button class="button secondary refuse" type="button"></button>
+        </div>
         <p class="help"></p>
       </div>
     </section>

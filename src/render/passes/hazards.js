@@ -3,8 +3,9 @@
 // point to chests (gold) and to the bosses (red) when out of sight.
 
 import { animatedEffect, effectSprite } from '../../sprites/index.js';
-import { rotate } from '../../sprites/lib/pixelart.js';
+import { rotate, tint } from '../../sprites/lib/pixelart.js';
 import { toCanvas } from '../images.js';
+import { shrineColor } from './shrines.js';
 
 const CHEST_GLINT_PERIOD = 1.6; // s between two glints
 const CHEST_GLINT_LENGTH = 0.15; // s
@@ -18,10 +19,11 @@ export function createHazardPass() {
   // Pointers pre-rotated in 16 directions, built on first use.
   const pointers = {};
 
-  function pointerFor(id, angle) {
+  // `color` tints the gold arrow (shrines: each in its own light).
+  function pointerFor(id, angle, color) {
     if (!pointers[id]) {
       pointers[id] = [];
-      const source = effectSprite(id);
+      const source = color ? tint(effectSprite('pointer'), color, 0.8) : effectSprite(id);
       for (let i = 0; i < POINTER_STEPS; i++) {
         pointers[id].push(toCanvas(rotate(source, (i / POINTER_STEPS) * Math.PI * 2)));
       }
@@ -31,7 +33,7 @@ export function createHazardPass() {
   }
 
   /** Arrow at the screen edge, on the line from the hero to (worldX, worldY). */
-  function pointTo(ctx, view, cx, cy, worldX, worldY, id) {
+  function pointTo(ctx, view, cx, cy, worldX, worldY, id, color) {
     const x = worldX - view.x;
     const y = worldY - view.y;
     if (x >= 0 && y >= 0 && x <= view.width && y <= view.height) return;
@@ -43,7 +45,7 @@ export function createHazardPass() {
     const t = Math.min(Math.abs(halfW / (dx || 1e-6)), Math.abs(halfH / (dy || 1e-6)));
     const px = Math.round(view.width / 2 + dx * t);
     const py = Math.round(view.height / 2 + dy * t);
-    const image = pointerFor(id, angle);
+    const image = pointerFor(id, angle, color);
     ctx.drawImage(image, px - (image.width >> 1), py - (image.height >> 1));
   }
 
@@ -75,7 +77,7 @@ export function createHazardPass() {
       }
     },
 
-    /** Arrows at the screen edge pointing to chests and to the Countess. */
+    /** Arrows at the screen edge pointing to chests, bosses and shrines. */
     drawPointers(ctx, game, view, playerX, playerY) {
       const cx = playerX - view.x;
       const cy = playerY - view.y;
@@ -84,6 +86,14 @@ export function createHazardPass() {
       for (const e of game.enemies.active) if (e.def.pointer && !e.dead) pointTo(ctx, view, cx, cy, e.x, e.y, 'pointer');
       if (game.boss) pointTo(ctx, view, cx, cy, game.boss.x, game.boss.y - 20, 'bossPointer');
       if (game.vorgath) pointTo(ctx, view, cx, cy, game.vorgath.x, game.vorgath.y - 20, 'bossPointer');
+      // Shrines from the first minute on, until their boon is taken; the
+      // altar as long as it stands.
+      const rules = game.rules.shrines;
+      for (const shrine of game.shrines ?? []) {
+        if (shrine.state === 'used' || shrine.state === 'gone') continue;
+        if (shrine.kind !== 'altar' && !game.shrinesRevealed) continue;
+        pointTo(ctx, view, cx, cy, shrine.x, shrine.y - 20, `shrine:${shrine.kind}`, shrineColor(rules, shrine.kind));
+      }
     },
   };
 }

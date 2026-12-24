@@ -237,6 +237,35 @@ Les bonus de Lys et de Mira touchent les Orbes ou les Boules de feu, même s'ils
 - Éteints une fois utilisés.
 - Les bonus actifs apparaissent dans le HUD et sur l'écran de fin.
 
+### Choix faits au jalon 11
+
+- **Refuser** laisse le lieu allumé : on peut revenir accepter plus tard sans refaire le rituel. L'offre se rouvre quand on ressort du cercle puis qu'on y rentre.
+- **Les chevaliers poursuivent** le héros comme les autres ennemis une fois réveillés, mais ils ne sont jamais téléportés devant lui comme les traînards. Le chrono du cercle se met en pause dehors.
+- **L'Autel de sang** surgit à 5:15 (15 s après Vorgath, pour ne pas couvrir son bandeau), à 220 px devant le héros, avec une flèche rouge au bord de l'écran. Il s'enfonce sous terre à 7:00 avec la Lune si le pacte n'a pas été scellé.
+- **Le cercle** fait 44 px de rayon ; les chevaliers attendent à 62 px du centre, sur des socles.
+- **Double lame :** la 2e frappe part 0,1 s après la première, verticale, du même côté : ce qui se trouve au croisement est touché deux fois.
+- **Double dose :** la 2e Boule de feu part légèrement décalée (0,18 rad) et prend un élément au hasard parmi feu, glace, foudre et poison.
+- **Eau de jouvence :** Lys se relève à 30 % de ses PV, avec 2 s d'invulnérabilité.
+- Les bonus d'arme de Lys et de Mira restent en attente si l'arme n'est pas encore là : ils s'appliquent dès qu'elle est prise.
+
+### Simulations du jalon 11
+
+Héros invincible qui va chercher les gemmes, 3 graines par build. Trois cas : aucun lieu, le lieu d'affinité pris à 2:00, les trois lieux pris à 2:00, 3:00 et 4:00. Moyennes des dégâts reçus sur la partie et du temps contre la Comtesse :
+
+| Perso, build | Aucun lieu | Affinité | Les trois |
+|---|---|---|---|
+| Kaen, armes de la V1 | 1 340 · 31 s | 925 · 20 s | 1 095 · 23 s |
+| Kaen, tout en lames | 1 440 · 38 s | 1 045 · 27 s | 990 · 25 s |
+| Lys, armes de la V1 | 2 010 · 31 s | 1 585 · 33 s | 1 885 · 31 s |
+| Lys, tout en lumière | 2 480 · 51 s | 2 660 · 57 s | 2 490 · 45 s |
+| Mira, armes de la V1 | 1 580 · 30 s | 1 160 · 21 s | 1 325 · 24 s |
+| Mira, alchimie | 1 100 · 20 s | 975 · 22 s | 955 · 21 s |
+
+- Tous les builds gagnent sans aucun lieu : le détour n'est pas obligatoire.
+- Le lieu d'affinité de Kaen et de Mira vaut nettement le détour : environ 30 % de dégâts reçus en moins et 10 s de moins contre la Comtesse.
+- Les deux autres lieux sont à peu près neutres : leur malus compense leur bonus. C'est voulu.
+- Le compteur de dégâts ignore l'armure (Chaudron blindé, Huile de flamme) et l'Eau de jouvence ne sert jamais avec un héros invincible : ces bonus-là ne se voient pas dans le tableau.
+
 ## 6. Interface et son
 
 - **Grimoire :** une page accessible depuis l'écran titre, qui liste les réactions découvertes, avec leur déclencheur et leur effet. Celles qu'on n'a pas encore vues apparaissent en « ??? » avec un indice. Sauvegardé dans le navigateur.
@@ -265,7 +294,7 @@ Les 6 nouveaux ennemis intégrés aux vagues, et les statues de gargouille du d�
 Le boss de la Lune de sang, son thème, le 5e emplacement d'arme. Réutiliser le système de boss de la Comtesse.
 **Fini quand :** Vorgath part bien avec la Lune, et il est battu environ une fois sur trois en simulation avec un bon build.
 
-### Jalon 11 : lieux
+### Jalon 11 : lieux ✅
 Les 3 lieux, les chevaliers de pierre et les rituels, les 9 bonus et l'Autel de sang.
 **Fini quand :** faire le détour vaut le coup, sans être obligatoire pour gagner.
 
@@ -283,4 +312,5 @@ Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin
   - Lys, tout en lumière : c'est elle qui tue le plus d'ennemis avant 9:00, mais elle met 64 à 77 s à battre la Comtesse, contre 33 à 59 s pour ses autres builds.
   - Kaen, kunaïs : 18 à 36 s contre la Comtesse, la plus rapide de tous, car la salve entière touche une grande cible. Leur progression a déjà été allégée. À surveiller en jouant.
 - **Difficulté après le jalon 9 :** à build égal, le héros simulé (invincible, qui fonce chercher les gemmes sans regarder les alertes) subit environ 20 % de dégâts en plus avec Kaen et 40 à 60 % avec Lys et Mira. Les nouveaux ennemis frappent plus fort que les chauves-souris qu'ils remplacent. Les loups-garous restent la première source de dégâts, devant les gargouilles et les spectres. À reprendre au jalon 12, après des parties jouées.
+- **Grâce (Lys) :** dans les simulations, son lieu d'affinité l'aide moins que ceux de Kaen et de Mira, et pas du tout en build lumière (les écarts restent dans le bruit des 3 graines). Si ça se confirme en jouant, passer à +3 orbes ou à un soin toutes les 6 gemmes.
 - **Teintes d'état :** elles ne doivent jamais se confondre avec le rouge vif des projectiles ennemis ni avec le contour doré des élites.

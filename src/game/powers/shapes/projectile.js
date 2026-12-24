@@ -7,7 +7,8 @@
 // With `homing` (rad/s), a projectile turns towards the nearest enemy as it
 // flies (will-o'-wisps).
 // A power with `randomElements` (botched potion) draws the element of each
-// projectile when it is thrown.
+// projectile when it is thrown. With `doubleDose` (a shrine boon), each
+// projectile aimed at an enemy comes with a second one of a random element.
 
 import { createPool } from '../../../core/pool.js';
 import { damageEnemy, HIT } from '../../combat/damage.js';
@@ -16,6 +17,7 @@ import { nearestEnemies, nearestEnemy } from '../targeting.js';
 import { cooldownOf, heroBody } from './common.js';
 
 const MAX_HITS = 8; // enemies one projectile can remember having hit
+const DOUBLE_DOSE_ANGLE = 0.18; // rad between a fireball and its second dose
 const HOMING_RANGE = 160; // px a homing projectile looks for prey
 const RETARGET = 0.25; // s between two searches for prey
 const TARGET_RANGE = 220; // px, how far `nearest` looks for a target
@@ -57,7 +59,7 @@ export function createProjectilePool() {
 const origin = { x: 0, y: 0 };
 const near = [];
 
-function fire(game, power, angle) {
+function fire(game, power, angle, elements = null) {
   const { stats } = power;
   const p = game.projectiles.acquire();
   p.power = power;
@@ -68,9 +70,17 @@ function fire(game, power, angle) {
   p.vy = Math.sin(angle) * stats.speed;
   p.life = stats.lifetime;
   p.size = stats.size;
-  p.elements = power.randomElements ? game.rng.pick(power.randomElements) : power.elements;
+  p.elements = elements ?? (power.randomElements ? game.rng.pick(power.randomElements) : power.elements);
   runModifiers('onSpawn', game, power, p);
   p.pierce = Math.min(p.pierce, MAX_HITS - 1);
+}
+
+const doses = new Map(); // element id → [id], made once per element
+
+function doseElements(game, list) {
+  const id = game.rng.pick(list);
+  if (!doses.has(id)) doses.set(id, [id]);
+  return doses.get(id);
 }
 
 /** Turns a homing projectile towards its prey, at most `homing` rad/s. */
@@ -114,7 +124,10 @@ export const projectile = {
       if (targets.length === 0) return; // wait for something to shoot at
       for (let i = 0; i < stats.count; i++) {
         const t = targets[i % targets.length];
-        fire(game, power, Math.atan2(t.y - t.radius - origin.y, t.x - origin.x));
+        const angle = Math.atan2(t.y - t.radius - origin.y, t.x - origin.x);
+        fire(game, power, angle);
+        // Mira's Double dose boon: a second one, of a random element.
+        if (stats.doubleDose) fire(game, power, angle + DOUBLE_DOSE_ANGLE, doseElements(game, stats.doubleDose));
       }
     } else {
       let base = Math.atan2(player.aimY, player.aimX);

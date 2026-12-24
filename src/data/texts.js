@@ -90,6 +90,50 @@ export const TEXTS = {
     defeated: { title: 'Vorgath est vaincu', subtitle: '5e emplacement d’arme débloqué' },
   },
 
+  // Shrines (EXTENSION_V1-5.md §5): names, offer screen, boons, banners.
+  shrines: {
+    names: {
+      church: 'Église en ruine',
+      forge: 'Forge détruite',
+      alchemy: 'Boutique d’alchimie',
+      altar: 'Autel de sang',
+    },
+    lore: {
+      church: 'Une lueur dorée veille encore sous la voûte.',
+      forge: 'Les braises du foyer n’ont jamais refroidi.',
+      alchemy: 'Le chaudron bouillonne tout seul.',
+      altar: 'La Lune de sang réclame son dû.',
+    },
+    boon: 'Bonus',
+    drawback: 'Prix',
+    noDrawback: 'Aucun : ce lieu est fait pour toi',
+    accept: 'Accepter',
+    refuse: 'Refuser',
+    acceptPact: 'Sceller le pacte',
+    help: '1 ou Entrée pour accepter · 2 ou Échap pour refuser',
+    helpTouch: 'Refuser laisse le lieu allumé : tu pourras revenir',
+    boons: {
+      grace: { name: 'Grâce', boon: '+2 Orbes de lumière · soin toutes les 8 gemmes au lieu de 12' },
+      blessedBlade: { name: 'Lame bénie', boon: 'La Lame du renard gagne l’élément lumière', drawback: '-15 PV max' },
+      candles: { name: 'Cierges', boon: 'Les Boules de feu laissent une flaque de lumière (4 dégâts toutes les 0,5 s, 2 s)', drawback: '-8 % de vitesse' },
+      twinBlade: { name: 'Double lame', boon: 'La Lame du renard frappe deux fois, en croix · +20 % de dégâts' },
+      steelOrbs: { name: 'Orbes d’acier', boon: '+40 % de dégâts des Orbes de lumière, qui repoussent', drawback: '-8 % de vitesse' },
+      ironCauldron: { name: 'Chaudron blindé', boon: '-3 dégâts reçus par coup', drawback: '+10 % de temps de recharge' },
+      doubleDose: { name: 'Double dose', boon: 'Chaque Boule de feu en lance une 2e, d’un élément au hasard' },
+      youth: { name: 'Eau de jouvence', boon: 'Ressuscite une fois, à 30 % des PV', drawback: '-10 % de dégâts' },
+      flameOil: { name: 'Huile de flamme', boon: 'La Lame du renard gagne l’élément feu', drawback: '+2 dégâts reçus par coup' },
+      pact: { name: 'Pacte de sang', boon: '+30 % de dégâts jusqu’à l’aube', drawback: '-30 % de PV max · la Comtesse a +20 % de PV' },
+    },
+    // Banners
+    revealed: { title: 'Des lueurs au loin', subtitle: 'Trois lieux attendent d’être trouvés' },
+    ritual: { title: 'Le rituel commence', subtitle: 'Reste dans le cercle · brise les chevaliers' },
+    done: { title: 'Le rituel est accompli' },
+    altarRise: { title: 'Un autel de sang surgit', subtitle: 'Un pacte, le temps d’une lune' },
+    altarSink: { title: 'L’autel s’enfonce sous terre' },
+    taken: { title: '{name}' },
+    revive: { title: 'Eau de jouvence', subtitle: 'Une seconde chance' },
+  },
+
   gameOver: {
     title: "L'aube attendra",
     subtitle: 'La nuit a eu raison de {name}.',
@@ -253,6 +297,7 @@ export const TEXTS = {
     mimic: 'Coffre mordeur',
     spectre: 'Spectre',
     armor: 'Armure hantée',
+    stoneKnight: 'Chevalier de pierre',
   },
 
   // Banners announcing what the night brings.
@@ -290,6 +335,8 @@ export const TEXTS = {
     elite: 'Élite',
     boss: 'Comtesse',
     vorgath: 'Vorgath',
+    shrine: 'Lieu suivant',
+    ritual: 'Finir le rituel',
     win: 'Victoire',
     levelUp: 'Niveau +1',
     give: 'Donner',
@@ -352,5 +399,8 @@ export const TEXTS = {
     elements: { fire: 'feu', ice: 'glace', lightning: 'foudre', poison: 'poison' },
     cloud: 'Nuage grognon',
     cloudFlash: 'Nuage grognon (foudroie)',
+    shrines: 'Lieux à explorer',
+    shrineLit: 'allumé',
+    shrineOut: 'éteint',
   },
 };

@@ -1,5 +1,5 @@
 // Power modifiers (GAME_DESIGN.md §4): pierce, explosion, chain (bounce
-// comes with the V2 power creator).
+// comes with the V2 power creator), and candles, given by a shrine.
 //
 // A modifier reacts to moments in a power's life. Shapes call `runModifiers`
 // at those moments, so adding a modifier never means editing a shape.
@@ -42,6 +42,26 @@ export const MODIFIERS = {
     },
   },
 
+  /**
+   * Mira's Candles boon (shrines): a direct hit leaves a pool of light at
+   * the enemy's feet, which burns like holy water for a moment.
+   */
+  candles: {
+    onImpact(game, power, enemy) {
+      const candle = power.candle;
+      if (!candle) return;
+      const z = game.zones.acquire();
+      z.power = candle;
+      z.x = enemy.x;
+      z.y = enemy.y;
+      z.angle = 0;
+      z.radius = candle.stats.radius * game.player.areaMultiplier;
+      z.life = z.duration = candle.stats.duration;
+      z.tick = candle.stats.tickInterval; // the fireball itself just hit
+      game.events.push({ type: 'splash', x: z.x, y: z.y, radius: z.radius, look: 'candle', power: power.def.id });
+    },
+  },
+
   /** Jumps from the target to `stats.chain` more enemies, one after another. */
   chain: {
     onImpact(game, power, enemy) {
@@ -66,9 +86,9 @@ export const MODIFIERS = {
   },
 };
 
-/** Runs one hook of every modifier listed by the power. */
+/** Runs one hook of every modifier the power has (its own, plus shrine ones). */
 export function runModifiers(hook, game, power, ...args) {
-  for (const id of power.def.modifiers) {
+  for (const id of power.modifiers ?? power.def.modifiers) {
     const modifier = MODIFIERS[id];
     if (!modifier) throw new Error(`Unknown modifier "${id}"`);
     modifier[hook]?.(game, power, ...args);

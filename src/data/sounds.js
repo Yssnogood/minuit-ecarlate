@@ -453,4 +453,63 @@ export const SOUNDS = {
     ],
   },
   uiBack: { voices: [{ wave: 'triangle', freq: [520, 330], time: 0.1, gain: 0.06 }] },
+
+  // Shrines (version 1.5)
+  // Stone grinding as a statue wakes up.
+  knightWake: {
+    gap: 0.15,
+    pitchSpread: 0.1,
+    voices: [
+      { wave: 'noise', time: 0.45, gain: 0.12, attack: 0.05, filter: { type: 'lowpass', freq: 500 } },
+      { wave: 'sawtooth', freq: [70, 55], time: 0.4, gain: 0.04, filter: { type: 'lowpass', freq: 300 } },
+    ],
+  },
+  // A low choir chord as the circle lights up.
+  ritualStart: {
+    voices: [
+      { wave: 'sine', freq: 147, time: 1.6, gain: 0.12, attack: 0.25 },
+      { wave: 'triangle', freq: 220, time: 1.6, gain: 0.06, attack: 0.3 },
+      { wave: 'triangle', freq: 294, time: 1.4, gain: 0.05, attack: 0.4, delay: 0.1 },
+    ],
+  },
+  // The chord resolves upward.
+  ritualDone: {
+    voices: [
+      { wave: 'triangle', freq: 392, time: 0.5, gain: 0.08 },
+      { wave: 'triangle', freq: 494, time: 0.5, gain: 0.07, delay: 0.1 },
+      { wave: 'triangle', freq: 587, time: 0.9, gain: 0.07, delay: 0.2 },
+      { wave: 'noise', time: 0.6, gain: 0.025, delay: 0.2, filter: { type: 'highpass', freq: 6000 } },
+    ],
+  },
+  // A bright chime with a long tail: the boon is yours.
+  boonTaken: {
+    voices: [
+      { wave: 'sine', freq: 784, time: 1.2, gain: 0.1, attack: 0.005 },
+      { wave: 'sine', freq: 1175, time: 1, gain: 0.06, attack: 0.005, delay: 0.05 },
+      { wave: 'sine', freq: 1568, time: 0.8, gain: 0.04, attack: 0.005, delay: 0.12 },
+    ],
+  },
+  // A dark heartbeat and a falling growl.
+  pactSealed: {
+    voices: [
+      { wave: 'sine', freq: [90, 50], time: 0.25, gain: 0.25 },
+      { wave: 'sine', freq: [90, 50], time: 0.25, gain: 0.22, delay: 0.3 },
+      { wave: 'sawtooth', freq: [220, 110], time: 1, gain: 0.05, delay: 0.3, filter: { type: 'lowpass', freq: 900 } },
+    ],
+  },
+  // Earth heaving: the altar comes up.
+  altarRise: {
+    voices: [
+      { wave: 'noise', time: 1.2, gain: 0.12, attack: 0.3, filter: { type: 'lowpass', freq: 400 } },
+      { wave: 'sine', freq: [55, 82], time: 1.2, gain: 0.15, attack: 0.3 },
+    ],
+  },
+  // A rising shimmer: back on her feet.
+  revive: {
+    voices: [
+      { wave: 'triangle', freq: [330, 990], time: 0.7, gain: 0.08, attack: 0.05 },
+      { wave: 'sine', freq: [660, 1320], time: 0.8, gain: 0.05, attack: 0.05, delay: 0.1 },
+      { wave: 'noise', time: 0.6, gain: 0.03, delay: 0.1, filter: { type: 'highpass', freq: 5000 } },
+    ],
+  },
 };
