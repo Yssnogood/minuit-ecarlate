@@ -502,6 +502,13 @@ export const SOUNDS = {
       { wave: 'triangle', freq: 294, time: 1.4, gain: 0.05, attack: 0.4, delay: 0.1 },
     ],
   },
+  // A low pulse repeated while the ritual lasts (app/sounds.js).
+  ritualHum: {
+    voices: [
+      { wave: 'sine', freq: 73, time: 1.4, gain: 0.08, attack: 0.5 },
+      { wave: 'triangle', freq: 110, time: 1.2, gain: 0.03, attack: 0.6 },
+    ],
+  },
   // The chord resolves upward.
   ritualDone: {
     voices: [

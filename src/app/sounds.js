@@ -60,8 +60,12 @@ const SAME_NAME = new Set([
 // Items whose pickup has its own sound (a heal already sounds through 'heal').
 const PICKUP_SOUNDS = { shield: 'shieldUp', magnet: 'magnet' };
 
+// While a ritual is under way, a low hum pulses under the music.
+const RITUAL_HUM_PERIOD = 1.6; // s of game time
+
 /** @param {object} audio src/audio/audio.js */
 export function createSoundDirector(audio) {
+  let nextHum = 0;
   return {
     /** Sound effects for one step's events. */
     consume(events) {
@@ -92,6 +96,12 @@ export function createSoundDirector(audio) {
     /** The tune for the current moment of a run, worked out from its state. */
     updateMusic(game) {
       audio.setMusic(musicFor(game));
+      const ritual = !game.over && game.shrines?.some((s) => s.state === 'ritual');
+      if (!ritual) nextHum = 0;
+      else if (game.time >= nextHum) {
+        audio.play('ritualHum');
+        nextHum = game.time + RITUAL_HUM_PERIOD;
+      }
     },
   };
 }
