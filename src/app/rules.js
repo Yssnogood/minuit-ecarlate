@@ -4,6 +4,7 @@
 import { FEEL } from '../config/feel.js';
 import { COUNTESS, SUNRISE, VORGATH } from '../data/boss.js';
 import { COMBAT } from '../data/combat.js';
+import { DROPS } from '../data/drops.js';
 import { ELEMENTS, FREEZE } from '../data/elements.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PASSIVES } from '../data/passives.js';
@@ -34,4 +35,5 @@ export const RULES = {
   sunrise: SUNRISE,
   vorgath: VORGATH,
   shrines: SHRINES,
+  drops: DROPS,
 };

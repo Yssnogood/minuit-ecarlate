@@ -5,6 +5,7 @@
 import { spawnEnemy } from '../enemies/enemies.js';
 import { recordGrave } from '../enemies/necromancer.js';
 import { dropChest } from '../progression/chests.js';
+import { dropOnKill } from '../progression/drops.js';
 import { dropGem } from '../progression/gems.js';
 import { applyElements, elementKnockback, elementMultiplier } from '../powers/elements.js';
 import { finishReaction, findReaction } from './reactions.js';
@@ -40,6 +41,7 @@ export function hurtEnemy(game, enemy, amount, sourceId, crit = false, flash = t
     game.events.push({ type: 'kill', x: enemy.x, y: enemy.y, enemy: enemy.def.id, elite: enemy.elite });
     dropGem(game, enemy.x, enemy.y - 2, enemy.xp);
     if (enemy.elite || enemy.def.dropsChest) dropChest(game, enemy.x, enemy.y);
+    dropOnKill(game, enemy.x + 6, enemy.y);
     if (enemy.def.raisable) recordGrave(game, enemy);
     if (enemy.def.split) splitEnemy(game, enemy);
   }
@@ -120,7 +122,22 @@ export function damagePlayer(game, amount) {
   const { player } = game;
   // Nothing hurts her once the Countess has fallen and the sun is rising.
   if (player.hurtTimer > 0 || player.invincible || !player.alive || game.ending) return false;
-  const taken = Math.max(1, Math.round(amount - player.armor));
+  let taken = Math.max(1, Math.round(amount - player.armor));
+  if (player.shieldHp > 0) {
+    // The bubble shield soaks the hit first (EXTENSION_V1-5.md §6).
+    const soaked = Math.min(player.shieldHp, taken);
+    player.shieldHp -= soaked;
+    taken -= soaked;
+    if (player.shieldHp <= 0) {
+      player.shieldTime = 0;
+      game.events.push({ type: 'shieldBreak', x: player.x, y: player.y });
+    }
+    if (taken <= 0) {
+      player.hurtTimer = game.rules.combat.invulnerability;
+      game.events.push({ type: 'shieldHit', x: player.x, y: player.y });
+      return true;
+    }
+  }
   player.hp = Math.max(0, player.hp - taken);
   player.hurtTimer = game.rules.combat.invulnerability;
   game.events.push({ type: 'hurt', x: player.x, y: player.y - 24, value: taken });

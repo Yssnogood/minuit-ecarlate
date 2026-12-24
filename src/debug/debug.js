@@ -6,6 +6,7 @@ import { DEBUG } from '../config/debug.js';
 import { hurtEnemy } from '../game/combat/damage.js';
 import { canFreeze } from '../game/combat/status.js';
 import { clearEnemies, jumpToMinute, spawnAround, summonBoss, summonVorgath } from '../game/game.js';
+import { dropItem } from '../game/progression/drops.js';
 import { applyUpgrade } from '../game/progression/upgrades.js';
 import { finishRituals, nextShrine } from '../game/world/shrines.js';
 import { addXp } from '../game/progression/xp.js';
@@ -19,7 +20,8 @@ import { createDebugPanel } from './panel.js';
  * @param {object} options.input
  * @param {object} options.texts        data/texts.js
  * @param {string[]} options.enemyIds   enemy types that can be spawned
- * @param {Array<{kind: string, id: string, name: string}>} options.items weapons and passives to give
+ * @param {Array<{kind: string, id: string, name: string}>} options.items weapons, passives and
+ *   dropped items (kind 'drop', put on the ground next to the hero) to give
  * @param {object} options.audio      src/audio/audio.js (exposed as window.__audio)
  */
 export function installDebug({ root, app, renderer, input, audio, texts, enemyIds, items }) {
@@ -158,9 +160,14 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
       }
       app.requestRender();
     },
-    /** Adds a weapon or passive, or raises it one level if already owned. */
+    /** Adds a weapon or passive (or raises it one level), or drops an item nearby. */
     give(kind, id) {
       const g = game();
+      if (kind === 'drop') {
+        dropItem(g, id, g.player.x + DEBUG.dropOffset, g.player.y);
+        app.requestRender();
+        return;
+      }
       const owned = (kind === 'weapon' ? g.powers : g.passives).find((p) => p.def.id === id);
       const max = kind === 'weapon' ? g.rules.progression.maxWeaponLevel : g.rules.passives[id].maxLevel;
       const full = kind === 'weapon' ? g.powers.length >= g.maxWeapons : g.passives.length >= g.rules.progression.maxPassives;

@@ -87,7 +87,8 @@ test('the horde is thinned while he hunts, and the moon does not speed him up', 
   step(game, seconds(20));
   assert.ok(game.vorgath);
   const withBeast = game.enemies.size;
-  assert.ok(withBeast <= Math.round(250 * 1.5 * V.crowdFactor) + 2, `${withBeast} enemies`);
+  // Bat swarms arrive in bursts, so the count can overshoot the target a bit.
+  assert.ok(withBeast <= Math.round(250 * 1.5 * V.crowdFactor) * 1.05, `${withBeast} enemies`);
 
   const { game: g2, beast } = duel(200);
   beast.state = 'chase';

@@ -12,8 +12,10 @@ const formatClock = ({ hours, minutes }) => `${hours} h ${String(minutes).padSta
 export function recordText(record, texts, nightClock) {
   if (!record) return null;
   const t = texts.select;
-  if (record.won) return t.recordWin.replace('{time}', formatTime(record.bossTime));
-  return t.recordTime.replace('{clock}', formatClock(clockAt(nightClock, record.time / 60)));
+  const text = record.won
+    ? t.recordWin.replace('{time}', formatTime(record.bossTime))
+    : t.recordTime.replace('{clock}', formatClock(clockAt(nightClock, record.time / 60)));
+  return record.vorgath ? `${text} · ${t.vorgath}` : text;
 }
 
 /**

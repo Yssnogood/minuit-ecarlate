@@ -5,7 +5,7 @@ import { createPool } from '../../core/pool.js';
 import { damagePlayer } from '../combat/damage.js';
 
 function createShot() {
-  return { poolIndex: -1, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, life: 0, damage: 0, radius: 0, scale: 1 };
+  return { poolIndex: -1, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, life: 0, damage: 0, radius: 0, scale: 1, tried: [] };
 }
 
 export function createShotPool() {
@@ -26,6 +26,7 @@ export function fireEnemyShot(game, x, y, angle, shot, scale = 1) {
   s.damage = shot.damage * scale;
   s.radius = shot.radius * scale;
   s.scale = scale;
+  s.tried.length = 0; // weapons that already tried to break it (combat/parry.js)
   return s;
 }
 

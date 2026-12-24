@@ -28,13 +28,14 @@ import { computeViewport } from './viewport.js';
  * @param {object} options.ambience config/ambience.js
  * @param {object} options.terrain  data/terrain.js
  * @param {Array}  options.gemTiers data/progression.js → gems.tiers
+ * @param {object} options.drops    data/drops.js → DROPS
  * @param {number} options.seed
  */
-export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, seed }) {
+export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTiers, drops, seed }) {
   const display = context2d(canvas, { alpha: false });
   const effects = createEffects(ambience.effects);
   const powers = createPowerPass(ambience.orbGlow);
-  const pickups = createPickupPass(gemTiers);
+  const pickups = createPickupPass(gemTiers, drops);
   const hud = createHud();
   const hazards = createHazardPass();
   const bossPass = createBossPass();
@@ -333,6 +334,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
         const light = heroLight(player, sprite, px, py);
         if (light) atmosphere.drawGlow(ctx, light.x, light.y);
         powers.drawAir(ctx, game, origin.playerX, origin.playerY, view, alpha, game.time);
+        pickups.drawShield(ctx, player, px, py);
       }
       bossPass.drawAir(ctx, game.boss, view, alpha, game.time);
       beastPass.drawAir(ctx, game.vorgath, view, alpha, game.time);

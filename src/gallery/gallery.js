@@ -338,6 +338,13 @@ for (const id of ['ghoul', 'acolyte', 'werewolf']) {
     drawScaled(c.ctx, image, 6);
     projectiles.append(figure(c.canvas, T.gems[id]));
   }
+  // Items dropped by enemies, and the bubble shield around the hero.
+  for (const id of ['healSmall', 'healLarge', 'bubble', 'moonMagnet', 'shieldBubble']) {
+    const image = effectSprite(id);
+    const c = pixelCanvas(image.width, image.height, 6);
+    drawScaled(c.ctx, image, 6);
+    projectiles.append(figure(c.canvas, T.drops[id]));
+  }
   // Night: blood bolts, chest, clock icons.
   for (const id of ['bloodShot', 'bloodShotLarge', 'chest']) {
     const frames = animatedEffect(id);

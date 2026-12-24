@@ -17,6 +17,7 @@ import { createNightState, updateNight } from './night/night.js';
 import { createPlayer, updatePlayer } from './player/player.js';
 import { refreshHeroStats } from './player/stats.js';
 import { createChestPool, updateChests } from './progression/chests.js';
+import { createDropPool, createDropState, updateDrops } from './progression/drops.js';
 import { createGemPool, updateGems } from './progression/gems.js';
 import { createProgress } from './progression/xp.js';
 import { addPower, updatePowers } from './powers/powers.js';
@@ -48,6 +49,7 @@ import { createZonePool } from './powers/shapes/zone.js';
  * @property {object} sunrise   data/boss.js → SUNRISE
  * @property {object} [vorgath] data/boss.js → VORGATH
  * @property {object} [shrines] data/shrines.js → SHRINES
+ * @property {object} [drops]   data/drops.js → DROPS
  */
 
 const STILL = Object.freeze({ x: 0, y: 0 });
@@ -111,6 +113,8 @@ export function createGame({ seed, character, rules, spawning = true }) {
     projectiles: createProjectilePool(),
     shots: createShotPool(), // enemy projectiles
     chests: createChestPool(),
+    drops: createDropPool(), // heals, bubble, magnet
+    dropState: createDropState(),
     zones: createZonePool(),
     strikes: createStrikePool(), // stars falling from the sky
     gems: createGemPool(),
@@ -120,7 +124,7 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Whoever consumes them clears the array.
     events: [],
     // vorgath: null (never met), 'escaped' or 'defeated'
-    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {}, vorgath: null, vorgathTime: 0 },
+    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {}, vorgath: null, vorgathTime: 0, met: {} },
     reactionsSeen: [], // reactions already named once this run
     scratch: { near: [] }, // reusable query buffer
   };
@@ -165,6 +169,7 @@ export function updateGame(game, direction, dt) {
   if (game.ending) return; // the Countess just fell
   updateGems(game, dt);
   updateChests(game, dt);
+  updateDrops(game, dt);
   recycleFarEnemies(game);
 }
 

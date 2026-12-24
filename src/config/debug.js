@@ -12,6 +12,7 @@ export const DEBUG = {
   // Forcing a status on enemies: within this many px of the hero, for this long.
   statusRange: 160,
   statusDuration: 6,
+  dropOffset: 28, // px to the right of the hero where a given item lands
   keys: {
     hitbox: 'KeyH',
     invincible: 'KeyI',

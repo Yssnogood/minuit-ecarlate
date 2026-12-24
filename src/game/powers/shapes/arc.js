@@ -5,6 +5,7 @@
 // twice.
 
 import { damageEnemy } from '../../combat/damage.js';
+import { breakShotsInArc } from '../../combat/parry.js';
 import { runModifiers } from '../modifiers.js';
 import { cooldownOf } from './common.js';
 
@@ -45,6 +46,7 @@ export const arc = {
     const cx = player.x;
     const cy = player.y + player.hitbox.offsetY;
     const { range, height } = arcReach(power, player);
+    breakShotsInArc(game, cx, cy, range, height, state.side, stats.count >= 2, stats.breakShots, null);
     game.grid.query(cx, cy, Math.max(range, height) + QUERY_MARGIN, near);
 
     for (const e of near) {
@@ -77,6 +79,7 @@ function crossSlash(power, game) {
   const cy = player.y + player.hitbox.offsetY;
   const rx = height * 1.2;
   const ry = range;
+  breakShotsInArc(game, cx, cy, rx, ry, state.side, true, power.stats.breakShots, null);
   game.grid.query(cx, cy, Math.max(rx, ry) + QUERY_MARGIN, near);
   for (const e of near) {
     if (e.dead) continue;

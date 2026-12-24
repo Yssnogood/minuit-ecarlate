@@ -235,3 +235,69 @@ export const DIGITS = {
   danger: glyphSet('#ff2e4c', '#2a0a12'), // warnings (werewolf about to charge)
   blood: glyphSet('#ffb3c1', '#3a0a16'), // the clock during the Blood Moon
 };
+
+// ── Items dropped by enemies (EXTENSION_V1-5.md §6) ─────────────────────────
+// Heals are rose, never the bright red of the enemy bolts.
+
+const HEART = { p: '#ff7aa8', P: '#c94a7c', d: '#8a2a5a', W: '#fff0f6' };
+
+/** Items on the ground: small and large heal, bubble, moon magnet. */
+export const DROP_ITEMS = {
+  healSmall: outlinedSprite(
+    ['.pp.pp.', 'pWpppPp', 'pppppPp', '.pppPp.', '..pPd..', '...d...'],
+    HEART,
+    { mode: 'uniform', color: '#1b0a1a' },
+  ),
+  // The large heal has a gold rim, so it reads as the better one at a glance.
+  healLarge: outlinedSprite(
+    [
+      '..ppp.ppp..',
+      '.pWWppppPp.',
+      'pWWpppppPPp',
+      'ppppppppPPp',
+      'pppppppPPPd',
+      '.pppppPPPd.',
+      '..pppPPPd..',
+      '...pPPPd...',
+      '....pPd....',
+      '.....d.....',
+    ],
+    HEART,
+    { mode: 'uniform', color: '#ffd166' },
+  ),
+  bubble: outlinedSprite(
+    ['...bbb...', '.bbcccbb.', '.bcWcccb.', 'bcWcccccb', 'bcccccccb', 'bccccccLb', '.bcccccb.', '.bbcLcbb.', '...bbb...'],
+    { b: '#5fb8e8', c: '#bfeaff', L: '#8fd3f5', W: '#ffffff' },
+    { mode: 'uniform', color: '#12263a' },
+  ),
+  // A moonstone horseshoe: violet body, silver tips.
+  moonMagnet: outlinedSprite(
+    ['.ww...ww.', 'wWWw.wWWw', 'vVVv.vVVv', 'vVVv.vVVv', 'vVVvvvVVv', '.vVVVVVv.', '..vvvvv..'],
+    { v: '#6a3fc6', V: '#a985ff', w: '#c6d4e8', W: '#ffffff' },
+    { mode: 'uniform', color: '#160c2e' },
+  ),
+};
+
+/**
+ * The bubble shield around the hero: a pale ring with a glint on the upper
+ * left, computed rather than typed so it stays perfectly round.
+ */
+function bubbleRing(radius) {
+  const size = radius * 2 + 1;
+  const rows = [];
+  for (let y = 0; y < size; y++) {
+    let row = '';
+    for (let x = 0; x < size; x++) {
+      const dx = x - radius;
+      const dy = y - radius;
+      const d = Math.hypot(dx, dy);
+      if (d > radius + 0.4 || d < radius - 1.2) row += '.';
+      else if (dx < 0 && dy < 0 && Math.abs(dx - dy) < 4) row += 'W';
+      else row += dy > radius * 0.4 ? 'B' : 'b';
+    }
+    rows.push(row);
+  }
+  return sprite(rows, { b: '#9be7ff', B: '#5fb8e8', W: '#ffffff' });
+}
+
+export const SHIELD_BUBBLE = bubbleRing(13);

@@ -139,6 +139,7 @@ export function spawnEnemy(game, def, x, y, elite = false) {
   const boost = game.rules.elites;
   enemy.uid = ++game.nextUid;
   enemy.def = def;
+  game.stats.met[def.id] = true; // for the grimoire's bestiary
   enemy.elite = elite;
   enemy.flying = def.tags.includes('flying');
   enemy.boss = def.tags.includes('boss');

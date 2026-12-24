@@ -176,6 +176,12 @@
     #gameover dt { text-align: left; opacity: 0.65; }
     #gameover dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--gold); }
     #gameover .weapons { grid-column: 1 / -1; margin-top: 8px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.5; }
+    /* The summary grew with version 1.5: let it scroll on short screens. */
+    #gameover { overflow-y: auto; }
+    /* Scrollbars of the menus in the game's colours, not the system's */
+    #gameover, #select, #grimoire .entries { scrollbar-width: thin; scrollbar-color: rgba(255, 209, 102, 0.45) transparent; }
+    #gameover .card { max-height: 100%; }
+    #gameover .discovered { margin: -14px 0 22px; font: italic 15px var(--serif); color: #c8fbff; }
     /* Victory: the same card, in morning light */
     #gameover.victory { background: radial-gradient(ellipse at center, rgba(120, 72, 30, 0.55), rgba(27, 20, 40, 0.92)); }
     #gameover.victory h2 { color: #fff3c4; text-shadow: 0 0 28px rgba(255, 209, 102, 0.6), 0 2px 0 var(--night-0); }
@@ -415,6 +421,46 @@
       #select .details { display: block; }
     }
 
+    /* ─── Grimoire: reactions and bestiary, over the title ─── */
+    #grimoire { z-index: 2; }
+    #grimoire .card { width: min(720px, 94vw); box-sizing: border-box; max-height: 100vh; max-height: 100dvh; display: flex; flex-direction: column; padding: 24px 16px; }
+    #grimoire h2 { font-size: clamp(30px, 6vw, 48px); }
+    #grimoire .subtitle { margin: 0 0 6px; font-family: var(--serif); font-style: italic; opacity: 0.8; }
+    #grimoire .ornament { margin-bottom: 14px; }
+    #grimoire .tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+    #grimoire .tab {
+      padding: 7px 18px;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 999px;
+      background: rgba(13, 11, 31, 0.45);
+      color: var(--cream);
+      font: 600 12px var(--sans);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    #grimoire .tab.selected { border-color: var(--gold); background: rgba(255, 209, 102, 0.18); color: var(--gold); }
+    #grimoire .count { margin: 0 0 12px; font-size: 12px; opacity: 0.6; }
+    #grimoire .entries { margin: 0; padding: 2px 4px; list-style: none; overflow-y: auto; display: grid; gap: 10px; text-align: left; min-height: 0; }
+    #grimoire .entries.bestiary { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+    #grimoire .entry {
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 209, 102, 0.22);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(46, 53, 102, 0.85), rgba(27, 26, 58, 0.92));
+    }
+    #grimoire .entry h3 { margin: 0 0 6px; font: 400 21px var(--serif); color: var(--cream); }
+    #grimoire .entry .line { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+    #grimoire .entry .line b { font: 600 11px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-right: 4px; }
+    #grimoire .reaction { border-left: 3px solid var(--tint); }
+    #grimoire .reaction h3 { color: var(--tint); }
+    #grimoire .unknown { opacity: 0.7; border-style: dashed; }
+    #grimoire .unknown h3 { color: var(--cream); letter-spacing: 0.2em; }
+    #grimoire .enemy { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; }
+    #grimoire .enemy .picture { display: grid; place-items: center; width: 64px; height: 64px; }
+    #grimoire .enemy canvas { image-rendering: pixelated; max-width: 64px; max-height: 64px; }
+    #grimoire #grimoire-close { margin: 16px auto 0; }
+
     /* ─── Options ─── */
     #options { z-index: 2; }
     #options .rows { display: grid; gap: 10px; min-width: min(380px, 86vw); margin: 0 auto 24px; text-align: left; }
@@ -512,6 +558,7 @@
         <ol class="steps"></ol>
         <div class="buttons">
           <button id="play" class="button" type="button"></button>
+          <button id="title-grimoire" class="button secondary" type="button"></button>
           <button id="title-options" class="button secondary" type="button"></button>
         </div>
         <p class="help"></p>
@@ -578,10 +625,23 @@
         <div class="ornament"></div>
         <p class="record" hidden></p>
         <dl class="summary"></dl>
+        <p class="discovered" hidden></p>
         <div class="buttons">
           <button id="restart" class="button" type="button"></button>
           <button id="change-hero" class="button secondary" type="button"></button>
         </div>
+        <p class="help"></p>
+      </div>
+    </section>
+    <section id="grimoire" class="screen" hidden data-no-joystick>
+      <div class="card">
+        <h2></h2>
+        <p class="subtitle"></p>
+        <div class="ornament"></div>
+        <div class="tabs"></div>
+        <p class="count"></p>
+        <ul class="entries"></ul>
+        <button id="grimoire-close" class="button" type="button"></button>
         <p class="help"></p>
       </div>
     </section>

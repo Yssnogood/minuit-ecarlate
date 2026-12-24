@@ -28,6 +28,8 @@ export function createPlayer(character, x = 0, y = 0) {
     critChance: character.critChance,
     boons: [], // hero effects of shrine boons (game/progression/boons.js)
     revives: 0, // the Elixir of youth brings her back once
+    shieldHp: 0, // damage the bubble shield can still absorb
+    shieldTime: 0, // s before the bubble fades
     reviveHeal: 0, // share of max HP she comes back with
     // Last direction the hero moved in (aim of movement-aimed weapons)
     aimX: 1,
