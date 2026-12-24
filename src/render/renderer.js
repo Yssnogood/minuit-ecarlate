@@ -6,7 +6,7 @@ import { digitSprites, eliteSprite, enemySprite, heroSprite, tintedSprite } from
 import { cameraOrigin } from './camera.js';
 import { context2d, createCanvas, toCanvas } from './images.js';
 import { createAtmosphere } from './passes/atmosphere.js';
-import { createBeastPass } from './passes/beast.js';
+import { createBeastPass, leapHeight } from './passes/beast.js';
 import { createBossPass } from './passes/boss.js';
 import { createTitlePass } from './passes/title.js';
 import { createEffects } from './passes/effects.js';
@@ -99,13 +99,6 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
   }
 
   /** The sprite of an enemy with the tint of its status, if any. */
-  /** Height of Vorgath's leap: an arc over its flight, highest halfway. */
-  function leapHeight(e) {
-    const flight = e.def.attacks.leap.flight;
-    const t = 1 - Math.max(0, e.stateTimer) / flight;
-    return Math.round(Math.sin(t * Math.PI) * ambience.leapHeight);
-  }
-
   function statusSprite(e, base, time) {
     const tints = ambience.statusTints;
     if (e.reactionFlash > 0) {
@@ -143,7 +136,7 @@ export function createRenderer(canvas, { engine, feel, ambience, terrain, gemTie
       // A spectre out of reach is only half seen.
       actorOptions.alpha = e.intangible ? ambience.ghostAlpha.drift : e.harmless && e.def.spectre ? ambience.ghostAlpha.forming : 1;
       // Vorgath's chains glow red-hot near the end of the Blood Moon.
-      actorOptions.lift = e.state === 'leap' ? leapHeight(e) : 0;
+      actorOptions.lift = leapHeight(e, ambience.leapHeight);
       const id = e.glowing && e.def.glowSprite ? e.def.glowSprite : e.def.sprite;
       const base = e.elite ? eliteSprite(id) : enemySprite(id);
       entities.addActor(e, statusSprite(e, base, game.time), x, y, actorOptions);

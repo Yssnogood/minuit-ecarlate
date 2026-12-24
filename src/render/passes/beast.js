@@ -24,6 +24,20 @@ function filledEllipse(ctx, x, y, radius) {
   ctx.fill();
 }
 
+/**
+ * How high an enemy is drawn above its shadow: Vorgath rises in an arc over
+ * his leap, highest halfway. Anything else stays on the ground, including
+ * the biting chest, whose lunge is also called 'leap'.
+ * @param {object} e     enemy
+ * @param {number} peak  px at the top of the arc
+ */
+export function leapHeight(e, peak) {
+  const leap = e.state === 'leap' ? e.def.attacks?.leap : null;
+  if (!leap?.flight) return 0;
+  const t = 1 - Math.max(0, e.stateTimer) / leap.flight;
+  return Math.round(Math.sin(t * Math.PI) * peak);
+}
+
 export function createBeastPass() {
   /** The landing spot: a red circle that fills up until he lands. */
   function drawLeapMark(ctx, e, view, time) {
