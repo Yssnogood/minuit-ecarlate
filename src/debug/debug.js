@@ -7,6 +7,7 @@ import { hurtEnemy } from '../game/combat/damage.js';
 import { canFreeze } from '../game/combat/status.js';
 import { clearEnemies, jumpToMinute, spawnAround, summonBoss, summonVorgath } from '../game/game.js';
 import { applyUpgrade } from '../game/progression/upgrades.js';
+import { finishRituals, nextShrine } from '../game/world/shrines.js';
 import { addXp } from '../game/progression/xp.js';
 import { createDebugPanel } from './panel.js';
 
@@ -83,6 +84,25 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
       summonVorgath(game());
       app.requestRender();
     },
+    /** Teleports the hero just below the closest shrine left to visit. */
+    goToShrine() {
+      const g = game();
+      const shrine = nextShrine(g);
+      if (!shrine) return;
+      const { player } = g;
+      player.x = player.prevX = shrine.x;
+      player.y = player.prevY = shrine.y + g.rules.shrines.radius + 30;
+      const camera = app.scene.camera;
+      camera.x = camera.prevX = player.x;
+      camera.y = camera.prevY = player.y;
+      app.requestRender();
+    },
+    /** Ends the rituals under way: knights broken, time done. */
+    finishRitual() {
+      const g = game();
+      for (const knight of finishRituals(g)) hurtEnemy(g, knight, Math.ceil(knight.hp) + 1, null);
+      app.requestRender();
+    },
     /** The Countess, right now, wherever the clock is. */
     summonBoss() {
       summonBoss(game());
@@ -151,7 +171,7 @@ export function installDebug({ root, app, renderer, input, audio, texts, enemyId
   };
 
   // Actions on the run do nothing outside a run (title, character select).
-  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonVorgath', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give', 'applyStatus']) {
+  for (const name of ['jumpToMinute', 'spawn', 'stress', 'summonVorgath', 'summonBoss', 'defeatBoss', 'killAll', 'levelUp', 'give', 'applyStatus', 'goToShrine', 'finishRitual']) {
     const action = actions[name];
     actions[name] = (...args) => (game() ? action(...args) : undefined);
   }

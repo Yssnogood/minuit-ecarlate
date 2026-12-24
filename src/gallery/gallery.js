@@ -25,6 +25,7 @@ import {
 } from '../sprites/index.js';
 import { frameIndex } from '../sprites/lib/character.js';
 import { DETAILS, PROPS, SHADOW } from '../sprites/world/props.js';
+import { SHRINE_KINDS, shrineImage } from '../sprites/world/shrines.js';
 
 const HERO_IDS = heroSpriteIds();
 
@@ -366,6 +367,19 @@ for (const id of ['castle', 'moon']) {
   const c = pixelCanvas(image.width, image.height, 3);
   drawScaled(c.ctx, image, 3);
   props.append(figure(c.canvas, T.world[id]));
+}
+
+// ─── Shrines: lit while they wait, put out once used ─────────────────────────
+
+const shrines = document.getElementById('shrines');
+document.querySelector('[data-text="shrines"]').textContent = T.shrines;
+for (const kind of SHRINE_KINDS) {
+  for (const lit of [true, false]) {
+    const image = shrineImage(kind, lit);
+    const c = pixelCanvas(image.width, image.height, 3);
+    drawScaled(c.ctx, image, 3);
+    shrines.append(figure(c.canvas, `${TEXTS.shrines.names[kind]} · ${lit ? T.shrineLit : T.shrineOut}`));
+  }
 }
 
 // ─── Background ─────────────────────────────────────────────────────────────

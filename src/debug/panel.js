@@ -80,6 +80,10 @@ export function createDebugPanel(root, options) {
       <button type="button" data-role="boss">${texts.boss}</button>
       <button type="button" data-role="win">${texts.win}</button>
     </span>
+    <span class="row actions">
+      <button type="button" data-role="shrine">${texts.shrine}</button>
+      <button type="button" data-role="ritual">${texts.ritual}</button>
+    </span>
     <span class="row checks">
       <label class="check"><input type="checkbox" data-role="invincible"> ${texts.invincible}</label>
       <label class="check"><input type="checkbox" data-role="spawning"> ${texts.waves}</label>
@@ -143,6 +147,8 @@ export function createDebugPanel(root, options) {
   panel.querySelector('[data-role="vorgath"]').addEventListener('click', () => actions.summonVorgath());
   panel.querySelector('[data-role="boss"]').addEventListener('click', () => actions.summonBoss());
   panel.querySelector('[data-role="win"]').addEventListener('click', () => actions.defeatBoss());
+  panel.querySelector('[data-role="shrine"]').addEventListener('click', () => actions.goToShrine());
+  panel.querySelector('[data-role="ritual"]').addEventListener('click', () => actions.finishRitual());
   panel.querySelector('[data-role="jump"]').addEventListener('click', () => {
     actions.jumpToMinute(Number(minuteInput.value) || 0);
   });

@@ -46,6 +46,12 @@ const SAME_NAME = new Set([
   'vorgathLeave',
   'vorgathVanish',
   'vorgathDefeated',
+  // Shrines (boonTaken and pactSealed are played by the offer screen)
+  'knightWake',
+  'ritualStart',
+  'ritualDone',
+  'altarRise',
+  'revive',
 ]);
 
 /** @param {object} audio src/audio/audio.js */

@@ -3,10 +3,12 @@
 // until a card is picked (one screen per level gained). It also turns night
 // events into banners and sounds, keeps the music in step with the night,
 // shows the bosses' health bar, and freezes for a blink when an elite or
-// the Countess dies. On a first run it shows a few hints, one at a time. The
+// the Countess dies. Stepping into a shrine freezes the run on its offer
+// until the player accepts or refuses. On a first run it shows a few hints, one at a time. The
 // run ends on the hero's death or on the victory at sunrise.
 
 import { createGame, updateGame } from '../../game/game.js';
+import { acceptShrine, boonOf, refuseShrine } from '../../game/world/shrines.js';
 import { vorgathTimeLeft } from '../../game/boss/vorgath.js';
 import { applyChoice, pendingChoices, rerollChoices, rollChoices } from '../../game/progression/upgrades.js';
 import { createCamera, snapCamera, updateCamera } from '../../render/camera.js';
@@ -23,6 +25,7 @@ import { buildCards } from '../upgrade-cards.js';
  * @param {object} options.renderer
  * @param {object} options.overlay
  * @param {object} options.levelUp   ui/levelup.js
+ * @param {object} options.shrine    ui/shrine.js
  * @param {object} options.banner    ui/banner.js
  * @param {object} options.bossBar   ui/bossbar.js
  * @param {object} options.ambience  config/ambience.js (hit-stop length)
@@ -34,7 +37,7 @@ import { buildCards } from '../upgrade-cards.js';
  * @param {(game: object) => void} options.onGameOver called once, a moment after death or victory
  */
 export function createPlayScene(options) {
-  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, banner, bossBar, ambience, audio, sounds, isTouch } =
+  const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, shrine, banner, bossBar, ambience, audio, sounds, isTouch } =
     options;
   const { tutorial, onTutorialDone, onGameOver } = options;
   const game = createGame({ seed, character, rules });
@@ -45,6 +48,7 @@ export function createPlayScene(options) {
   let sinceDeath = 0;
   let reported = false;
   let choices = null; // cards on screen, or null while playing
+  let offering = false; // a shrine's offer is on screen
   let hitstop = 0; // s of frozen simulation left (elite death)
   const frozenOptions = {}; // render options while choosing: no effect time
 
@@ -80,6 +84,35 @@ export function createPlayScene(options) {
       levelUp.update(view(), handlers);
     },
   };
+
+  const shrineHandlers = {
+    onAccept() {
+      const kind = game.shrineOffer.kind;
+      audio.play(kind === 'altar' ? 'pactSealed' : 'boonTaken');
+      acceptShrine(game);
+      closeOffer();
+    },
+    onRefuse() {
+      audio.play('pick');
+      refuseShrine(game);
+      closeOffer();
+    },
+  };
+
+  function openOffer() {
+    const s = game.shrineOffer;
+    const color = s.kind === 'altar' ? rules.shrines.altar.light : rules.shrines[s.kind].light;
+    offering = true;
+    overlay.hideHintIn(0);
+    shrine.show({ kind: s.kind, color, boon: boonOf(game, s).id, touch: isTouch() }, shrineHandlers);
+  }
+
+  function closeOffer() {
+    offering = false;
+    shrine.hide();
+    flushEvents();
+    input.reset();
+  }
 
   function openLevelUp() {
     choices = rollChoices(game);
@@ -194,6 +227,31 @@ export function createPlayScene(options) {
           hitstop = ambience.hitstop.bossKill;
           banner.show(texts.vorgath.defeated, 'gold', BANNER_SECONDS + 0.8);
           break;
+        case 'shrinesRevealed':
+          banner.show(texts.shrines.revealed, 'gold', BANNER_SECONDS);
+          break;
+        case 'ritualStart':
+          banner.show(texts.shrines.ritual, 'gold', BANNER_SECONDS);
+          break;
+        case 'ritualDone':
+          // Standing in the circle, the offer opens at once and says it all.
+          if (!game.shrineOffer) banner.show(texts.shrines.done, 'gold', BANNER_SECONDS);
+          break;
+        case 'altarRise':
+          banner.show(texts.shrines.altarRise, 'blood', BANNER_SECONDS);
+          break;
+        case 'altarSink':
+          banner.show(texts.shrines.altarSink, 'blood', BANNER_SECONDS);
+          break;
+        case 'boonTaken':
+        case 'pactSealed': {
+          const id = boonOf(game, { kind: e.kind }).id;
+          banner.show({ title: texts.shrines.boons[id].name, subtitle: texts.shrines.names[e.kind] }, e.kind === 'altar' ? 'blood' : 'gold', BANNER_SECONDS);
+          break;
+        }
+        case 'revive':
+          banner.show(texts.shrines.revive, 'gold', BANNER_SECONDS);
+          break;
         case 'reaction':
           // Named the first time it happens in a run, so the player learns it.
           if (e.first) banner.show(texts.reactions[e.id], e.id, BANNER_SECONDS);
@@ -239,7 +297,7 @@ export function createPlayScene(options) {
     camera,
 
     get canPause() {
-      return !game.over && !choices;
+      return !game.over && !choices && !offering;
     },
 
     enter() {
@@ -251,6 +309,7 @@ export function createPlayScene(options) {
 
     exit() {
       levelUp.hide();
+      shrine.hide();
       banner.hide();
       bossBar.update(null);
       overlay.hideHintIn(0);
@@ -259,6 +318,8 @@ export function createPlayScene(options) {
 
     update(dt) {
       if (choices) return; // frozen on the level-up screen
+      if (!offering && game.shrineOffer && !game.over) openOffer();
+      if (offering) return; // frozen on a shrine's offer
       if (hitstop > 0) {
         hitstop -= dt;
         return;
@@ -284,7 +345,7 @@ export function createPlayScene(options) {
     },
 
     render(alpha, renderOptions) {
-      if (choices) {
+      if (choices || offering) {
         Object.assign(frozenOptions, renderOptions);
         frozenOptions.frameTime = 0;
         renderer.render(game, camera, 1, frozenOptions);
