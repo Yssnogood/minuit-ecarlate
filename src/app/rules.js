@@ -10,6 +10,7 @@ import { PASSIVES } from '../data/passives.js';
 import { PROGRESSION } from '../data/progression.js';
 import { NIGHT } from '../data/night.js';
 import { REACTION_ORDER, REACTIONS } from '../data/reactions.js';
+import { SHRINES } from '../data/shrines.js';
 import { AMBUSHES, ELITES, WAVE_RAMP_SECONDS, WAVES } from '../data/waves.js';
 import { WEAPONS } from '../data/weapons.js';
 
@@ -32,4 +33,5 @@ export const RULES = {
   boss: COUNTESS,
   sunrise: SUNRISE,
   vorgath: VORGATH,
+  shrines: SHRINES,
 };

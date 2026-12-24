@@ -202,4 +202,21 @@ export const ENEMIES = {
     swarm: [1, 1],
     sprite: 'armor',
   },
+
+  // Shrine guards (EXTENSION_V1-5.md §5): statues until a ritual starts,
+  // then they walk at the hero. Not part of any wave.
+  stoneKnight: {
+    id: 'stoneKnight',
+    hp: 80,
+    speed: 20,
+    damage: 14,
+    xp: 5,
+    radius: 9,
+    tags: ['construct'],
+    behavior: 'chase',
+    guard: true, // never moved back in front of the hero like stragglers
+    knockbackResist: 1,
+    swarm: [1, 1],
+    sprite: 'stoneKnight',
+  },
 };

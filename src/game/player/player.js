@@ -26,6 +26,9 @@ export function createPlayer(character, x = 0, y = 0) {
     areaMultiplier: character.areaMultiplier ?? 1,
     pickupMultiplier: 1,
     critChance: character.critChance,
+    boons: [], // hero effects of shrine boons (game/progression/boons.js)
+    revives: 0, // the Elixir of youth brings her back once
+    reviveHeal: 0, // share of max HP she comes back with
     // Last direction the hero moved in (aim of movement-aimed weapons)
     aimX: 1,
     aimY: 0,

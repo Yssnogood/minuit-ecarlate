@@ -38,8 +38,11 @@ export function addPower(game, def, level = 1) {
   if (game.powers.length >= (game.maxWeapons ?? game.rules.progression.maxWeapons)) throw new Error('Too many weapons');
   const power = {
     def,
-    // Elements of this power: a copy, so a shrine can add one during a run.
+    // Elements and modifiers of this power: copies, so a shrine can add one
+    // during a run (game/progression/boons.js).
     elements: [...def.elements],
+    modifiers: [...def.modifiers],
+    boosts: [], // shrine stat changes, applied over the level's stats
     // A botched potion draws one of these on every throw (one array each,
     // made once, so a throw allocates nothing).
     randomElements: def.randomElements?.map((id) => [id]) ?? null,
@@ -53,10 +56,21 @@ export function addPower(game, def, level = 1) {
   return power;
 }
 
+/** Recomputes a power's stats: its level's, then its shrine boosts. */
+export function refreshPowerStats(power) {
+  const stats = resolveStats(power.def, power.level);
+  for (const boost of power.boosts) {
+    for (const key in boost.add) stats[key] = (stats[key] ?? 0) + boost.add[key];
+    for (const key in boost.mul) stats[key] = (stats[key] ?? 1) * boost.mul[key];
+    Object.assign(stats, boost.set);
+  }
+  power.stats = stats;
+}
+
 /** Raises a power by one level, keeping its state (cooldown, angle…). */
 export function levelUpPower(power) {
   power.level = Math.min(power.level + 1, power.def.levels.length + 1);
-  power.stats = resolveStats(power.def, power.level);
+  refreshPowerStats(power);
 }
 
 export function updatePowers(game, dt) {

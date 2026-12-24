@@ -124,6 +124,14 @@ export function damagePlayer(game, amount) {
   player.hp = Math.max(0, player.hp - taken);
   player.hurtTimer = game.rules.combat.invulnerability;
   game.events.push({ type: 'hurt', x: player.x, y: player.y - 24, value: taken });
+  if (player.hp <= 0 && player.revives > 0) {
+    // The Elixir of youth: back on her feet once, briefly untouchable.
+    player.revives--;
+    player.hp = Math.max(1, Math.round(player.maxHp * player.reviveHeal));
+    player.hurtTimer = game.rules.combat.reviveInvulnerability;
+    game.events.push({ type: 'revive', x: player.x, y: player.y });
+    return true;
+  }
   if (player.hp <= 0) {
     player.alive = false;
     game.over = true;

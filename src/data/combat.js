@@ -3,6 +3,7 @@
 export const COMBAT = {
   // Hero
   invulnerability: 0.5, // s after taking a hit
+  reviveInvulnerability: 2, // s untouchable after the Elixir of youth brings her back
 
   // Enemy health grows over time: hp × (1 + hpGrowthPerMinute × minutes)
   hpGrowthPerMinute: 0.12,

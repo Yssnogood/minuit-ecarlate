@@ -183,7 +183,7 @@ export function recycleFarEnemies(game) {
   const heading = Math.atan2(player.vy, player.vx);
 
   for (const e of game.enemies.active) {
-    if (e.boss) continue; // she walks back on her own
+    if (e.boss || e.def.guard) continue; // they walk back on their own
     const dx = e.x - player.x;
     const dy = e.y - player.y;
     if (dx * dx + dy * dy <= limit2) continue;
