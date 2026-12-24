@@ -4,6 +4,7 @@ import { loadSave, writeSave } from '../../src/app/storage.js';
 
 const CONFIG = { key: 'test', version: 2 };
 const DEFAULTS = { musicVolume: 0.5, shake: true };
+const EMPTY = { settings: DEFAULTS, records: {}, discoveries: { reactions: [], enemies: [] } };
 
 function fakeStorage(initial = {}, { failWrites = false } = {}) {
   const data = { ...initial };
@@ -31,11 +32,21 @@ test('a save round-trips settings and records', () => {
 
 test('missing, old or corrupted saves fall back to defaults', () => {
   globalThis.window = { localStorage: fakeStorage() };
-  assert.deepEqual(loadSave(CONFIG, DEFAULTS), { settings: DEFAULTS, records: {} });
+  assert.deepEqual(loadSave(CONFIG, DEFAULTS), EMPTY);
   globalThis.window = { localStorage: fakeStorage({ test: JSON.stringify({ version: 1, settings: { lysStyle: 'B' } }) }) };
-  assert.deepEqual(loadSave(CONFIG, DEFAULTS), { settings: DEFAULTS, records: {} });
+  assert.deepEqual(loadSave(CONFIG, DEFAULTS), EMPTY);
   globalThis.window = { localStorage: fakeStorage({ test: '{not json' }) };
-  assert.deepEqual(loadSave(CONFIG, DEFAULTS), { settings: DEFAULTS, records: {} });
+  assert.deepEqual(loadSave(CONFIG, DEFAULTS), EMPTY);
+});
+
+test('discoveries round-trip, and a save from before the grimoire has none', () => {
+  globalThis.window = { localStorage: fakeStorage() };
+  writeSave(CONFIG, { settings: {}, records: {}, discoveries: { reactions: ['conduction'], enemies: ['bat', 3] } });
+  assert.deepEqual(loadSave(CONFIG, DEFAULTS).discoveries, { reactions: ['conduction'], enemies: ['bat'] });
+  globalThis.window = { localStorage: fakeStorage({ test: JSON.stringify({ version: 2, settings: {}, records: { lys: { time: 9 } } }) }) };
+  const save = loadSave(CONFIG, DEFAULTS);
+  assert.deepEqual(save.discoveries, { reactions: [], enemies: [] });
+  assert.deepEqual(save.records, { lys: { time: 9 } });
 });
 
 test('new settings get their default on an existing save', () => {

@@ -124,7 +124,7 @@ export function createGame({ seed, character, rules, spawning = true }) {
     // Whoever consumes them clears the array.
     events: [],
     // vorgath: null (never met), 'escaped' or 'defeated'
-    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {}, vorgath: null, vorgathTime: 0 },
+    stats: { kills: 0, damageByPower: {}, bossTime: 0, reactions: {}, vorgath: null, vorgathTime: 0, met: {} },
     reactionsSeen: [], // reactions already named once this run
     scratch: { near: [] }, // reusable query buffer
   };

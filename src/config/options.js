@@ -9,6 +9,7 @@ export const OPTIONS = {
     damageNumbers: true,
     lastCharacter: 'lys',
     tutorialDone: false, // first-run hints shown once
+    reactionHintDone: false, // the hint about colours and reactions, shown once (version 1.5)
   },
   volumeStep: 0.1, // arrow keys on a volume slider
 };

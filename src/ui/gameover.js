@@ -1,5 +1,7 @@
-// End of run screen, for a defeat or a victory at sunrise: run summary, a
-// new record if there is one, a one-click restart or a change of hero.
+// End of run screen, for a defeat or a victory at sunrise: run summary
+// (with the reactions triggered, Vorgath's fate and the shrine boons
+// taken), a new record if there is one, what joined the grimoire, a
+// one-click restart or a change of hero.
 
 const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60);
@@ -17,6 +19,7 @@ export function createGameOverScreen(root, texts) {
   const button = screen.querySelector('#restart');
   const change = screen.querySelector('#change-hero');
   const record = screen.querySelector('.record');
+  const discovered = screen.querySelector('.discovered');
   const t = texts.gameOver;
 
   const title = screen.querySelector('h2');
@@ -47,6 +50,13 @@ export function createGameOverScreen(root, texts) {
     summary.append(dt, dd);
   }
 
+  function heading(text) {
+    const dt = document.createElement('dt');
+    dt.className = 'weapons';
+    dt.textContent = text;
+    summary.append(dt);
+  }
+
   return {
     get visible() {
       return !screen.hidden;
@@ -61,7 +71,8 @@ export function createGameOverScreen(root, texts) {
 
     /**
      * @param {object} result { heroName, won, bossTime, time, clock: {hours, minutes}, level, kills,
-     *                          damageByPower, newRecord }
+     *                          damageByPower, newRecord, reactions: {id: count},
+     *                          vorgath: {result, time} | null, boons: string[], discovered: string[] }
      * @param {{onRestart: () => void, onChange: () => void}} events
      */
     show(result, events) {
@@ -77,14 +88,24 @@ export function createGameOverScreen(root, texts) {
       row(t.level, result.level);
       row(t.kills, result.kills.toLocaleString('fr-FR'));
       if (result.won) row(v.boss, formatTime(result.bossTime));
+      if (result.vorgath) {
+        const fate = t.vorgathResult[result.vorgath.result] ?? t.vorgathResult.none;
+        row(t.vorgath, fate.replace('{time}', formatTime(result.vorgath.time)));
+      }
+      if (result.boons) row(t.shrines, result.boons.length ? result.boons.join(' · ') : t.noShrine);
+      if (result.reactions) {
+        const fired = Object.entries(result.reactions).filter(([, n]) => n > 0);
+        heading(t.reactions);
+        if (!fired.length) row(t.noReaction, '');
+        for (const [id, n] of fired) row(texts.reactions[id]?.title ?? id, n.toLocaleString('fr-FR'));
+      }
       const weapons = Object.entries(result.damageByPower);
       if (weapons.length) {
-        const heading = document.createElement('dt');
-        heading.className = 'weapons';
-        heading.textContent = t.damage;
-        summary.append(heading);
+        heading(t.damage);
         for (const [id, amount] of weapons) row(texts.weapons[id]?.name ?? id, Math.round(amount).toLocaleString('fr-FR'));
       }
+      discovered.hidden = !result.discovered?.length;
+      if (result.discovered?.length) discovered.textContent = t.discovered.replace('{list}', result.discovered.join(', '));
       screen.hidden = false;
       // Next frame, so the opacity transition runs.
       requestAnimationFrame(() => screen.classList.add('visible'));

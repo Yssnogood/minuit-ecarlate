@@ -15,6 +15,8 @@ export const TEXTS = {
     touch: 'Glisse le doigt pour bouger',
     weapons: 'Tes armes frappent toutes seules : concentre-toi sur l’esquive',
     gems: 'Ramasse les gemmes bleues pour monter de niveau',
+    // Shown once, the first time an enemy takes an element's colour.
+    reactions: 'Un ennemi qui change de couleur porte un élément : frappe-le avec un autre pour déclencher une réaction (voir le Grimoire)',
   },
 
   menu: {
@@ -22,6 +24,7 @@ export const TEXTS = {
     goal: 'Tiens de minuit jusqu’à l’aube.',
     play: 'Jouer',
     options: 'Options',
+    grimoire: 'Grimoire',
     help: 'Entrée pour jouer',
     helpTouch: 'Touche Jouer pour commencer',
     steps: ['Bouge et esquive', 'Tes armes frappent seules', 'Ramasse les gemmes', 'Tiens jusqu’à 6 h'],
@@ -36,6 +39,7 @@ export const TEXTS = {
     noRecord: 'Pas encore de record',
     recordTime: 'Tenu jusqu’à {clock}',
     recordWin: 'Aube atteinte · Comtesse vaincue en {time}',
+    vorgath: 'Vorgath vaincu',
     start: 'Commencer',
     back: 'Retour',
     help: '← → ou 1, 2, 3 pour choisir · Entrée pour commencer · Échap pour revenir',
@@ -63,6 +67,57 @@ export const TEXTS = {
     quit: 'Quitter la partie',
     help: 'Échap ou P pour reprendre',
     button: 'Pause',
+  },
+
+  // The grimoire (EXTENSION_V1-5.md §6): what the player has discovered.
+  grimoire: {
+    title: 'Grimoire',
+    subtitle: 'Ce que la nuit t’a appris',
+    tabs: { reactions: 'Réactions', bestiary: 'Bestiaire' },
+    unknown: '???',
+    trigger: 'Déclencheur',
+    effect: 'Effet',
+    hint: 'Indice',
+    notMet: 'Pas encore croisé',
+    count: '{n} / {total} découverts',
+    close: 'Retour',
+    help: '← → pour changer de page · Échap pour revenir',
+    helpTouch: 'Touche un onglet pour changer de page',
+    reactions: {
+      thermalShock: {
+        trigger: 'Du feu sur un ennemi ralenti ou gelé, ou de la glace sur un ennemi en feu',
+        effect: 'Ce coup fait double dégâts, et les deux états disparaissent',
+        hint: 'Le chaud et le froid s’entendent mal',
+      },
+      conduction: {
+        trigger: 'De la foudre sur un ennemi ralenti ou gelé',
+        effect: 'L’éclair saute sur 6 autres ennemis glacés proches, à 60 % des dégâts',
+        hint: 'La glace conduit bien quelque chose',
+      },
+      toxicExplosion: {
+        trigger: 'Du feu sur un ennemi empoisonné',
+        effect: 'Il explose : 10 dégâts par dose de poison à tous les ennemis autour',
+        hint: 'Le poison n’aime pas les flammes',
+      },
+    },
+    // One line on how to face each enemy.
+    tips: {
+      bat: 'Arrive en nuées serrées. Une arme de zone les fauche toutes d’un coup.',
+      ghoul: 'Lente mais têtue, elle tient mieux le choc que les chauves-souris.',
+      acolyte: 'Tire des traits de sang de loin. Fonce sur lui ou esquive en travers.',
+      werewolf: 'Un « ! » rouge, puis il charge en ligne droite : écarte-toi sur le côté.',
+      slime: 'Se coupe en deux petites gelées quand elle meurt.',
+      slimeSmall: 'Le reste d’une gelée de sang. Fragile, mais elles arrivent par deux.',
+      gargoyle: 'Dort parmi les statues et se réveille quand on passe trop près.',
+      necromancer: 'Relève les morts restés au sol. À abattre en premier.',
+      mimic: 'Ressemble à un coffre d’élite, jusqu’à ce qu’il morde.',
+      spectre: 'Intouchable quand il est transparent : frappe-le quand il se matérialise.',
+      armor: 'Son bouclier arrête tout ce qui vient de face. Prends-la de côté ou de dos.',
+      stoneKnight: 'Garde les lieux à explorer. Lent, solide, et impossible à repousser.',
+      countess: 'La maîtresse de la nuit. Elle se change en nuée et danse une valse mortelle.',
+      vorgath: 'La Bête lunaire. Bat-la avant que la Lune se couche pour gagner une 5e arme.',
+    },
+    boss: { countess: 'La Comtesse écarlate', vorgath: 'Vorgath, la Bête lunaire' },
   },
 
   victory: {
@@ -154,6 +209,13 @@ export const TEXTS = {
     restart: 'Rejouer',
     change: 'Changer de héros',
     record: 'Nouveau record !',
+    reactions: 'Réactions',
+    noReaction: 'Aucune',
+    vorgath: 'Vorgath',
+    vorgathResult: { defeated: 'Vaincu en {time}', escaped: 'Reparti avec la Lune', none: 'Pas croisé' },
+    shrines: 'Lieux',
+    noShrine: 'Aucun',
+    discovered: 'Nouveau dans le Grimoire : {list}',
     help: 'Entrée pour rejouer · Échap pour changer de héros',
   },
 

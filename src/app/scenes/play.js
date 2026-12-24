@@ -34,12 +34,15 @@ import { buildCards } from '../upgrade-cards.js';
  * @param {() => boolean} options.isTouch  whether to show touch help
  * @param {boolean} options.tutorial first run: show the hints
  * @param {() => void} options.onTutorialDone the hints have all been shown
+ * @param {boolean} options.reactionHint explain colours and reactions, once
+ * @param {() => void} options.onReactionHintDone that hint has been shown
  * @param {(game: object) => void} options.onGameOver called once, a moment after death or victory
  */
 export function createPlayScene(options) {
   const { seed, character, rules, feel, texts, input, renderer, overlay, levelUp, shrine, banner, bossBar, ambience, audio, sounds, isTouch } =
     options;
-  const { tutorial, onTutorialDone, onGameOver } = options;
+  const { tutorial, onTutorialDone, onGameOver, onReactionHintDone } = options;
+  let reactionHint = options.reactionHint ?? false;
   const game = createGame({ seed, character, rules });
   const camera = createCamera();
   snapCamera(camera, game.player.x, game.player.y);
@@ -153,12 +156,31 @@ export function createPlayScene(options) {
       leveledUp() {
         leveled = true;
       },
+      get finished() {
+        return step === 'finished';
+      },
       finish() {
         if (step === 'finished') return;
         step = 'finished';
         onTutorialDone();
       },
     };
+  }
+
+  /**
+   * The first time an enemy takes an element's colour (and the first-run
+   * hints are over), say what colours mean and where reactions are listed.
+   */
+  function checkReactionHint() {
+    if (!reactionHint || (hints && !hints.finished) || overlay.hintVisible) return;
+    for (const e of game.enemies.active) {
+      if (e.burnTimer > 0 || e.freezeTimer > 0 || e.poisonTimer > 0 || e.slowTimer > 0) {
+        reactionHint = false;
+        overlay.showHint(texts.hint.reactions, feel.hint.step * 1.5);
+        onReactionHintDone?.();
+        return;
+      }
+    }
   }
 
   const BANNER_SECONDS = 2.6;
@@ -345,6 +367,7 @@ export function createPlayScene(options) {
       sounds.updateMusic(game);
       bossBar.update(bossBarState());
       hints?.update(dt);
+      checkReactionHint();
       if (pendingChoices(game) > 0 && !game.over) openLevelUp();
       if (game.over && !reported) {
         sinceDeath += dt;

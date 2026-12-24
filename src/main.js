@@ -4,6 +4,8 @@
 // to the character select. Options open over the title or the pause screen.
 
 import { createApp } from './app/app.js';
+import { mergeDiscoveries } from './app/discoveries.js';
+import { buildGrimoirePages } from './app/grimoire-pages.js';
 import { buildHeroCards } from './app/hero-cards.js';
 import { updateRecord } from './app/records.js';
 import { RULES } from './app/rules.js';
@@ -20,6 +22,7 @@ import { ENGINE } from './config/engine.js';
 import { FEEL } from './config/feel.js';
 import { OPTIONS } from './config/options.js';
 import { seedFromString } from './core/rng.js';
+import { boonOf } from './game/world/shrines.js';
 import { CHARACTERS, DEFAULT_CHARACTER } from './data/characters.js';
 import { ENEMIES } from './data/enemies.js';
 import { MUSIC } from './data/music.js';
@@ -31,6 +34,7 @@ import { createRenderer } from './render/renderer.js';
 import { createBanner } from './ui/banner.js';
 import { createBossBar } from './ui/bossbar.js';
 import { createGameOverScreen } from './ui/gameover.js';
+import { createGrimoireScreen } from './ui/grimoire.js';
 import { createLevelUpScreen } from './ui/levelup.js';
 import { createShrineScreen } from './ui/shrine.js';
 import { createOptionsScreen } from './ui/options.js';
@@ -78,6 +82,7 @@ const shrine = createShrineScreen(root, TEXTS, keys);
 const titleScreen = createTitleScreen(root, TEXTS, keys);
 const selectScreen = createSelectScreen(root, TEXTS, keys);
 const optionsScreen = createOptionsScreen(root, TEXTS, keys, OPTIONS.volumeStep);
+const grimoireScreen = createGrimoireScreen(root, TEXTS, keys);
 const app = createApp({ engine: ENGINE, renderer, input, overlay, pauseKeys: keys.pause });
 
 // ─── Sound ───────────────────────────────────────────────────────────────────
@@ -149,6 +154,16 @@ function showTitle() {
         audio.play('uiConfirm');
         openOptions(titleScreen);
       },
+      onGrimoire() {
+        audio.play('uiConfirm');
+        titleScreen.setActive(false);
+        grimoireScreen.show(buildGrimoirePages(RULES, TEXTS, save.discoveries, isTouch()), {
+          onClose() {
+            audio.play('uiBack');
+            titleScreen.setActive(true);
+          },
+        });
+      },
     }),
   );
 }
@@ -201,10 +216,16 @@ function startRun(character) {
         settings.tutorialDone = true;
         persist();
       },
+      reactionHint: !settings.reactionHintDone,
+      onReactionHintDone() {
+        settings.reactionHintDone = true;
+        persist();
+      },
       onGameOver(game) {
-        const run = { won: game.won, time: game.time, bossTime: game.stats.bossTime };
+        const run = { won: game.won, time: game.time, bossTime: game.stats.bossTime, vorgath: game.stats.vorgath === 'defeated' };
         const { record, isNew } = updateRecord(save.records[character.id], run);
         save.records[character.id] = record;
+        const discovered = mergeDiscoveries(save.discoveries, game.stats);
         persist();
         gameOver.show(
           {
@@ -215,6 +236,13 @@ function startRun(character) {
             kills: game.stats.kills,
             damageByPower: game.stats.damageByPower,
             newRecord: isNew,
+            reactions: game.stats.reactions,
+            vorgath: game.rules.vorgath ? { result: game.stats.vorgath ?? 'none', time: game.stats.vorgathTime } : null,
+            boons: game.shrines.filter((s) => s.state === 'used').map((s) => TEXTS.shrines.boons[boonOf(game, s).id].name),
+            discovered: discovered.map((key) => {
+              const [kind, id] = key.split(':');
+              return kind === 'reaction' ? TEXTS.reactions[id].title : (TEXTS.enemies[id] ?? TEXTS.grimoire.boss[id]);
+            }),
           },
           {
             onRestart: () => startRun(character),
@@ -239,6 +267,12 @@ input.onKeys(keys.back, () => {
 // Pause screen: options, or back to the title.
 overlay.onOptions(() => openOptions(overlay));
 overlay.onQuit(() => {
+  // What was discovered before quitting still goes in the grimoire.
+  const game = app.scene?.game;
+  if (game) {
+    mergeDiscoveries(save.discoveries, game.stats);
+    persist();
+  }
   app.setPaused(false);
   showTitle();
 });
