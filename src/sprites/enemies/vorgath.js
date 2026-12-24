@@ -443,7 +443,7 @@ const cache = {};
 /** Vorgath's animation frames (`glow`: his chains red-hot). */
 export function buildVorgath(glow = false) {
   const key = glow ? 'glow' : 'cold';
-  if (!cache[key]) cache[key] = buildCharacter(spec('vorgath', glow ? GLOW : PALETTE));
+  if (!cache[key]) cache[key] = buildCharacter(spec(glow ? 'vorgathGlow' : 'vorgath', glow ? GLOW : PALETTE));
   return cache[key];
 }
 
