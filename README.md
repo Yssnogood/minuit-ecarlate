@@ -24,7 +24,7 @@ Version 1 is complete: all six milestones are done. Pick one of three heroes —
 | 5 | The Scarlet Countess: boss fight, sunrise, victory | ✅ |
 | 6 | Polish: Kaen and Mira, title screen, character select, sound and music, options, records | ✅ |
 
-Next up is **version 1.5** ([extension design, FR](./EXTENSION_V1-5.md)): exclusive weapons for each hero, elemental reactions, six new enemies, Vorgath the lunar beast during the Blood Moon, and shrines to explore. Then version 2 brings weapon evolutions.
+**Version 1.5** ([extension design, FR](./EXTENSION_V1-5.md)) is complete: exclusive weapons for each hero, elemental reactions, six new enemies, Vorgath the lunar beast during the Blood Moon, shrines to explore, heal drops and a grimoire. Next, version 2 brings weapon evolutions.
 
 | # | Milestone | State |
 |---|---|---|
@@ -33,7 +33,7 @@ Next up is **version 1.5** ([extension design, FR](./EXTENSION_V1-5.md)): exclus
 | 9 | Enemies: blood slimes, gargoyles, necromancers, biting chests, spectres, haunted armour | ✅ |
 | 10 | Vorgath, the Blood Moon boss, and the 5th weapon slot | ✅ |
 | 11 | Shrines: stone-knight rituals, nine boons, the Blood Altar | ✅ |
-| 12 | Balance and polish: grimoire, richer end screen | ⏳ |
+| 12 | Balance and polish: grimoire, richer end screen, heal drops | ✅ |
 | 13 | Weapon evolutions (version 2) | ⏳ |
 
 ## Controls

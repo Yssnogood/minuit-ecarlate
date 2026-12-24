@@ -266,13 +266,44 @@ Héros invincible qui va chercher les gemmes, 3 graines par build. Trois cas : a
 - Les deux autres lieux sont à peu près neutres : leur malus compense leur bonus. C'est voulu.
 - Le compteur de dégâts ignore l'armure (Chaudron blindé, Huile de flamme) et l'Eau de jouvence ne sert jamais avec un héros invincible : ces bonus-là ne se voient pas dans le tableau.
 
-## 6. Interface et son
+## 6. Interface, son et objets
 
-- **Grimoire :** une page accessible depuis l'écran titre, qui liste les réactions découvertes, avec leur déclencheur et leur effet. Celles qu'on n'a pas encore vues apparaissent en « ??? » avec un indice. Sauvegardé dans le navigateur.
+- **Grimoire :** une page accessible depuis l'écran titre, en deux onglets. *Réactions* : les réactions découvertes, avec leur déclencheur et leur effet ; celles qu'on n'a pas encore vues apparaissent en « ??? » avec un indice. *Bestiaire* : les ennemis et les deux boss déjà croisés, avec leur sprite et une ligne sur la façon de les affronter ; les autres en silhouette. Sauvegardé dans le navigateur ; l'écran de fin cite ce qui vient d'être découvert.
 - **Écran de fin :** en plus des statistiques actuelles, les réactions déclenchées (nombre par réaction), Vorgath vaincu ou non, et les bonus de lieux pris.
 - **Sons :** un bruitage par réaction, le hurlement et le thème de Vorgath, une ambiance pour le rituel, le réveil des gargouilles et des chevaliers, le tintement de l'Armure hantée.
 - **Records :** la marque « Vorgath vaincu » apparaît sur la fiche du perso, à l'écran de choix.
-- **Aide :** le premier lancement explique en plus les réactions, la première fois qu'un ennemi change de teinte.
+- **Aide :** le premier lancement explique en plus les réactions, la première fois qu'un ennemi change de teinte. Montrée une seule fois, y compris aux joueurs qui avaient déjà fini le tutoriel de la V1.
+
+### Objets au sol (ajoutés au jalon 12)
+
+Plutôt que d'adoucir les nouveaux ennemis, la difficulté reste la même et la nuit offre de quoi se soigner et se protéger. Les objets tombent des ennemis tués, mais pas au hasard à chaque mort : chaque type a son minuteur, et quand il sonne, le prochain ennemi tué lâche l'objet. Le rythme reste ainsi le même, que la horde soit grosse ou petite.
+
+| Objet | Effet | Fréquence |
+|---|---|---|
+| Petit cœur | +15 PV | environ 1,5 cœur par minute (un toutes les 30 à 50 s), dont 3 petits pour 1 grand |
+| Grand cœur (contour doré) | +40 PV | |
+| Bulle de lune | absorbe 40 dégâts pendant 20 s, puis éclate ou s'efface | une toutes les 150 à 210 s, environ 3 par nuit |
+| Aimant de lune | toutes les gemmes au sol volent vers le héros, même hors de l'écran | tiré une fois par minute à 1 chance sur 30 : environ une nuit sur trois |
+
+- Un objet reste 45 s au sol et clignote pendant ses 8 dernières secondes.
+- Un cœur ne se ramasse pas tant que le héros a tous ses PV : il attend au sol.
+- La bulle encaisse les coups après l'armure. Un coup entièrement absorbé donne quand même le court temps d'invulnérabilité, sinon une foule au contact la viderait en une image. Elle est dessinée autour du héros et clignote pendant ses 3 dernières secondes.
+- La bulle et l'aimant affichent un bandeau quand on les ramasse ; les cœurs affichent seulement leur nombre de PV.
+- Les cœurs sont roses : le rouge vif reste réservé aux tirs ennemis.
+
+### Briser les tirs ennemis (ajouté au jalon 12)
+
+Certaines armes ont une chance d'effacer un trait de sang qu'elles touchent, ce qui donne une réponse aux acolytes en masse pendant la Lune de sang. Chaque arme (chaque dague, chaque orbite, chaque coup de lame) ne tente sa chance qu'une fois par trait.
+
+| Arme | Chance |
+|---|---|
+| Lame du renard | 50 % |
+| Dague de givre, Kunaïs | 35 % |
+| Orbes de lumière | 30 % |
+| Feux follets | 25 % |
+| Boule de feu | 20 % |
+
+Une dague qui n'a plus de perforation disparaît en brisant un trait, comme si elle avait touché un ennemi.
 
 ## 7. Jalons
 
@@ -298,9 +329,24 @@ Le boss de la Lune de sang, son thème, le 5e emplacement d'arme. Réutiliser le
 Les 3 lieux, les chevaliers de pierre et les rituels, les 9 bonus et l'Autel de sang.
 **Fini quand :** faire le détour vaut le coup, sans être obligatoire pour gagner.
 
-### Jalon 12 : équilibrage et finitions
-Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin complet, la marque « Vorgath vaincu », l'aide mise à jour.
+### Jalon 12 : équilibrage et finitions ✅
+Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin complet, la marque « Vorgath vaincu », l'aide mise à jour. Ajoutés en cours de route : les objets au sol (cœurs, bulle, aimant) et la destruction des tirs ennemis.
 **Fini quand :** chaque perso peut gagner, aucun build ne domine nettement, et l'écran reste lisible pendant la Lune de sang.
+
+**Choix faits :** la difficulté des nouveaux ennemis est gardée telle quelle. Le manque venait de l'absence de soins, d'où les objets au sol plutôt qu'une baisse des chiffres des ennemis.
+
+**Simulations (héros invincible jusqu'à 3:00 puis mortel, 8 graines par build, avant l'ajout des objets) :**
+
+| Perso | Build | Victoires |
+|---|---|---|
+| Kaen | armes de la V1 | 6 / 8 |
+| Kaen | lames | 1 / 8 |
+| Lys | armes de la V1 | 4 / 8 |
+| Lys | lumière | 6 / 8 |
+| Mira | armes de la V1 | 4 / 8 |
+| Mira | alchimie | 7 / 8 |
+
+Le bot ne ramasse aucun soin et n'esquive presque pas, ce qui le désavantage : ces chiffres sont un plancher. Les loups-garous et les traits des acolytes sont les premières sources de dégâts. Une Lune de sang moins peuplée (×1,25 au lieu de ×1,5) ne changeait rien.
 
 ## 8. À surveiller
 
@@ -311,6 +357,8 @@ Une partie avec chaque perso, plus des simulations. Le grimoire, l'écran de fin
 - **Builds de Lys et de Kaen (simulés au jalon 8, héros invincible qui va chercher les gemmes) :** tous gagnent.
   - Lys, tout en lumière : c'est elle qui tue le plus d'ennemis avant 9:00, mais elle met 64 à 77 s à battre la Comtesse, contre 33 à 59 s pour ses autres builds.
   - Kaen, kunaïs : 18 à 36 s contre la Comtesse, la plus rapide de tous, car la salve entière touche une grande cible. Leur progression a déjà été allégée. À surveiller en jouant.
-- **Difficulté après le jalon 9 :** à build égal, le héros simulé (invincible, qui fonce chercher les gemmes sans regarder les alertes) subit environ 20 % de dégâts en plus avec Kaen et 40 à 60 % avec Lys et Mira. Les nouveaux ennemis frappent plus fort que les chauves-souris qu'ils remplacent. Les loups-garous restent la première source de dégâts, devant les gargouilles et les spectres. À reprendre au jalon 12, après des parties jouées.
+- **Difficulté après le jalon 9 :** à build égal, le héros simulé subit 20 à 60 % de dégâts en plus qu'en V1 (loups-garous, puis gargouilles et spectres). Au jalon 12, on a gardé ces chiffres et ajouté des cœurs, la bulle et la destruction des tirs. Si la nuit reste trop dure en jouant, augmenter d'abord la fréquence des cœurs, avant de toucher aux ennemis.
+- **Kaen, build lames :** le plus faible en simulation (1 victoire sur 8). Sa lame frappe devant elle alors que le bot fuit : à juger en jouant.
+- **Objets au sol :** environ 30 PV par minute rendus en moyenne. S'ils rendent la nuit trop facile, espacer les cœurs (35 à 60 s) avant de toucher à leurs montants.
 - **Grâce (Lys) :** dans les simulations, son lieu d'affinité l'aide moins que ceux de Kaen et de Mira, et pas du tout en build lumière (les écarts restent dans le bruit des 3 graines). Si ça se confirme en jouant, passer à +3 orbes ou à un soin toutes les 6 gemmes.
 - **Teintes d'état :** elles ne doivent jamais se confondre avec le rouge vif des projectiles ennemis ni avec le contour doré des élites.
