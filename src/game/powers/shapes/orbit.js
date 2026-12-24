@@ -3,6 +3,7 @@
 // The Hourglass makes the orbit turn faster, the area bonus makes it wider.
 
 import { damageEnemy } from '../../combat/damage.js';
+import { breakShots } from '../../combat/parry.js';
 import { runModifiers } from '../modifiers.js';
 
 const QUERY_MARGIN = 16; // largest enemy radius we expect
@@ -41,6 +42,7 @@ export const orbit = {
       const a = state.angle + (i / stats.count) * Math.PI * 2;
       const ox = centre.x + Math.cos(a) * radius;
       const oy = centre.y + Math.sin(a) * radius;
+      if (stats.breakShots) breakShots(game, ox, oy, hitRadius, stats.breakShots, power);
       game.grid.query(ox, oy, hitRadius + QUERY_MARGIN, near);
 
       for (const e of near) {

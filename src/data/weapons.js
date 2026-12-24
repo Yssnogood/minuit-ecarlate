@@ -20,6 +20,7 @@ export const WEAPONS = {
     elements: ['light'],
     modifiers: [],
     base: {
+      breakShots: 0.3, // chance to erase an enemy bolt it touches (combat/parry.js)
       damage: 6,
       count: 2, // orbs
       radius: 30, // px from the hero
@@ -38,6 +39,7 @@ export const WEAPONS = {
     elements: ['physical'],
     modifiers: [],
     base: {
+      breakShots: 0.5, // chance to erase an enemy bolt it touches (combat/parry.js)
       damage: 12,
       cooldown: 0.9,
       count: 1, // 1: in front of the hero, 2: in front and behind
@@ -54,6 +56,7 @@ export const WEAPONS = {
     elements: ['fire'],
     modifiers: ['explosion'],
     base: {
+      breakShots: 0.2, // chance to erase an enemy bolt it touches (combat/parry.js)
       damage: 15,
       cooldown: 1.6,
       count: 1, // each aims at a different enemy
@@ -75,6 +78,7 @@ export const WEAPONS = {
     elements: ['ice'],
     modifiers: ['pierce'],
     base: {
+      breakShots: 0.35, // chance to erase an enemy bolt it touches (combat/parry.js)
       damage: 8,
       cooldown: 1.0,
       count: 1, // fanned out around the aim
@@ -194,6 +198,7 @@ export const WEAPONS = {
     elements: ['physical'],
     modifiers: ['pierce'],
     base: {
+      breakShots: 0.35, // chance to erase an enemy bolt it touches (combat/parry.js)
       damage: 7,
       cooldown: 1.1,
       count: 5, // fanned out towards the nearest enemy
@@ -237,6 +242,7 @@ export const WEAPONS = {
     elements: ['fire'],
     modifiers: [],
     base: {
+      breakShots: 0.25, // chance to erase an enemy bolt it touches (combat/parry.js)
       damage: 8,
       cooldown: 1.8,
       count: 2,

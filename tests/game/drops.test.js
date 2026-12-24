@@ -2,12 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DT, newGame, RULES, STILL } from '../helpers.js';
 import { damagePlayer, hurtEnemy } from '../../src/game/combat/damage.js';
+import { breakShots } from '../../src/game/combat/parry.js';
+import { fireEnemyShot } from '../../src/game/enemies/shots.js';
 import { spawnEnemy } from '../../src/game/enemies/enemies.js';
 import { updateGame } from '../../src/game/game.js';
 import { dropGem } from '../../src/game/progression/gems.js';
 import { dropItem, updateDrops } from '../../src/game/progression/drops.js';
+import { addPower } from '../../src/game/powers/powers.js';
 
 const D = RULES.drops;
+const BOLT = RULES.enemies.acolyte.ranged.shot;
 
 function quietGame(options) {
   const game = newGame(options);
@@ -98,4 +102,32 @@ test('the magnet pulls every gem on the ground, however far', () => {
   assert.ok(game.gems.active.every((g) => g.attracted));
   for (let i = 0; i < 60 * 8; i++) updateGame(game, STILL, DT);
   assert.equal(game.gems.size, 0, 'all collected');
+});
+
+test('weapons with breakShots erase enemy bolts, each rolling once per bolt', () => {
+  const game = quietGame();
+  let broken = 0;
+  const tries = 400;
+  for (let i = 0; i < tries; i++) {
+    const s = fireEnemyShot(game, 100, 0, 0, BOLT);
+    const breaker = {};
+    broken += breakShots(game, 100, 0, 4, 0.35, breaker);
+    // The same weapon touching the same bolt again does not roll again.
+    if (game.shots.active.includes(s)) assert.equal(breakShots(game, 100, 0, 4, 1, breaker), 0);
+    game.shots.releaseAll();
+  }
+  assert.ok(broken / tries > 0.25 && broken / tries < 0.45, `${broken}/${tries}`);
+});
+
+test('the fox blade can cut an incoming bolt in front of the hero', () => {
+  let cut = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const game = quietGame({ seed });
+    addPower(game, RULES.weapons.foxBlade);
+    game.player.facing = 1;
+    fireEnemyShot(game, game.player.x + 20, game.player.y + game.player.hitbox.offsetY, Math.PI, { ...BOLT, speed: 0 });
+    updateGame(game, STILL, DT);
+    if (game.shots.size === 0) cut++;
+  }
+  assert.ok(cut > 10 && cut < 32, `${cut}/40`);
 });

@@ -12,6 +12,7 @@
 
 import { createPool } from '../../../core/pool.js';
 import { damageEnemy, HIT } from '../../combat/damage.js';
+import { breakShots } from '../../combat/parry.js';
 import { runModifiers } from '../modifiers.js';
 import { nearestEnemies, nearestEnemy } from '../targeting.js';
 import { cooldownOf, heroBody } from './common.js';
@@ -153,6 +154,12 @@ export const projectile = {
       p.y += p.vy * dt;
       p.life -= dt;
       if (p.life <= 0) {
+        game.projectiles.release(p);
+        continue;
+      }
+
+      if (p.power.stats.breakShots && breakShots(game, p.x, p.y, p.size, p.power.stats.breakShots, p) > 0 && p.pierce <= 0) {
+        // Breaking a bolt costs a dagger with no pierce left, like a hit.
         game.projectiles.release(p);
         continue;
       }
